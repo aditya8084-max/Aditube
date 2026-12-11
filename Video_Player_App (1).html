@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Aditube</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14110f">
+<style>
+:root{--bg:#0d1117;--s1:#151b26;--s2:#1d2533;--line:#273044;--tx:#eaeef6;--mut:#8b96ab;--ac:#7c9cff;--ok:#4ade80}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{height:100dvh}
+body{background:var(--bg);color:var(--tx);font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);-webkit-font-smoothing:antialiased}
+header{padding:18px 18px 6px;display:flex;align-items:center;gap:12px;max-width:1100px;width:100%;margin:0 auto}
+.logo{width:36px;height:36px;border-radius:11px;background:var(--ac);display:grid;place-items:center}
+.logo:after{content:"";border-left:12px solid var(--bg);border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.4px}
+main{flex:1;overflow-y:auto;padding:8px 18px 110px;max-width:1100px;width:100%;margin:0 auto}
+.bar{display:flex;gap:6px;margin:10px 0 24px;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:6px}
+.bar:focus-within{border-color:var(--ac)}
+.bar input{flex:1;min-width:0;background:none;border:0;color:var(--tx);padding:10px;font-size:15px;outline:none}
+.bar input::placeholder{color:var(--mut)}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.go{background:var(--ac);color:#0b1020;font-weight:700;padding:0 22px;border-radius:12px}
+h2{font-size:13px;margin:6px 0 12px;color:var(--mut);font-weight:600;letter-spacing:.2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px 16px}
+.item{position:relative}
+.item:first-child{grid-column:1/-1}
+.th{position:relative;border-radius:16px;overflow:hidden;background:var(--s2);aspect-ratio:16/9;cursor:pointer}
+.item:first-child .th{aspect-ratio:21/9}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.tab-recent .item:first-child .th:after{content:"Pichhli baar dekha";position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:600;background:#0d1117d9;padding:5px 10px;border-radius:999px}
+.t{padding:10px 2px 0;font-size:14px;line-height:1.4;font-weight:600;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.item:first-child .t{font-size:17px}
+.fav,.del{position:absolute;top:8px;width:34px;height:34px;border-radius:10px;background:#0d1117cc;backdrop-filter:blur(6px);color:#fff;font-size:15px}
+.fav{right:8px}.del{left:8px}
+.fav.on{color:var(--ac)}
+.tab-recent .item:first-child .th:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#0d1117cc)}
+.pst{background:var(--s2);color:var(--tx);padding:0 14px;border-radius:12px;font-weight:600;font-size:14px}
+.ei{width:52px;height:52px;border-radius:16px;background:var(--s2);margin:0 auto 14px;display:grid;place-items:center}
+.ei:after{content:"";border-left:14px solid var(--ac);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
+.empty{color:var(--mut);padding:44px 16px;text-align:center;line-height:1.7;border:1px dashed var(--line);border-radius:18px;font-size:14px}
+#player{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5;padding-top:env(safe-area-inset-top,0px);overflow-y:auto}
+#player.on{display:flex}
+.top{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.top strong{font-size:15px;font-weight:600;color:var(--mut)}
+.back{background:var(--s1);border:1px solid var(--line);color:var(--tx);width:40px;height:40px;border-radius:12px;font-size:18px}
+.frame{width:calc(100% - 28px);max-width:900px;margin:0 14px;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden}
+.frame iframe{width:100%;height:100%;border:0;display:block}
+.info{padding:18px 18px 30px;max-width:760px}
+.info h3{margin:0 0 6px;font-size:20px;line-height:1.3;letter-spacing:-.2px}
+.info p{margin:0;color:var(--mut);font-size:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;background:var(--s1);border:1px solid var(--line);padding:7px 12px;border-radius:999px}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.chip i{animation:none}}
+.ctl{display:flex;gap:10px;margin-top:20px}
+.ctl button{flex:1;background:var(--s1);border:1px solid var(--line);color:var(--tx);padding:13px 0;border-radius:14px;font-weight:600;font-size:14px}
+.ytl{display:block;margin-top:12px;text-align:center;color:var(--tx);text-decoration:none;font-size:14px;font-weight:600;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--s1)}
+.ctl #c-sp{flex:.6}
+.ctl .pp{flex:1.3;background:var(--ac);border-color:var(--ac);color:#0b1020}
+@media (orientation:landscape) and (max-height:500px){.frame{width:100%;max-width:none;margin:0;border-radius:0;height:calc(100vh - 64px);aspect-ratio:auto}.info{display:none}}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;background:#151b26ee;backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:5px;z-index:3}
+nav button{background:none;color:var(--mut);padding:10px 22px;font-size:14px;font-weight:600;border-radius:13px}
+nav button.on{background:var(--s2);color:var(--tx)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--s2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<header><div class="logo"></div><h1>Aditube</h1></header>
+<main>
+  <div class="bar">
+    <input id="url" placeholder="YouTube link yahan paste karo" inputmode="url" autocomplete="off">
+    <button class="pst" id="paste">Paste</button>
+    <button class="go" id="play">Play</button>
+  </div>
+  <div id="view"></div>
+</main>
+<nav>
+  <button id="tabRecent" class="on">Recent</button>
+  <button id="tabFav">Favourites</button>
+</nav>
+
+<div id="player">
+  <div class="top"><button class="back" id="back" aria-label="Wapas">&#8592;</button><strong id="ptop">Now playing</strong></div>
+  <div class="frame" id="frame"></div>
+  <div class="info">
+    <h3 id="ptitle"></h3><p id="psub"></p>
+    <div class="chip"><i></i>Background play chalu hai</div>
+    <div class="ctl"><button id="c-back">&minus;10 sec</button><button class="pp" id="c-pp">Pause</button><button id="c-fwd">+10 sec</button><button id="c-sp" aria-label="Speed">1x</button></div>
+    <a class="ytl" id="c-yt" target="_blank" rel="noopener">YouTube app me kholo (official download wahin hai)</a>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var KEY='vp_items', tab='recent', items=[];
+try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
+function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none'},2200)}
+
+function parse(s){
+  s=(s||'').trim(); var id=null,list=null,m;
+  if(/^[\w-]{11}$/.test(s)) id=s;
+  m=s.match(/[?&]list=([\w-]+)/); if(m) list=m[1];
+  m=s.match(/[?&]v=([\w-]{11})/); if(m) id=m[1];
+  m=s.match(/youtu\.be\/([\w-]{11})/); if(m) id=m[1];
+  m=s.match(/\/(?:shorts|embed|live|v)\/([\w-]{11})/); if(m) id=m[1];
+  if(!id&&!list) return null;
+  return {id:id,list:list};
+}
+function embedUrl(p){
+  var q='?autoplay=1&playsinline=1&rel=0&modestbranding=1';
+  if(p.id&&p.list) return 'https://www.youtube-nocookie.com/embed/'+p.id+q+'&list='+p.list;
+  if(p.id) return 'https://www.youtube-nocookie.com/embed/'+p.id+q;
+  return 'https://www.youtube-nocookie.com/embed/videoseries'+q+'&list='+p.list;
+}
+
+/* ===== BACKGROUND PLAY ===== */
+var speeds=[1,1.25,1.5,2],si=0;
+var yt=null, ytReady=false, pending=null, userPaused=false, cur=null, curTitle='Video', curAuthor='', hiddenAt=0;
+
+/* silent looping audio: page ko "audio chal raha hai" dikhata hai, taaki screen off pe suspend na ho */
+var keep=null;
+function silentWav(){
+  var n=8000,b=new Uint8Array(44+n),d=new DataView(b.buffer),i;
+  function w(o,s){for(var k=0;k<s.length;k++)d.setUint8(o+k,s.charCodeAt(k))}
+  w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);
+  d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);
+  w(36,'data');d.setUint32(40,n,true);for(i=44;i<44+n;i++)b[i]=128;
+  var s='';for(i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
+  return 'data:audio/wav;base64,'+btoa(s);
+}
+function keepPlay(){
+  try{
+    if(!keep){keep=new Audio(silentWav());keep.loop=true;keep.setAttribute('playsinline','')}
+    var pr=keep.play();if(pr&&pr.catch)pr.catch(function(){});
+  }catch(e){}
+}
+function keepStop(){try{if(keep)keep.pause()}catch(e){}}
+
+/* lock screen / notification controls */
+function setMeta(title,author){
+  curTitle=title||curTitle;curAuthor=author||curAuthor;
+  if(!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;
+  try{
+    var art=cur&&cur.id?[{src:'https://i.ytimg.com/vi/'+cur.id+'/hqdefault.jpg',sizes:'480x360',type:'image/jpeg'}]:[];
+    navigator.mediaSession.metadata=new MediaMetadata({title:curTitle,artist:curAuthor||'Video Player',album:'Video Player',artwork:art});
+  }catch(e){}
+}
+function setState(s){try{if('mediaSession' in navigator)navigator.mediaSession.playbackState=s}catch(e){}}
+function bindSession(){
+  if(!('mediaSession' in navigator))return;
+  function h(a,f){try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}}
+  h('play',function(){userPaused=false;keepPlay();if(yt&&yt.playVideo)yt.playVideo();setState('playing')});
+  h('pause',function(){userPaused=true;if(yt&&yt.pauseVideo)yt.pauseVideo();setState('paused')});
+  h('seekbackward',function(){if(yt&&yt.seekTo)yt.seekTo(Math.max(0,yt.getCurrentTime()-10),true)});
+  h('seekforward',function(){if(yt&&yt.seekTo)yt.seekTo(yt.getCurrentTime()+10,true)});
+  h('previoustrack',cur&&cur.list?function(){if(yt&&yt.previousVideo)yt.previousVideo()}:null);
+  h('nexttrack',cur&&cur.list?function(){if(yt&&yt.nextVideo)yt.nextVideo()}:null);
+}
+
+/* YouTube IFrame API */
+function loadYT(){
+  if(window.YT&&YT.Player){ytReady=true;return}
+  if(document.getElementById('ytapi'))return;
+  var s=document.createElement('script');s.id='ytapi';s.src='https://www.youtube.com/iframe_api';
+  document.head.appendChild(s);
+}
+window.onYouTubeIframeAPIReady=function(){
+  ytReady=true;
+  if(pending){var p=pending;pending=null;startPlayer(p)}
+};
+function startPlayer(p){
+  var f=document.getElementById('frame');
+  f.innerHTML='<div id="ytp"></div>';
+  var vars={autoplay:1,playsinline:1,rel:0,modestbranding:1};
+  var cfg={host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:vars,events:{onReady:onYtReady,onStateChange:onYtState}};
+  if(p.id)cfg.videoId=p.id;
+  if(p.list){vars.listType='playlist';vars.list=p.list}
+  try{yt=new YT.Player('ytp',cfg)}catch(e){yt=null;plainFrame(p)}
+}
+function plainFrame(p){
+  document.getElementById('frame').innerHTML='<iframe src="'+embedUrl(p)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+}
+function onYtReady(){try{yt.playVideo()}catch(e){}}
+function onYtState(e){
+  var st=e.data;
+  document.getElementById('c-pp').textContent=st===1?'Pause':'Play';
+  if(st===1){userPaused=false;keepPlay();setState('playing')}
+  else if(st===2){
+    /* screen off / app background ki wajah se pause hua? to wapas play karo */
+    var sys=document.hidden||(hiddenAt&&Date.now()-hiddenAt<1500);
+    if(sys&&!userPaused){
+      [0,300,900,2000].forEach(function(t){setTimeout(function(){
+        if(!userPaused&&yt&&yt.getPlayerState&&yt.getPlayerState()!==1)try{yt.playVideo()}catch(x){}
+      },t)});
+    }else{setState('paused')}
+  }
+  else if(st===0){setState('paused')}
+}
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){hiddenAt=Date.now()}
+  else{
+    hiddenAt=0;
+    if(cur&&!userPaused&&yt&&yt.getPlayerState&&yt.getPlayerState()===2)try{yt.playVideo()}catch(x){}
+  }
+});
+
+function open(p,title){
+  cur=p;userPaused=false;document.getElementById('c-yt').href=p.id?'https://www.youtube.com/watch?v='+p.id+(p.list?'&list='+p.list:''):'https://www.youtube.com/playlist?list='+p.list;si=0;document.getElementById('c-sp').textContent='1x';
+  document.getElementById('ptitle').textContent=title||'Video';
+  document.getElementById('psub').textContent=p.list&&!p.id?'Playlist':'';
+  document.getElementById('player').classList.add('on');
+  keepPlay();          /* user ke tap ke andar hi start karna zaroori hai */
+  setMeta(title||'Video','');
+  bindSession();
+  if(yt&&yt.destroy){try{yt.destroy()}catch(e){}yt=null}
+  if(ytReady){startPlayer(p)}
+  else{
+    pending=p;loadYT();
+    setTimeout(function(){if(pending){var q=pending;pending=null;plainFrame(q)}},5000); /* API na aaye to simple player */
+  }
+}
+function close_(){
+  if(yt&&yt.destroy){try{yt.destroy()}catch(e){}}
+  yt=null;pending=null;cur=null;
+  document.getElementById('frame').innerHTML='';
+  document.getElementById('player').classList.remove('on');
+  keepStop();setState('none');
+  try{if('mediaSession' in navigator)navigator.mediaSession.metadata=null}catch(e){}
+}
+
+function add(p){
+  var key=p.id||p.list;
+  var ex=items.filter(function(i){return i.key===key})[0];
+  if(ex){items=items.filter(function(i){return i!==ex});items.unshift(ex);save();render();open(p,ex.title);return}
+  var it={key:key,id:p.id,list:p.list,title:'Video',fav:false};
+  items.unshift(it);save();render();open(p,it.title);
+  if(p.id){
+    fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+p.id))
+      .then(function(r){return r.json()}).then(function(d){
+        it.title=d.title||'Video';save();render();
+        document.getElementById('ptitle').textContent=it.title;
+        document.getElementById('psub').textContent=d.author_name||'';
+        setMeta(it.title,d.author_name||'');
+      }).catch(function(){});
+  }
+}
+function render(){
+  var v=document.getElementById('view');v.className='tab-'+tab;
+  var list=tab==='fav'?items.filter(function(i){return i.fav}):items;
+  var h='<h2>'+(tab==='fav'?'Favourites':'Recent videos')+'</h2>';
+  if(!list.length){
+    h+='<div class="empty"><div class="ei"></div>'+(tab==='fav'?'Abhi koi favourite nahi hai.<br>Video card par &#9825; dabao.':'Upar link paste karo aur Play dabao.<br>Dekhe hue videos yahan jama honge.')+'</div>';
+    v.innerHTML=h;return;
+  }
+  h+='<div class="grid">';
+  list.forEach(function(i){
+    var th=i.id?'https://i.ytimg.com/vi/'+i.id+'/mqdefault.jpg':'';
+    h+='<div class="item"><div class="th" data-k="'+i.key+'" data-a="open"><img src="'+th+'" alt=""></div>'
+      +'<button class="fav'+(i.fav?' on':'')+'" data-k="'+i.key+'" data-a="fav" aria-label="Favourite">'+(i.fav?'&#9829;':'&#9825;')+'</button>'
+      +'<button class="del" data-k="'+i.key+'" data-a="del" aria-label="Hatao">&#10005;</button>'
+      +'<div class="t" data-k="'+i.key+'" data-a="open"></div></div>';
+  });
+  h+='</div>';
+  v.innerHTML=h;
+  var ts=v.querySelectorAll('.t');
+  list.forEach(function(i,n){ts[n].textContent=i.title+(i.list&&!i.id?' (Playlist)':'')});
+}
+document.getElementById('view').addEventListener('click',function(e){
+  var el=e.target.closest('[data-a]');if(!el)return;
+  var it=items.filter(function(i){return i.key===el.dataset.k})[0];if(!it)return;
+  if(el.dataset.a==='open'){open({id:it.id,list:it.list},it.title)}
+  if(el.dataset.a==='fav'){it.fav=!it.fav;save();render()}
+  if(el.dataset.a==='del'){items=items.filter(function(i){return i!==it});save();render()}
+});
+function go(){
+  var inp=document.getElementById('url');var p=parse(inp.value);
+  if(!p){toast('Sahi YouTube link daalo');return}
+  inp.value='';inp.blur();add(p);
+}
+document.getElementById('play').onclick=go;
+document.getElementById('url').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+document.getElementById('back').onclick=close_;
+function setTab(t){tab=t;document.getElementById('tabRecent').className=t==='recent'?'on':'';document.getElementById('tabFav').className=t==='fav'?'on':'';render()}
+document.getElementById('tabRecent').onclick=function(){setTab('recent')};
+document.getElementById('tabFav').onclick=function(){setTab('fav')};
+document.getElementById('c-back').onclick=function(){if(yt&&yt.seekTo)yt.seekTo(Math.max(0,yt.getCurrentTime()-10),true)};
+document.getElementById('c-fwd').onclick=function(){if(yt&&yt.seekTo)yt.seekTo(yt.getCurrentTime()+10,true)};
+document.getElementById('c-pp').onclick=function(){
+  if(!yt||!yt.getPlayerState)return;
+  if(yt.getPlayerState()===1){userPaused=true;yt.pauseVideo()}else{userPaused=false;keepPlay();yt.playVideo()}
+};
+document.getElementById('c-sp').onclick=function(){
+  si=(si+1)%speeds.length;
+  if(yt&&yt.setPlaybackRate)yt.setPlaybackRate(speeds[si]);
+  this.textContent=speeds[si]+'x';
+};
+document.getElementById('paste').onclick=function(){
+  if(navigator.clipboard&&navigator.clipboard.readText){
+    navigator.clipboard.readText().then(function(t){document.getElementById('url').value=t;go()}).catch(function(){toast('Clipboard allow karo ya link khud paste karo')});
+  }else toast('Link khud paste karo');
+};
+loadYT();
+render();
+</script>
+</body>
+</html>
