@@ -61,7 +61,8 @@ h2{font-size:13px;margin:6px 0 12px;color:var(--mut);font-weight:600;letter-spac
 .ctl{display:flex;gap:10px;margin-top:20px}
 .ctl button{flex:1;background:var(--s1);border:1px solid var(--line);color:var(--tx);padding:13px 0;border-radius:14px;font-weight:600;font-size:14px}
 .ytl{display:block;margin-top:12px;text-align:center;color:var(--tx);text-decoration:none;font-size:14px;font-weight:600;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--s1)}
-.frame video{width:100%;height:100%;display:block;background:#000}
+.frame.sp{aspect-ratio:auto;background:transparent}
+#player.spm .ctl,#player.spm .chip{display:none}
 .ctl #c-sp{flex:.6}
 .ctl .pp{flex:1.3;background:var(--ac);border-color:var(--ac);color:#0b1020}
 @media (orientation:landscape) and (max-height:500px){.frame{width:100%;max-width:none;margin:0;border-radius:0;height:calc(100vh - 64px);aspect-ratio:auto}.info{display:none}}
@@ -75,10 +76,8 @@ nav button.on{background:var(--s2);color:var(--tx)}
 <header><div class="logo"></div><h1>Aditube</h1></header>
 <main>
   <div class="bar">
-    <input id="url" placeholder="YouTube link yahan paste karo" inputmode="url" autocomplete="off">
+    <input id="url" placeholder="YouTube ya Spotify link paste karo" inputmode="url" autocomplete="off">
     <button class="pst" id="paste">Paste</button>
-    <button class="pst" id="fileBtn">File</button>
-    <input type="file" id="pick" accept="video/*,audio/*" hidden>
     <button class="go" id="play">Play</button>
   </div>
   <div id="view"></div>
@@ -91,13 +90,11 @@ nav button.on{background:var(--s2);color:var(--tx)}
 <div id="player">
   <div class="top"><button class="back" id="back" aria-label="Wapas">&#8592;</button><strong id="ptop">Now playing</strong></div>
   <div class="frame" id="frame"></div>
-  <div class="frame" id="lframe" style="display:none"><video id="lv" playsinline controls disablepictureinpicture controlslist="nodownload noremoteplayback"></video></div>
   <div class="info">
     <h3 id="ptitle"></h3><p id="psub"></p>
     <div class="chip"><i></i>Background play chalu hai</div>
     <div class="ctl"><button id="c-back">&minus;10 sec</button><button class="pp" id="c-pp">Pause</button><button id="c-fwd">+10 sec</button><button id="c-sp" aria-label="Speed">1x</button></div>
     <a class="ytl" id="c-yt" target="_blank" rel="noopener">YouTube app me kholo (official download wahin hai)</a>
-    <button class="ytl" id="c-ear" style="display:none;width:100%;cursor:pointer">Earphone mode</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -110,6 +107,8 @@ function toast(m){var t=document.getElementById('toast');t.textContent=m;t.style
 
 function parse(s){
   s=(s||'').trim(); var id=null,list=null,m;
+  var sm=s.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]+)/)||s.match(/^spotify:(track|album|playlist|episode|show|artist):([A-Za-z0-9]+)/);
+  if(sm)return {sp:{t:sm[1],i:sm[2]}};
   if(/^[\w-]{11}$/.test(s)) id=s;
   m=s.match(/[?&]list=([\w-]+)/); if(m) list=m[1];
   m=s.match(/[?&]v=([\w-]{11})/); if(m) id=m[1];
@@ -136,7 +135,7 @@ function silentWav(){
   function w(o,s){for(var k=0;k<s.length;k++)d.setUint8(o+k,s.charCodeAt(k))}
   w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);
   d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);
-  w(36,'data');d.setUint32(40,n,true);for(i=44;i<44+n;i++)b[i]=128+(i%2?1:-1);
+  w(36,'data');d.setUint32(40,n,true);for(i=44;i<44+n;i++)b[i]=128;
   var s='';for(i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
   return 'data:audio/wav;base64,'+btoa(s);
 }
@@ -225,7 +224,20 @@ document.addEventListener('visibilitychange',function(){
 });
 
 function open(p,title){
-  if(local)stopLocal();
+  var pl=document.getElementById('player'),fr=document.getElementById('frame'),yl=document.getElementById('c-yt');
+  if(p.sp){
+    if(yt&&yt.destroy){try{yt.destroy()}catch(e){}yt=null}
+    pending=null;cur=null;keepStop();
+    var big=p.sp.t!=='track'&&p.sp.t!=='episode';
+    fr.className='frame sp';fr.style.height=big?'352px':'152px';
+    fr.innerHTML='<iframe src="https://open.spotify.com/embed/'+p.sp.t+'/'+p.sp.i+'?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';
+    pl.classList.add('spm','on');
+    document.getElementById('ptitle').textContent=title||'Spotify';
+    document.getElementById('psub').textContent='Poora gaana tabhi chalega jab is browser me Spotify login ho, warna 30 sec ka preview.';
+    yl.href='https://open.spotify.com/'+p.sp.t+'/'+p.sp.i;yl.textContent='Spotify app me kholo';
+    return;
+  }
+  pl.classList.remove('spm');fr.className='frame';fr.style.height='';yl.textContent='YouTube app me kholo (official download wahin hai)';
   cur=p;userPaused=false;document.getElementById('c-yt').href=p.id?'https://www.youtube.com/watch?v='+p.id+(p.list?'&list='+p.list:''):'https://www.youtube.com/playlist?list='+p.list;si=0;fell=false;document.getElementById('c-sp').textContent='1x';
   document.getElementById('ptitle').textContent=title||'Video';
   document.getElementById('psub').textContent=p.list&&!p.id?'Playlist':'';
@@ -241,7 +253,6 @@ function open(p,title){
   }
 }
 function close_(){
-  if(local)stopLocal();
   if(yt&&yt.destroy){try{yt.destroy()}catch(e){}}
   yt=null;pending=null;cur=null;
   document.getElementById('frame').innerHTML='';
@@ -251,11 +262,17 @@ function close_(){
 }
 
 function add(p){
-  var key=p.id||p.list;
+  var key=p.sp?('sp:'+p.sp.t+':'+p.sp.i):(p.id||p.list);
   var ex=items.filter(function(i){return i.key===key})[0];
   if(ex){items=items.filter(function(i){return i!==ex});items.unshift(ex);save();render();open(p,ex.title);return}
-  var it={key:key,id:p.id,list:p.list,title:'Video',fav:false};
+  var it={key:key,id:p.id,list:p.list,sp:p.sp,title:p.sp?'Spotify':'Video',fav:false};
   items.unshift(it);save();render();open(p,it.title);
+  if(p.sp){
+    fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/'+p.sp.t+'/'+p.sp.i)).then(function(r){return r.json()}).then(function(d){
+      it.title=d.title||'Spotify';it.th=d.thumbnail_url||'';save();render();
+      document.getElementById('ptitle').textContent=it.title;
+    }).catch(function(){});
+  }
   if(p.id){
     fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+p.id))
       .then(function(r){return r.json()}).then(function(d){
@@ -276,7 +293,7 @@ function render(){
   }
   h+='<div class="grid">';
   list.forEach(function(i){
-    var th=i.id?'https://i.ytimg.com/vi/'+i.id+'/mqdefault.jpg':'';
+    var th=i.th?i.th:(i.id?'https://i.ytimg.com/vi/'+i.id+'/mqdefault.jpg':'');
     h+='<div class="item"><div class="th" data-k="'+i.key+'" data-a="open"><img src="'+th+'" alt=""></div>'
       +'<button class="fav'+(i.fav?' on':'')+'" data-k="'+i.key+'" data-a="fav" aria-label="Favourite">'+(i.fav?'&#9829;':'&#9825;')+'</button>'
       +'<button class="del" data-k="'+i.key+'" data-a="del" aria-label="Hatao">&#10005;</button>'
@@ -290,13 +307,13 @@ function render(){
 document.getElementById('view').addEventListener('click',function(e){
   var el=e.target.closest('[data-a]');if(!el)return;
   var it=items.filter(function(i){return i.key===el.dataset.k})[0];if(!it)return;
-  if(el.dataset.a==='open'){open({id:it.id,list:it.list},it.title)}
+  if(el.dataset.a==='open'){open({id:it.id,list:it.list,sp:it.sp},it.title)}
   if(el.dataset.a==='fav'){it.fav=!it.fav;save();render()}
   if(el.dataset.a==='del'){items=items.filter(function(i){return i!==it});save();render()}
 });
 function go(){
   var inp=document.getElementById('url');var p=parse(inp.value);
-  if(!p){toast('Sahi YouTube link daalo');return}
+  if(!p){toast('Sahi YouTube ya Spotify link daalo');return}
   inp.value='';inp.blur();add(p);
 }
 document.getElementById('play').onclick=go;
@@ -321,66 +338,6 @@ document.getElementById('paste').onclick=function(){
     navigator.clipboard.readText().then(function(t){document.getElementById('url').value=t;go()}).catch(function(){toast('Clipboard allow karo ya link khud paste karo')});
   }else toast('Link khud paste karo');
 };
-/* ===== APNI FILE + EARPHONE MODE ===== */
-var local=false,lurl=null,earOn=false,lv=document.getElementById('lv');
-function stopLocal(){
-  local=false;earOn=false;
-  try{lv.pause();lv.removeAttribute('src');lv.load()}catch(e){}
-  if(lurl){URL.revokeObjectURL(lurl);lurl=null}
-  document.getElementById('lframe').style.display='none';
-  document.getElementById('frame').style.display='';
-  document.getElementById('c-yt').style.display='';
-  document.getElementById('c-ear').style.display='none';
-}
-function localSession(){
-  if(!('mediaSession' in navigator))return;
-  function h(a,f){try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}}
-  h('play',function(){lv.play()});h('pause',function(){lv.pause()});
-  h('seekbackward',function(){lv.currentTime=Math.max(0,lv.currentTime-10)});
-  h('seekforward',function(){lv.currentTime+=10});
-  h('previoustrack',null);h('nexttrack',null);
-}
-function openLocal(f){
-  if(yt&&yt.destroy){try{yt.destroy()}catch(e){}yt=null}
-  pending=null;cur=null;keepStop();
-  document.getElementById('frame').innerHTML='';
-  document.getElementById('frame').style.display='none';
-  document.getElementById('lframe').style.display='';
-  local=true;earOn=false;si=0;userPaused=false;
-  document.getElementById('c-sp').textContent='1x';
-  if(lurl)URL.revokeObjectURL(lurl);
-  lurl=URL.createObjectURL(f);lv.src=lurl;lv.playbackRate=1;
-  var pr=lv.play();if(pr&&pr.catch)pr.catch(function(){});
-  document.getElementById('ptitle').textContent=f.name;
-  document.getElementById('psub').textContent='Apni file';
-  document.getElementById('player').classList.add('on');
-  document.getElementById('c-yt').style.display='none';
-  var e=document.getElementById('c-ear');e.style.display='block';e.textContent='Earphone mode';
-  setMeta(f.name,'Apni file');localSession();
-}
-lv.addEventListener('play',function(){if(!local)return;document.getElementById('c-pp').textContent='Pause';setState('playing')});
-lv.addEventListener('pause',function(){if(!local)return;document.getElementById('c-pp').textContent='Play';setState('paused')});
-(function(){
-  var old={};
-  ['c-back','c-fwd','c-pp','c-sp'].forEach(function(id){
-    var e=document.getElementById(id);old[id]=e.onclick;
-    e.onclick=function(){
-      if(!local)return old[id].call(this);
-      if(id==='c-back')lv.currentTime=Math.max(0,lv.currentTime-10);
-      else if(id==='c-fwd')lv.currentTime+=10;
-      else if(id==='c-pp'){if(lv.paused)lv.play();else lv.pause()}
-      else{si=(si+1)%speeds.length;lv.playbackRate=speeds[si];this.textContent=speeds[si]+'x'}
-    };
-  });
-})();
-document.getElementById('c-ear').onclick=function(){
-  earOn=!earOn;
-  document.getElementById('lframe').style.display=earOn?'none':'';
-  this.textContent=earOn?'Video dikhao':'Earphone mode';
-  toast(earOn?'Earphone mode chalu: screen off karke bhi sun sakte ho':'Video wapas');
-};
-document.getElementById('fileBtn').onclick=function(){document.getElementById('pick').click()};
-document.getElementById('pick').onchange=function(){var f=this.files&&this.files[0];if(f)openLocal(f);this.value=''};
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 loadYT();
 render();
