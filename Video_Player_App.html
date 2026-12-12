@@ -75,7 +75,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v12</span></header>
+<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v13 jaanch</span></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, ya youtube / spotify likho" inputmode="url" autocomplete="off">
@@ -99,11 +99,15 @@ nav button.on{background:var(--s2);color:var(--tx)}
     <a class="ytl" id="c-yt" target="_blank" rel="noopener">YouTube app me kholo (official download wahin hai)</a>
     <a class="ytl" id="c-ys" target="_blank" rel="noopener" style="display:none">YouTube pe ye gaana dhundo</a>
     <a class="ytl" id="c-sl" href="https://accounts.spotify.com/login" target="_blank" rel="noopener" style="display:none">Spotify me login karo (phir yahan wapas aake gaana dubara chalao)</a>
+    <pre id="dbg" style="margin-top:14px;font-size:11px;line-height:1.5;white-space:pre-wrap;color:var(--mut)"></pre>
   </div>
 </div>
 <div class="toast" id="toast"></div>
 
 <script>
+var logs=[],lastSt='';
+function dbg(m){logs.push(new Date().toTimeString().slice(0,8)+' '+m+(document.hidden?' [screen off/background]':''));logs=logs.slice(-14);var e=document.getElementById('dbg');if(e)e.textContent=logs.join('\n')}
+window.addEventListener('error',function(e){dbg('ERROR '+e.message)});
 var KEY='vp_items', tab='recent', items=[];
 try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
@@ -365,6 +369,7 @@ function loadSpApi(){
 }
 function spUri(x){return 'spotify:'+x.t+':'+x.i}
 function spPlain(p){
+  dbg('SIMPLE player chala: buttons kaam nahi karenge');
   document.getElementById('frame').innerHTML='<iframe src="https://open.spotify.com/embed/'+p.sp.t+'/'+p.sp.i+'?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';
 }
 function spStart(p){
@@ -372,16 +377,17 @@ function spStart(p){
   var big=p.sp.t!=='track'&&p.sp.t!=='episode';
   try{
     spApi.createController(document.getElementById('spp'),{uri:spUri(p.sp),width:'100%',height:big?352:152},function(c){
-      spCtl=c;
+      spCtl=c;dbg('Spotify control mil gaya');
       c.addListener('playback_update',spUpd);
       c.addListener('ready',function(){try{c.play()}catch(e){}});
     });
-  }catch(e){spPlain(p)}
+  }catch(e){dbg('control fail: '+e.message);spPlain(p)}
 }
 var spWd=null,spEndAt=0,spPlaying=false;
 function spUpd(e){
   var d=e&&e.data;if(!d||!spCur)return;
   var pos=d.position||0,dur=d.duration||0;
+  var st=d.isPaused?'ruka':'chal raha';if(st!==lastSt){lastSt=st;dbg('Spotify: '+st+' '+Math.round(pos/1000)+'/'+Math.round(dur/1000)+'s')}
   document.getElementById('c-pp').textContent=d.isPaused?'Play':'Pause';
   var maxPos=Math.max(spLast.pos,pos);
   var near=spLast.dur>0&&maxPos>=spLast.dur-3500;
@@ -426,16 +432,16 @@ function spPrev(){
   else spNext(true,-1);
 }
 /* notification / lock screen ke buttons: Aditube khud sambhalta hai */
-function spDoPlay(){keepPlay();try{spCtl.resume()}catch(e){}setState('playing')}
-function spDoPause(){spPlaying=false;keepStop();try{spCtl.pause()}catch(e){}setState('paused')}
+function spDoPlay(){dbg('PLAY dabaya, control='+!!spCtl);keepPlay();try{spCtl.resume()}catch(e){}setState('playing')}
+function spDoPause(){dbg('PAUSE dabaya, control='+!!spCtl);spPlaying=false;keepStop();try{spCtl.pause()}catch(e){}setState('paused')}
 function spSession(){
   if(!spCur||!('mediaSession' in navigator))return;
   var key='sp:'+spCur.t+':'+spCur.i,it=items.filter(function(i){return i.key===key})[0]||{};
   try{navigator.mediaSession.metadata=new MediaMetadata({title:it.title||'Spotify',artist:'Aditube',artwork:it.th?[{src:it.th}]:[]})}catch(e){}
   function h(a,f){try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}}
   h('play',spDoPlay);h('pause',spDoPause);
-  h('nexttrack',function(){keepPlay();spNext(true)});
-  h('previoustrack',function(){keepPlay();spPrev()});
+  h('nexttrack',function(){dbg('AGLA dabaya');keepPlay();spNext(true)});
+  h('previoustrack',function(){dbg('PICHHLA dabaya');keepPlay();spPrev()});
   h('seekbackward',function(){spSeek(-10)});
   h('seekforward',function(){spSeek(10)});
 }
