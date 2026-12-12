@@ -75,7 +75,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v13 jaanch</span></header>
+<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v14</span></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, ya youtube / spotify likho" inputmode="url" autocomplete="off">
@@ -99,6 +99,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
     <a class="ytl" id="c-yt" target="_blank" rel="noopener">YouTube app me kholo (official download wahin hai)</a>
     <a class="ytl" id="c-ys" target="_blank" rel="noopener" style="display:none">YouTube pe ye gaana dhundo</a>
     <a class="ytl" id="c-sl" href="https://accounts.spotify.com/login" target="_blank" rel="noopener" style="display:none">Spotify me login karo (phir yahan wapas aake gaana dubara chalao)</a>
+    <button class="spb ytl" id="c-mode" style="width:100%"></button>
     <pre id="dbg" style="margin-top:14px;font-size:11px;line-height:1.5;white-space:pre-wrap;color:var(--mut)"></pre>
   </div>
 </div>
@@ -108,6 +109,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 var logs=[],lastSt='';
 function dbg(m){logs.push(new Date().toTimeString().slice(0,8)+' '+m+(document.hidden?' [screen off/background]':''));logs=logs.slice(-14);var e=document.getElementById('dbg');if(e)e.textContent=logs.join('\n')}
 window.addEventListener('error',function(e){dbg('ERROR '+e.message)});
+var spMode='B';try{spMode=localStorage.getItem('sp_mode')||'B'}catch(e){}
 var KEY='vp_items', tab='recent', items=[];
 try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
@@ -148,6 +150,7 @@ function silentWav(){
   return 'data:audio/wav;base64,'+btoa(s);
 }
 function keepPlay(){
+  if(!cur&&spMode==='B')return; /* Tareeka 1: Spotify ka apna notification */
   try{
     if(!keep){keep=new Audio(silentWav());keep.loop=true;keep.setAttribute('playsinline','');
       keep.addEventListener('pause',function(){if(keepOwn)return;if(!cur){if(spCur&&spCtl){try{spCtl.pause()}catch(e){}}return}lastUserAct=Date.now();userPaused=true;try{if(yt&&yt.pauseVideo)yt.pauseVideo()}catch(e){}setState('paused')});
@@ -166,7 +169,7 @@ function setMeta(title,author){
     navigator.mediaSession.metadata=new MediaMetadata({title:curTitle,artist:curAuthor||'Video Player',album:'Video Player',artwork:art});
   }catch(e){}
 }
-function setState(s){try{if('mediaSession' in navigator)navigator.mediaSession.playbackState=s}catch(e){}}
+function setState(s){if(!cur&&spMode==='B')return;try{if('mediaSession' in navigator)navigator.mediaSession.playbackState=s}catch(e){}}
 function bindSession(){
   if(!('mediaSession' in navigator))return;
   function h(a,f){try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}}
@@ -436,6 +439,11 @@ function spDoPlay(){dbg('PLAY dabaya, control='+!!spCtl);keepPlay();try{spCtl.re
 function spDoPause(){dbg('PAUSE dabaya, control='+!!spCtl);spPlaying=false;keepStop();try{spCtl.pause()}catch(e){}setState('paused')}
 function spSession(){
   if(!spCur||!('mediaSession' in navigator))return;
+  if(spMode==='B'){
+    keepStop();try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}catch(e){}
+    ['play','pause','nexttrack','previoustrack','seekbackward','seekforward'].forEach(function(a){try{navigator.mediaSession.setActionHandler(a,null)}catch(e){}});
+    return;
+  }
   var key='sp:'+spCur.t+':'+spCur.i,it=items.filter(function(i){return i.key===key})[0]||{};
   try{navigator.mediaSession.metadata=new MediaMetadata({title:it.title||'Spotify',artist:'Aditube',artwork:it.th?[{src:it.th}]:[]})}catch(e){}
   function h(a,f){try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}}
@@ -458,6 +466,9 @@ function spSession(){
   document.getElementById('s-next').onclick=function(){spNext(true)};
 })();
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
+var mb=document.getElementById('c-mode');
+mb.textContent='Notification tareeka '+(spMode==='B'?'1':'2')+' (badalne ke liye dabao)';
+mb.onclick=function(){try{localStorage.setItem('sp_mode',spMode==='B'?'A':'B')}catch(e){}location.reload()};
 loadYT();
 render();
 </script>
