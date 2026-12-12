@@ -61,6 +61,7 @@ h2{font-size:13px;margin:6px 0 12px;color:var(--mut);font-weight:600;letter-spac
 .ctl{display:flex;gap:10px;margin-top:20px}
 .ctl button{flex:1;background:var(--s1);border:1px solid var(--line);color:var(--tx);padding:13px 0;border-radius:14px;font-weight:600;font-size:14px}
 .ytl{display:block;margin-top:12px;text-align:center;color:var(--tx);text-decoration:none;font-size:14px;font-weight:600;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--s1)}
+.frame video{width:100%;height:100%;display:block;background:#000}
 .ctl #c-sp{flex:.6}
 .ctl .pp{flex:1.3;background:var(--ac);border-color:var(--ac);color:#0b1020}
 @media (orientation:landscape) and (max-height:500px){.frame{width:100%;max-width:none;margin:0;border-radius:0;height:calc(100vh - 64px);aspect-ratio:auto}.info{display:none}}
@@ -76,6 +77,8 @@ nav button.on{background:var(--s2);color:var(--tx)}
   <div class="bar">
     <input id="url" placeholder="YouTube link yahan paste karo" inputmode="url" autocomplete="off">
     <button class="pst" id="paste">Paste</button>
+    <button class="pst" id="fileBtn">File</button>
+    <input type="file" id="pick" accept="video/*,audio/*" hidden>
     <button class="go" id="play">Play</button>
   </div>
   <div id="view"></div>
@@ -88,11 +91,13 @@ nav button.on{background:var(--s2);color:var(--tx)}
 <div id="player">
   <div class="top"><button class="back" id="back" aria-label="Wapas">&#8592;</button><strong id="ptop">Now playing</strong></div>
   <div class="frame" id="frame"></div>
+  <div class="frame" id="lframe" style="display:none"><video id="lv" playsinline controls disablepictureinpicture controlslist="nodownload noremoteplayback"></video></div>
   <div class="info">
     <h3 id="ptitle"></h3><p id="psub"></p>
     <div class="chip"><i></i>Background play chalu hai</div>
     <div class="ctl"><button id="c-back">&minus;10 sec</button><button class="pp" id="c-pp">Pause</button><button id="c-fwd">+10 sec</button><button id="c-sp" aria-label="Speed">1x</button></div>
     <a class="ytl" id="c-yt" target="_blank" rel="noopener">YouTube app me kholo (official download wahin hai)</a>
+    <button class="ytl" id="c-ear" style="display:none;width:100%;cursor:pointer">Earphone mode</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -220,6 +225,7 @@ document.addEventListener('visibilitychange',function(){
 });
 
 function open(p,title){
+  if(local)stopLocal();
   cur=p;userPaused=false;document.getElementById('c-yt').href=p.id?'https://www.youtube.com/watch?v='+p.id+(p.list?'&list='+p.list:''):'https://www.youtube.com/playlist?list='+p.list;si=0;fell=false;document.getElementById('c-sp').textContent='1x';
   document.getElementById('ptitle').textContent=title||'Video';
   document.getElementById('psub').textContent=p.list&&!p.id?'Playlist':'';
@@ -235,6 +241,7 @@ function open(p,title){
   }
 }
 function close_(){
+  if(local)stopLocal();
   if(yt&&yt.destroy){try{yt.destroy()}catch(e){}}
   yt=null;pending=null;cur=null;
   document.getElementById('frame').innerHTML='';
@@ -314,6 +321,66 @@ document.getElementById('paste').onclick=function(){
     navigator.clipboard.readText().then(function(t){document.getElementById('url').value=t;go()}).catch(function(){toast('Clipboard allow karo ya link khud paste karo')});
   }else toast('Link khud paste karo');
 };
+/* ===== APNI FILE + EARPHONE MODE ===== */
+var local=false,lurl=null,earOn=false,lv=document.getElementById('lv');
+function stopLocal(){
+  local=false;earOn=false;
+  try{lv.pause();lv.removeAttribute('src');lv.load()}catch(e){}
+  if(lurl){URL.revokeObjectURL(lurl);lurl=null}
+  document.getElementById('lframe').style.display='none';
+  document.getElementById('frame').style.display='';
+  document.getElementById('c-yt').style.display='';
+  document.getElementById('c-ear').style.display='none';
+}
+function localSession(){
+  if(!('mediaSession' in navigator))return;
+  function h(a,f){try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}}
+  h('play',function(){lv.play()});h('pause',function(){lv.pause()});
+  h('seekbackward',function(){lv.currentTime=Math.max(0,lv.currentTime-10)});
+  h('seekforward',function(){lv.currentTime+=10});
+  h('previoustrack',null);h('nexttrack',null);
+}
+function openLocal(f){
+  if(yt&&yt.destroy){try{yt.destroy()}catch(e){}yt=null}
+  pending=null;cur=null;keepStop();
+  document.getElementById('frame').innerHTML='';
+  document.getElementById('frame').style.display='none';
+  document.getElementById('lframe').style.display='';
+  local=true;earOn=false;si=0;userPaused=false;
+  document.getElementById('c-sp').textContent='1x';
+  if(lurl)URL.revokeObjectURL(lurl);
+  lurl=URL.createObjectURL(f);lv.src=lurl;lv.playbackRate=1;
+  var pr=lv.play();if(pr&&pr.catch)pr.catch(function(){});
+  document.getElementById('ptitle').textContent=f.name;
+  document.getElementById('psub').textContent='Apni file';
+  document.getElementById('player').classList.add('on');
+  document.getElementById('c-yt').style.display='none';
+  var e=document.getElementById('c-ear');e.style.display='block';e.textContent='Earphone mode';
+  setMeta(f.name,'Apni file');localSession();
+}
+lv.addEventListener('play',function(){if(!local)return;document.getElementById('c-pp').textContent='Pause';setState('playing')});
+lv.addEventListener('pause',function(){if(!local)return;document.getElementById('c-pp').textContent='Play';setState('paused')});
+(function(){
+  var old={};
+  ['c-back','c-fwd','c-pp','c-sp'].forEach(function(id){
+    var e=document.getElementById(id);old[id]=e.onclick;
+    e.onclick=function(){
+      if(!local)return old[id].call(this);
+      if(id==='c-back')lv.currentTime=Math.max(0,lv.currentTime-10);
+      else if(id==='c-fwd')lv.currentTime+=10;
+      else if(id==='c-pp'){if(lv.paused)lv.play();else lv.pause()}
+      else{si=(si+1)%speeds.length;lv.playbackRate=speeds[si];this.textContent=speeds[si]+'x'}
+    };
+  });
+})();
+document.getElementById('c-ear').onclick=function(){
+  earOn=!earOn;
+  document.getElementById('lframe').style.display=earOn?'none':'';
+  this.textContent=earOn?'Video dikhao':'Earphone mode';
+  toast(earOn?'Earphone mode chalu: screen off karke bhi sun sakte ho':'Video wapas');
+};
+document.getElementById('fileBtn').onclick=function(){document.getElementById('pick').click()};
+document.getElementById('pick').onchange=function(){var f=this.files&&this.files[0];if(f)openLocal(f);this.value=''};
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 loadYT();
 render();
