@@ -75,7 +75,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v10</span></header>
+<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v11</span></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, ya youtube / spotify likho" inputmode="url" autocomplete="off">
@@ -231,13 +231,13 @@ function playItem(p,title){
   var pl=document.getElementById('player'),fr=document.getElementById('frame'),yl=document.getElementById('c-yt');
   if(p.sp){
     if(yt&&yt.destroy){try{yt.destroy()}catch(e){}yt=null}
-    pending=null;cur=null;keepPlay();
+    pending=null;cur=null;keepStop();
     var big=p.sp.t!=='track'&&p.sp.t!=='episode';
     fr.className='frame sp';fr.style.height=big?'352px':'152px';
     fr.innerHTML='<div id="spp"></div>';
     spEnded=false;
     if(spApi){spStart(p)}else{spPend=p;loadSpApi();setTimeout(function(){if(spPend){var q=spPend;spPend=null;spPlain(q)}},5000)}
-    setMeta(title||'Spotify','Spotify');spSession();
+    spClearSession();
     pl.classList.add('spm','on');
     document.getElementById('ptitle').textContent=title||'Spotify';
     document.getElementById('psub').textContent='Poora gaana tabhi chalega jab is browser me Spotify login ho, warna 30 sec ka preview.';
@@ -380,13 +380,9 @@ function spUpd(e){
   var d=e&&e.data;if(!d||!spCur)return;
   var pos=d.position||0,dur=d.duration||0;
   document.getElementById('c-pp').textContent=d.isPaused?'Play':'Pause';
-  try{if(dur>0&&'mediaSession' in navigator&&navigator.mediaSession.setPositionState)navigator.mediaSession.setPositionState({duration:dur/1000,position:Math.min(pos,dur)/1000,playbackRate:1})}catch(x){}
   var near=spLast.dur>0&&Math.max(spLast.pos,pos)>=spLast.dur-2500;
-  if(d.isPaused){
-    if(near){
-      if(!spEnded){spEnded=true;setTimeout(spNext,700)}   /* gaana khatam: silent audio chalta rahe taaki agla load ho sake */
-    }else{keepStop();setState('paused')}                    /* asli pause: notification bhi pause dikhe */
-  }else{spEnded=false;keepPlay();setState('playing')}
+  if(d.isPaused){if(near&&!spEnded){spEnded=true;setTimeout(spNext,700)}}
+  else spEnded=false;
   if(!d.isPaused||pos>0){spLast.pos=pos;if(dur)spLast.dur=dur}
 }
 function spNext(force,dir){
@@ -399,7 +395,6 @@ function spNext(force,dir){
   if(!nx){toast('List me aur Spotify gaana nahi hai');return}
   spCur=nx.sp;spLast={pos:0,dur:0};spEnded=false;
   document.getElementById('ptitle').textContent=nx.title;
-  setMeta(nx.title,'Spotify');
   try{spCtl.loadUri(spUri(nx.sp))}catch(e){return}
   [800,2000,4000].forEach(function(t){setTimeout(function(){try{spCtl.play()}catch(e){}},t)});
 }
@@ -411,17 +406,11 @@ function spPrev(){
   if(spLast.pos>4000){try{spCtl.seek(0);spLast.pos=0}catch(e){}}
   else spNext(true,-1);
 }
-function spSession(){
+function spClearSession(){
+  /* Spotify mode me Aditube apna notification nahi banata: Spotify ka asli notification dikhe, pause/resume sahi dikhe */
   if(!('mediaSession' in navigator))return;
-  function h(a,f){try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}}
-  h('play',function(){setState('playing');keepPlay();try{spCtl.resume()}catch(e){}});
-  h('pause',function(){setState('paused');try{spCtl.pause()}catch(e){}keepStop()});
-  h('stop',function(){setState('paused');try{spCtl.pause()}catch(e){}keepStop()});
-  h('nexttrack',function(){spNext(true)});
-  h('previoustrack',spPrev);
-  h('seekbackward',function(){spSeek(-10)});
-  h('seekforward',function(){spSeek(10)});
-  h('seekto',function(d){if(d&&typeof d.seekTime==='number'){try{spCtl.seek(d.seekTime);spLast.pos=d.seekTime*1000}catch(e){}}});
+  try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}catch(e){}
+  ['play','pause','stop','nexttrack','previoustrack','seekbackward','seekforward','seekto'].forEach(function(a){try{navigator.mediaSession.setActionHandler(a,null)}catch(e){}});
 }
 (function(){
   var old={};

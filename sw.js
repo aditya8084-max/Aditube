@@ -1,4 +1,4 @@
-/* v10: HTML hamesha network se fresh aaye, purani cached file na chale */
+/* v11: HTML hamesha network se fresh aaye, purani cached file na chale */
 self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
 self.addEventListener('fetch',function(e){
