@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <title>Aditube</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#14110f">
+<meta name="theme-color" content="#0d1117">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#0d1117;--s1:#151b26;--s2:#1d2533;--line:#273044;--tx:#eaeef6;--mut:#8b96ab;--ac:#7c9cff;--ok:#4ade80}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -124,11 +127,11 @@ var yt=null, ytReady=false, pending=null, userPaused=false, cur=null, curTitle='
 /* silent looping audio: page ko "audio chal raha hai" dikhata hai, taaki screen off pe suspend na ho */
 var keep=null;
 function silentWav(){
-  var n=8000,b=new Uint8Array(44+n),d=new DataView(b.buffer),i;
+  var n=80000,b=new Uint8Array(44+n),d=new DataView(b.buffer),i;
   function w(o,s){for(var k=0;k<s.length;k++)d.setUint8(o+k,s.charCodeAt(k))}
   w(0,'RIFF');d.setUint32(4,36+n,true);w(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);
   d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);
-  w(36,'data');d.setUint32(40,n,true);for(i=44;i<44+n;i++)b[i]=128;
+  w(36,'data');d.setUint32(40,n,true);for(i=44;i<44+n;i++)b[i]=128+(i%2?1:-1);
   var s='';for(i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);
   return 'data:audio/wav;base64,'+btoa(s);
 }
@@ -176,13 +179,21 @@ function startPlayer(p){
   var f=document.getElementById('frame');
   f.innerHTML='<div id="ytp"></div>';
   var vars={autoplay:1,playsinline:1,rel:0,modestbranding:1};
-  var cfg={host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:vars,events:{onReady:onYtReady,onStateChange:onYtState}};
+  var cfg={host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:vars,events:{onReady:onYtReady,onStateChange:onYtState,onError:onYtErr}};
   if(p.id)cfg.videoId=p.id;
   if(p.list){vars.listType='playlist';vars.list=p.list}
   try{yt=new YT.Player('ytp',cfg)}catch(e){yt=null;plainFrame(p)}
 }
 function plainFrame(p){
   document.getElementById('frame').innerHTML='<iframe src="'+embedUrl(p)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+}
+var fell=false;
+function onYtErr(e){
+  var c=e.data,ps=document.getElementById('psub');
+  var m={2:'Link galat hai',100:'Video private hai ya hata diya gaya hai',101:'Owner ne yahan chalane ki ijazat nahi di',150:'Owner ne yahan chalane ki ijazat nahi di'}[c];
+  if(m){ps.textContent=m+'. Neeche se YouTube app me kholo.';toast(m);return}
+  if(!fell&&cur){fell=true;plainFrame(cur);ps.textContent='Simple mode me chal raha hai (error '+c+').';return}
+  ps.textContent='Video load nahi hua (error '+c+'). YouTube app me kholo.';
 }
 function onYtReady(){try{yt.playVideo()}catch(e){}}
 function onYtState(e){
@@ -209,7 +220,7 @@ document.addEventListener('visibilitychange',function(){
 });
 
 function open(p,title){
-  cur=p;userPaused=false;document.getElementById('c-yt').href=p.id?'https://www.youtube.com/watch?v='+p.id+(p.list?'&list='+p.list:''):'https://www.youtube.com/playlist?list='+p.list;si=0;document.getElementById('c-sp').textContent='1x';
+  cur=p;userPaused=false;document.getElementById('c-yt').href=p.id?'https://www.youtube.com/watch?v='+p.id+(p.list?'&list='+p.list:''):'https://www.youtube.com/playlist?list='+p.list;si=0;fell=false;document.getElementById('c-sp').textContent='1x';
   document.getElementById('ptitle').textContent=title||'Video';
   document.getElementById('psub').textContent=p.list&&!p.id?'Playlist':'';
   document.getElementById('player').classList.add('on');
@@ -303,6 +314,7 @@ document.getElementById('paste').onclick=function(){
     navigator.clipboard.readText().then(function(t){document.getElementById('url').value=t;go()}).catch(function(){toast('Clipboard allow karo ya link khud paste karo')});
   }else toast('Link khud paste karo');
 };
+try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 loadYT();
 render();
 </script>
