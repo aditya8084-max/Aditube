@@ -76,7 +76,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 <header><div class="logo"></div><h1>Aditube</h1></header>
 <main>
   <div class="bar">
-    <input id="url" placeholder="YouTube ya Spotify link paste karo" inputmode="url" autocomplete="off">
+    <input id="url" placeholder="Link paste karo, ya youtube / spotify likho" inputmode="url" autocomplete="off">
     <button class="pst" id="paste">Paste</button>
     <button class="go" id="play">Play</button>
   </div>
@@ -317,7 +317,11 @@ document.getElementById('view').addEventListener('click',function(e){
   if(el.dataset.a==='del'){items=items.filter(function(i){return i!==it});save();render()}
 });
 function go(){
-  var inp=document.getElementById('url');var p=parse(inp.value);
+  var inp=document.getElementById('url');
+  var q=inp.value.trim().toLowerCase().replace(/\s+/g,'');
+  var homes={spotify:'https://open.spotify.com/',youtube:'https://m.youtube.com/',youtubemusic:'https://music.youtube.com/',ytmusic:'https://music.youtube.com/'};
+  if(homes[q]){inp.value='';inp.blur();window.open(homes[q],'_blank','noopener');return}
+  var p=parse(inp.value);
   if(!p){toast('Sahi YouTube ya Spotify link daalo');return}
   inp.value='';inp.blur();add(p);
 }
