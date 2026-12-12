@@ -130,7 +130,7 @@ function embedUrl(p){
 
 /* ===== BACKGROUND PLAY ===== */
 var speeds=[1,1.25,1.5,2],si=0;
-var yt=null, ytReady=false, pending=null, userPaused=false, cur=null, curTitle='Video', curAuthor='', hiddenAt=0;
+var yt=null, ytReady=false, pending=null, userPaused=false, cur=null, curTitle='Video', curAuthor='', hiddenAt=0, lastUserAct=0, keepOwn=false;
 
 /* silent looping audio: page ko "audio chal raha hai" dikhata hai, taaki screen off pe suspend na ho */
 var keep=null;
@@ -145,11 +145,13 @@ function silentWav(){
 }
 function keepPlay(){
   try{
-    if(!keep){keep=new Audio(silentWav());keep.loop=true;keep.setAttribute('playsinline','')}
-    var pr=keep.play();if(pr&&pr.catch)pr.catch(function(){});
+    if(!keep){keep=new Audio(silentWav());keep.loop=true;keep.setAttribute('playsinline','');
+      keep.addEventListener('pause',function(){if(keepOwn)return;if(!cur){if(spCur&&spCtl){try{spCtl.pause()}catch(e){}}return}lastUserAct=Date.now();userPaused=true;try{if(yt&&yt.pauseVideo)yt.pauseVideo()}catch(e){}setState('paused')});
+      keep.addEventListener('play',function(){if(keepOwn)return;if(!cur){if(spCur&&spCtl){try{spCtl.resume()}catch(e){}}return}lastUserAct=Date.now();userPaused=false;try{if(yt&&yt.playVideo)yt.playVideo()}catch(e){}setState('playing')});}
+    keepOwn=true;setTimeout(function(){keepOwn=false},300);var pr=keep.play();if(pr&&pr.catch)pr.catch(function(){});
   }catch(e){}
 }
-function keepStop(){try{if(keep)keep.pause()}catch(e){}}
+function keepStop(){try{keepOwn=true;if(keep)keep.pause()}catch(e){}setTimeout(function(){keepOwn=false},300)}
 
 /* lock screen / notification controls */
 function setMeta(title,author){
@@ -164,8 +166,8 @@ function setState(s){try{if('mediaSession' in navigator)navigator.mediaSession.p
 function bindSession(){
   if(!('mediaSession' in navigator))return;
   function h(a,f){try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}}
-  h('play',function(){userPaused=false;keepPlay();if(yt&&yt.playVideo)yt.playVideo();setState('playing')});
-  h('pause',function(){userPaused=true;if(yt&&yt.pauseVideo)yt.pauseVideo();setState('paused')});
+  h('play',function(){lastUserAct=Date.now();userPaused=false;keepPlay();if(yt&&yt.playVideo)yt.playVideo();setState('playing')});
+  h('pause',function(){lastUserAct=Date.now();userPaused=true;keepStop();if(yt&&yt.pauseVideo)yt.pauseVideo();setState('paused')});
   h('seekbackward',function(){if(yt&&yt.seekTo)yt.seekTo(Math.max(0,yt.getCurrentTime()-10),true)});
   h('seekforward',function(){if(yt&&yt.seekTo)yt.seekTo(yt.getCurrentTime()+10,true)});
   h('previoustrack',cur&&cur.list?function(){if(yt&&yt.previousVideo)yt.previousVideo()}:null);
@@ -210,7 +212,7 @@ function onYtState(e){
   if(st===1){userPaused=false;keepPlay();setState('playing')}
   else if(st===2){
     /* screen off / app background ki wajah se pause hua? to wapas play karo */
-    var sys=document.hidden||(hiddenAt&&Date.now()-hiddenAt<1500);
+    var sys=!userPaused&&hiddenAt&&Date.now()-hiddenAt<1500&&Date.now()-lastUserAct>1500;
     if(sys&&!userPaused){
       [0,300,900,2000].forEach(function(t){setTimeout(function(){
         if(!userPaused&&yt&&yt.getPlayerState&&yt.getPlayerState()!==1)try{yt.playVideo()}catch(x){}
@@ -231,7 +233,7 @@ function playItem(p,title){
   var pl=document.getElementById('player'),fr=document.getElementById('frame'),yl=document.getElementById('c-yt');
   if(p.sp){
     if(yt&&yt.destroy){try{yt.destroy()}catch(e){}yt=null}
-    pending=null;cur=null;keepStop();
+    pending=null;cur=null;keepPlay();
     var big=p.sp.t!=='track'&&p.sp.t!=='episode';
     fr.className='frame sp';fr.style.height=big?'352px':'152px';
     fr.innerHTML='<div id="spp"></div>';
@@ -341,7 +343,7 @@ document.getElementById('c-back').onclick=function(){if(yt&&yt.seekTo)yt.seekTo(
 document.getElementById('c-fwd').onclick=function(){if(yt&&yt.seekTo)yt.seekTo(yt.getCurrentTime()+10,true)};
 document.getElementById('c-pp').onclick=function(){
   if(!yt||!yt.getPlayerState)return;
-  if(yt.getPlayerState()===1){userPaused=true;yt.pauseVideo()}else{userPaused=false;keepPlay();yt.playVideo()}
+  lastUserAct=Date.now();if(yt.getPlayerState()===1){userPaused=true;keepStop();yt.pauseVideo()}else{userPaused=false;keepPlay();yt.playVideo()}
 };
 document.getElementById('c-sp').onclick=function(){
   si=(si+1)%speeds.length;
@@ -376,15 +378,29 @@ function spStart(p){
     });
   }catch(e){spPlain(p)}
 }
+var spWd=null,spEndAt=0,spPlaying=false;
 function spUpd(e){
   var d=e&&e.data;if(!d||!spCur)return;
   var pos=d.position||0,dur=d.duration||0;
   document.getElementById('c-pp').textContent=d.isPaused?'Play':'Pause';
-  var near=spLast.dur>0&&Math.max(spLast.pos,pos)>=spLast.dur-2500;
-  if(d.isPaused){if(near&&!spEnded){spEnded=true;setTimeout(spNext,700)}}
-  else spEnded=false;
+  var maxPos=Math.max(spLast.pos,pos);
+  var near=spLast.dur>0&&maxPos>=spLast.dur-3500;
+  /* gaana khatam hone par Spotify position 0 pe reset karke pause kar deta hai */
+  var reset=spLast.dur>0&&pos<1500&&spLast.pos>spLast.dur*0.5;
+  if(d.isPaused){
+    spPlaying=false;
+    if((near||reset)&&!spEnded){spEnded=true;spNext();[1500,4000].forEach(function(t){setTimeout(function(){if(spEnded&&spCur)try{spCtl.play()}catch(x){}},t)})}
+  }else{
+    spEnded=false;spPlaying=true;
+    if(dur)spEndAt=Date.now()+(dur-pos);
+  }
   if(!d.isPaused||pos>0){spLast.pos=pos;if(dur)spLast.dur=dur}
 }
+/* watchdog: screen off me Spotify ke updates ruk jaate hain, to apni ghadi se gaana khatam hone ka pata lagao */
+if(!spWd)spWd=setInterval(function(){
+  if(!spCur||!spCtl||!spPlaying||spEnded||!spEndAt)return;
+  if(Date.now()>spEndAt+2500){spEnded=true;spPlaying=false;spNext()}
+},1500);
 function spNext(force,dir){
   if(!spCur||!spCtl)return;
   if(!force&&spCur.t!=='track'&&spCur.t!=='episode')return;
@@ -396,7 +412,7 @@ function spNext(force,dir){
   spCur=nx.sp;spLast={pos:0,dur:0};spEnded=false;
   document.getElementById('ptitle').textContent=nx.title;
   try{spCtl.loadUri(spUri(nx.sp))}catch(e){return}
-  [800,2000,4000].forEach(function(t){setTimeout(function(){try{spCtl.play()}catch(e){}},t)});
+  spEndAt=0;[500,1200,2500,4500,8000].forEach(function(t){setTimeout(function(){if(spCur&&spCtl&&!spPlaying)try{spCtl.play()}catch(e){}},t)});
 }
 function spSeek(d){
   var t=Math.max(0,spLast.pos/1000+d);
