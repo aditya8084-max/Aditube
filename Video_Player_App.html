@@ -225,7 +225,7 @@ document.addEventListener('visibilitychange',function(){
   }
 });
 
-function open(p,title){
+function playItem(p,title){
   var pl=document.getElementById('player'),fr=document.getElementById('frame'),yl=document.getElementById('c-yt');
   if(p.sp){
     if(yt&&yt.destroy){try{yt.destroy()}catch(e){}yt=null}
@@ -268,9 +268,9 @@ function close_(){
 function add(p){
   var key=p.sp?('sp:'+p.sp.t+':'+p.sp.i):(p.id||p.list);
   var ex=items.filter(function(i){return i.key===key})[0];
-  if(ex){items=items.filter(function(i){return i!==ex});items.unshift(ex);save();render();open(p,ex.title);return}
+  if(ex){items=items.filter(function(i){return i!==ex});items.unshift(ex);save();render();playItem(p,ex.title);return}
   var it={key:key,id:p.id,list:p.list,sp:p.sp,title:p.sp?'Spotify':'Video',fav:false};
-  items.unshift(it);save();render();open(p,it.title);
+  items.unshift(it);save();render();playItem(p,it.title);
   if(p.sp){
     fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/'+p.sp.t+'/'+p.sp.i)).then(function(r){return r.json()}).then(function(d){
       it.title=d.title||'Spotify';it.th=d.thumbnail_url||'';save();render();
@@ -312,7 +312,7 @@ function render(){
 document.getElementById('view').addEventListener('click',function(e){
   var el=e.target.closest('[data-a]');if(!el)return;
   var it=items.filter(function(i){return i.key===el.dataset.k})[0];if(!it)return;
-  if(el.dataset.a==='open'){open({id:it.id,list:it.list,sp:it.sp},it.title)}
+  if(el.dataset.a==='open'){playItem({id:it.id,list:it.list,sp:it.sp},it.title)}
   if(el.dataset.a==='fav'){it.fav=!it.fav;save();render()}
   if(el.dataset.a==='del'){items=items.filter(function(i){return i!==it});save();render()}
 });
