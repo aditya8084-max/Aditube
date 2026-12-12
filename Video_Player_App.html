@@ -75,7 +75,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v14</span></header>
+<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v15</span></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, ya youtube / spotify likho" inputmode="url" autocomplete="off">
@@ -109,7 +109,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 var logs=[],lastSt='';
 function dbg(m){logs.push(new Date().toTimeString().slice(0,8)+' '+m+(document.hidden?' [screen off/background]':''));logs=logs.slice(-14);var e=document.getElementById('dbg');if(e)e.textContent=logs.join('\n')}
 window.addEventListener('error',function(e){dbg('ERROR '+e.message)});
-var spMode='B';try{spMode=localStorage.getItem('sp_mode')||'B'}catch(e){}
+var spMode='A';try{spMode=localStorage.getItem('sp_mode2')||'A'}catch(e){}
 var KEY='vp_items', tab='recent', items=[];
 try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){}}
@@ -468,7 +468,7 @@ function spSession(){
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 var mb=document.getElementById('c-mode');
 mb.textContent='Notification tareeka '+(spMode==='B'?'1':'2')+' (badalne ke liye dabao)';
-mb.onclick=function(){try{localStorage.setItem('sp_mode',spMode==='B'?'A':'B')}catch(e){}location.reload()};
+mb.onclick=function(){try{localStorage.setItem('sp_mode2',spMode==='B'?'A':'B')}catch(e){}location.reload()};
 loadYT();
 render();
 </script>
