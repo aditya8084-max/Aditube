@@ -62,7 +62,9 @@ h2{font-size:13px;margin:6px 0 12px;color:var(--mut);font-weight:600;letter-spac
 .ctl button{flex:1;background:var(--s1);border:1px solid var(--line);color:var(--tx);padding:13px 0;border-radius:14px;font-weight:600;font-size:14px}
 .ytl{display:block;margin-top:12px;text-align:center;color:var(--tx);text-decoration:none;font-size:14px;font-weight:600;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--s1)}
 .frame.sp{aspect-ratio:auto;background:transparent}
-#player.spm .ctl,#player.spm .chip{display:none}
+.spb{display:none;font-size:13px}
+#player.spm .spb{display:block}
+#player.spm .chip,#player.spm #c-sp{display:none}
 .ctl #c-sp{flex:.6}
 .ctl .pp{flex:1.3;background:var(--ac);border-color:var(--ac);color:#0b1020}
 @media (orientation:landscape) and (max-height:500px){.frame{width:100%;max-width:none;margin:0;border-radius:0;height:calc(100vh - 64px);aspect-ratio:auto}.info{display:none}}
@@ -73,7 +75,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v7</span></header>
+<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v10</span></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, ya youtube / spotify likho" inputmode="url" autocomplete="off">
@@ -93,7 +95,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
   <div class="info">
     <h3 id="ptitle"></h3><p id="psub"></p>
     <div class="chip"><i></i>Background play chalu hai</div>
-    <div class="ctl"><button id="c-back">&minus;10 sec</button><button class="pp" id="c-pp">Pause</button><button id="c-fwd">+10 sec</button><button id="c-sp" aria-label="Speed">1x</button></div>
+    <div class="ctl"><button class="spb" id="s-prev">Pichhla</button><button id="c-back">&minus;10 sec</button><button class="pp" id="c-pp">Pause</button><button id="c-fwd">+10 sec</button><button id="c-sp" aria-label="Speed">1x</button><button class="spb" id="s-next">Agla</button></div>
     <a class="ytl" id="c-yt" target="_blank" rel="noopener">YouTube app me kholo (official download wahin hai)</a>
     <a class="ytl" id="c-ys" target="_blank" rel="noopener" style="display:none">YouTube pe ye gaana dhundo</a>
     <a class="ytl" id="c-sl" href="https://accounts.spotify.com/login" target="_blank" rel="noopener" style="display:none">Spotify me login karo (phir yahan wapas aake gaana dubara chalao)</a>
@@ -229,10 +231,13 @@ function playItem(p,title){
   var pl=document.getElementById('player'),fr=document.getElementById('frame'),yl=document.getElementById('c-yt');
   if(p.sp){
     if(yt&&yt.destroy){try{yt.destroy()}catch(e){}yt=null}
-    pending=null;cur=null;keepStop();
+    pending=null;cur=null;keepPlay();
     var big=p.sp.t!=='track'&&p.sp.t!=='episode';
     fr.className='frame sp';fr.style.height=big?'352px':'152px';
-    fr.innerHTML='<iframe src="https://open.spotify.com/embed/'+p.sp.t+'/'+p.sp.i+'?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';
+    fr.innerHTML='<div id="spp"></div>';
+    spEnded=false;
+    if(spApi){spStart(p)}else{spPend=p;loadSpApi();setTimeout(function(){if(spPend){var q=spPend;spPend=null;spPlain(q)}},5000)}
+    setMeta(title||'Spotify','Spotify');spSession();
     pl.classList.add('spm','on');
     document.getElementById('ptitle').textContent=title||'Spotify';
     document.getElementById('psub').textContent='Poora gaana tabhi chalega jab is browser me Spotify login ho, warna 30 sec ka preview.';
@@ -241,7 +246,7 @@ function playItem(p,title){
     var ys=document.getElementById('c-ys');ys.style.display='block';ys.href='https://www.youtube.com/results?search_query='+encodeURIComponent(title&&title!=='Spotify'?title:'');
     return;
   }
-  document.getElementById('c-ys').style.display='none';document.getElementById('c-sl').style.display='none';pl.classList.remove('spm');fr.className='frame';fr.style.height='';yl.textContent='YouTube app me kholo (official download wahin hai)';
+  document.getElementById('c-ys').style.display='none';document.getElementById('c-sl').style.display='none';spCur=null;spCtl=null;pl.classList.remove('spm');fr.className='frame';fr.style.height='';yl.textContent='YouTube app me kholo (official download wahin hai)';
   cur=p;userPaused=false;document.getElementById('c-yt').href=p.id?'https://www.youtube.com/watch?v='+p.id+(p.list?'&list='+p.list:''):'https://www.youtube.com/playlist?list='+p.list;si=0;fell=false;document.getElementById('c-sp').textContent='1x';
   document.getElementById('ptitle').textContent=title||'Video';
   document.getElementById('psub').textContent=p.list&&!p.id?'Playlist':'';
@@ -257,6 +262,7 @@ function playItem(p,title){
   }
 }
 function close_(){
+  spCur=null;spCtl=null;
   if(yt&&yt.destroy){try{yt.destroy()}catch(e){}}
   yt=null;pending=null;cur=null;
   document.getElementById('frame').innerHTML='';
@@ -347,6 +353,88 @@ document.getElementById('paste').onclick=function(){
     navigator.clipboard.readText().then(function(t){document.getElementById('url').value=t;go()}).catch(function(){toast('Clipboard allow karo ya link khud paste karo')});
   }else toast('Link khud paste karo');
 };
+/* ===== SPOTIFY: agla gaana apne aap ===== */
+var spApi=null,spCtl=null,spCur=null,spPend=null,spEnded=false,spLast={pos:0,dur:0};
+function loadSpApi(){
+  if(document.getElementById('spapi'))return;
+  window.onSpotifyIframeApiReady=function(a){spApi=a;if(spPend){var q=spPend;spPend=null;spStart(q)}};
+  var t=document.createElement('script');t.id='spapi';t.async=true;t.src='https://open.spotify.com/embed/iframe-api/v1';
+  document.head.appendChild(t);
+}
+function spUri(x){return 'spotify:'+x.t+':'+x.i}
+function spPlain(p){
+  document.getElementById('frame').innerHTML='<iframe src="https://open.spotify.com/embed/'+p.sp.t+'/'+p.sp.i+'?utm_source=generator&theme=0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>';
+}
+function spStart(p){
+  spCur=p.sp;spLast={pos:0,dur:0};spEnded=false;document.getElementById('c-pp').textContent='Play';
+  var big=p.sp.t!=='track'&&p.sp.t!=='episode';
+  try{
+    spApi.createController(document.getElementById('spp'),{uri:spUri(p.sp),width:'100%',height:big?352:152},function(c){
+      spCtl=c;
+      c.addListener('playback_update',spUpd);
+      c.addListener('ready',function(){try{c.play()}catch(e){}});
+    });
+  }catch(e){spPlain(p)}
+}
+function spUpd(e){
+  var d=e&&e.data;if(!d||!spCur)return;
+  var pos=d.position||0,dur=d.duration||0;
+  document.getElementById('c-pp').textContent=d.isPaused?'Play':'Pause';
+  try{if(dur>0&&'mediaSession' in navigator&&navigator.mediaSession.setPositionState)navigator.mediaSession.setPositionState({duration:dur/1000,position:Math.min(pos,dur)/1000,playbackRate:1})}catch(x){}
+  var near=spLast.dur>0&&Math.max(spLast.pos,pos)>=spLast.dur-2500;
+  if(d.isPaused){
+    if(near){
+      if(!spEnded){spEnded=true;setTimeout(spNext,700)}   /* gaana khatam: silent audio chalta rahe taaki agla load ho sake */
+    }else{keepStop();setState('paused')}                    /* asli pause: notification bhi pause dikhe */
+  }else{spEnded=false;keepPlay();setState('playing')}
+  if(!d.isPaused||pos>0){spLast.pos=pos;if(dur)spLast.dur=dur}
+}
+function spNext(force,dir){
+  if(!spCur||!spCtl)return;
+  if(!force&&spCur.t!=='track'&&spCur.t!=='episode')return;
+  var list=(tab==='fav'?items.filter(function(i){return i.fav}):items).filter(function(i){return i.sp});
+  var key='sp:'+spCur.t+':'+spCur.i,k=-1;
+  list.forEach(function(i,n){if(i.key===key)k=n});
+  var nx=k<0?null:list[k+(dir||1)];
+  if(!nx){toast('List me aur Spotify gaana nahi hai');return}
+  spCur=nx.sp;spLast={pos:0,dur:0};spEnded=false;
+  document.getElementById('ptitle').textContent=nx.title;
+  setMeta(nx.title,'Spotify');
+  try{spCtl.loadUri(spUri(nx.sp))}catch(e){return}
+  [800,2000,4000].forEach(function(t){setTimeout(function(){try{spCtl.play()}catch(e){}},t)});
+}
+function spSeek(d){
+  var t=Math.max(0,spLast.pos/1000+d);
+  try{spCtl.seek(t);spLast.pos=t*1000}catch(e){}
+}
+function spPrev(){
+  if(spLast.pos>4000){try{spCtl.seek(0);spLast.pos=0}catch(e){}}
+  else spNext(true,-1);
+}
+function spSession(){
+  if(!('mediaSession' in navigator))return;
+  function h(a,f){try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}}
+  h('play',function(){setState('playing');keepPlay();try{spCtl.resume()}catch(e){}});
+  h('pause',function(){setState('paused');try{spCtl.pause()}catch(e){}keepStop()});
+  h('stop',function(){setState('paused');try{spCtl.pause()}catch(e){}keepStop()});
+  h('nexttrack',function(){spNext(true)});
+  h('previoustrack',spPrev);
+  h('seekbackward',function(){spSeek(-10)});
+  h('seekforward',function(){spSeek(10)});
+  h('seekto',function(d){if(d&&typeof d.seekTime==='number'){try{spCtl.seek(d.seekTime);spLast.pos=d.seekTime*1000}catch(e){}}});
+}
+(function(){
+  var old={};
+  ['c-back','c-fwd','c-pp'].forEach(function(id){
+    var e=document.getElementById(id);old[id]=e.onclick;
+    e.onclick=function(){
+      if(!spCur)return old[id].call(this);
+      if(id==='c-back')spSeek(-10);else if(id==='c-fwd')spSeek(10);else{try{spCtl.togglePlay()}catch(x){}}
+    };
+  });
+  document.getElementById('s-prev').onclick=spPrev;
+  document.getElementById('s-next').onclick=function(){spNext(true)};
+})();
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 loadYT();
 render();
