@@ -75,7 +75,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v11</span></header>
+<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v12</span></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, ya youtube / spotify likho" inputmode="url" autocomplete="off">
@@ -239,7 +239,7 @@ function playItem(p,title){
     fr.innerHTML='<div id="spp"></div>';
     spEnded=false;
     if(spApi){spStart(p)}else{spPend=p;loadSpApi();setTimeout(function(){if(spPend){var q=spPend;spPend=null;spPlain(q)}},5000)}
-    spClearSession();
+    spCur=p.sp;spPlaying=false;spSession();
     pl.classList.add('spm','on');
     document.getElementById('ptitle').textContent=title||'Spotify';
     document.getElementById('psub').textContent='Poora gaana tabhi chalega jab is browser me Spotify login ho, warna 30 sec ka preview.';
@@ -281,7 +281,7 @@ function add(p){
   items.unshift(it);save();render();playItem(p,it.title);
   if(p.sp){
     fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/'+p.sp.t+'/'+p.sp.i)).then(function(r){return r.json()}).then(function(d){
-      it.title=d.title||'Spotify';it.th=d.thumbnail_url||'';save();render();
+      it.title=d.title||'Spotify';it.th=d.thumbnail_url||'';save();render();spSession();
       document.getElementById('ptitle').textContent=it.title;
       document.getElementById('c-ys').href='https://www.youtube.com/results?search_query='+encodeURIComponent(it.title);
     }).catch(function(){});
@@ -388,10 +388,13 @@ function spUpd(e){
   /* gaana khatam hone par Spotify position 0 pe reset karke pause kar deta hai */
   var reset=spLast.dur>0&&pos<1500&&spLast.pos>spLast.dur*0.5;
   if(d.isPaused){
+    if(spPlaying&&!near&&!reset){keepStop();setState('paused')} /* gaana beech me roka gaya */
     spPlaying=false;
     if((near||reset)&&!spEnded){spEnded=true;spNext();[1500,4000].forEach(function(t){setTimeout(function(){if(spEnded&&spCur)try{spCtl.play()}catch(x){}},t)})}
   }else{
     spEnded=false;spPlaying=true;
+    if(keep&&keep.paused)keepPlay();
+    setState('playing');
     if(dur)spEndAt=Date.now()+(dur-pos);
   }
   if(!d.isPaused||pos>0){spLast.pos=pos;if(dur)spLast.dur=dur}
@@ -409,7 +412,7 @@ function spNext(force,dir){
   list.forEach(function(i,n){if(i.key===key)k=n});
   var nx=k<0?null:list[k+(dir||1)];
   if(!nx){toast('List me aur Spotify gaana nahi hai');return}
-  spCur=nx.sp;spLast={pos:0,dur:0};spEnded=false;
+  spCur=nx.sp;spLast={pos:0,dur:0};spEnded=false;spPlaying=false;spSession();
   document.getElementById('ptitle').textContent=nx.title;
   try{spCtl.loadUri(spUri(nx.sp))}catch(e){return}
   spEndAt=0;[500,1200,2500,4500,8000].forEach(function(t){setTimeout(function(){if(spCur&&spCtl&&!spPlaying)try{spCtl.play()}catch(e){}},t)});
@@ -422,11 +425,19 @@ function spPrev(){
   if(spLast.pos>4000){try{spCtl.seek(0);spLast.pos=0}catch(e){}}
   else spNext(true,-1);
 }
-function spClearSession(){
-  /* Spotify mode me Aditube apna notification nahi banata: Spotify ka asli notification dikhe, pause/resume sahi dikhe */
-  if(!('mediaSession' in navigator))return;
-  try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}catch(e){}
-  ['play','pause','stop','nexttrack','previoustrack','seekbackward','seekforward','seekto'].forEach(function(a){try{navigator.mediaSession.setActionHandler(a,null)}catch(e){}});
+/* notification / lock screen ke buttons: Aditube khud sambhalta hai */
+function spDoPlay(){keepPlay();try{spCtl.resume()}catch(e){}setState('playing')}
+function spDoPause(){spPlaying=false;keepStop();try{spCtl.pause()}catch(e){}setState('paused')}
+function spSession(){
+  if(!spCur||!('mediaSession' in navigator))return;
+  var key='sp:'+spCur.t+':'+spCur.i,it=items.filter(function(i){return i.key===key})[0]||{};
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:it.title||'Spotify',artist:'Aditube',artwork:it.th?[{src:it.th}]:[]})}catch(e){}
+  function h(a,f){try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}}
+  h('play',spDoPlay);h('pause',spDoPause);
+  h('nexttrack',function(){keepPlay();spNext(true)});
+  h('previoustrack',function(){keepPlay();spPrev()});
+  h('seekbackward',function(){spSeek(-10)});
+  h('seekforward',function(){spSeek(10)});
 }
 (function(){
   var old={};
@@ -434,7 +445,7 @@ function spClearSession(){
     var e=document.getElementById(id);old[id]=e.onclick;
     e.onclick=function(){
       if(!spCur)return old[id].call(this);
-      if(id==='c-back')spSeek(-10);else if(id==='c-fwd')spSeek(10);else{try{spCtl.togglePlay()}catch(x){}}
+      if(id==='c-back')spSeek(-10);else if(id==='c-fwd')spSeek(10);else if(spPlaying)spDoPause();else spDoPlay();
     };
   });
   document.getElementById('s-prev').onclick=spPrev;
