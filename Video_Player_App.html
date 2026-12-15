@@ -78,7 +78,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 <header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v18</span></header>
 <main>
   <div class="bar">
-    <input id="url" placeholder="Link paste karo, ya youtube / spotify / instagram / cricket / sports / vip cinema / movie / rail / train likho" inputmode="url" autocomplete="off">
+    <input id="url" placeholder="Link paste karo, ya youtube / spotify / instagram / cricket / sports / vip cinema / movie likho" inputmode="url" autocomplete="off">
     <button class="pst" id="paste">Paste</button>
     <button class="go" id="play">Play</button>
   </div>
@@ -332,12 +332,11 @@ document.getElementById('view').addEventListener('click',function(e){
   if(el.dataset.a==='fav'){it.fav=!it.fav;save();render()}
   if(el.dataset.a==='del'){items=items.filter(function(i){return i!==it});save();render()}
 });
-function openSite(u){var w=null;try{w=window.open(u,'_blank')}catch(e){}if(!w){location.href=u}}
 function go(){
   var inp=document.getElementById('url');
   var q=inp.value.trim().toLowerCase().replace(/\s+/g,'');
-  var homes={spotify:'https://open.spotify.com/',youtube:'https://m.youtube.com/',youtubemusic:'https://music.youtube.com/',ytmusic:'https://music.youtube.com/',instagram:'https://www.instagram.com/',insta:'https://www.instagram.com/',cricket:'https://v2.mwsguy.com/p/cricket-v2.html',sports:'https://v2.mwsguy.com/p/sports.html',vipcinema:'https://www.mwsguy.fun/p/vip-cinema-v3.html',movie:'https://www.mwsguy.fun/p/home.html',rail:'https://railjournal.in/Railradar.php',train:'https://railjournal.in/Railradar.php'};
-  if(homes[q]){inp.value='';inp.blur();openSite(homes[q]);return}
+  var homes={spotify:'https://open.spotify.com/',youtube:'https://m.youtube.com/',youtubemusic:'https://music.youtube.com/',ytmusic:'https://music.youtube.com/',instagram:'https://www.instagram.com/',insta:'https://www.instagram.com/',cricket:'https://v2.mwsguy.com/p/cricket-v2.html',sports:'https://v2.mwsguy.com/p/sports.html',vipcinema:'https://www.mwsguy.fun/p/vip-cinema-v3.html',movie:'https://www.mwsguy.fun/p/home.html'};
+  if(homes[q]){inp.value='';inp.blur();window.open(homes[q],'_blank','noopener');return}
   var p=parse(inp.value);
   if(!p){toast('Sahi YouTube ya Spotify link daalo');return}
   inp.value='';inp.blur();add(p);
@@ -348,7 +347,7 @@ document.getElementById('back').onclick=close_;
 function setTab(t){tab=t;document.getElementById('tabRecent').className=t==='recent'?'on':'';document.getElementById('tabFav').className=t==='fav'?'on':'';render()}
 document.getElementById('tabRecent').onclick=function(){setTab('recent')};
 document.getElementById('tabFav').onclick=function(){setTab('fav')};
-document.getElementById('tabDl').onclick=function(){openSite('https://www.mwsguy.fun/p/vision.html?serch=Avengers:+Doomsday')};
+document.getElementById('tabDl').onclick=function(){window.open('https://www.mwsguy.fun/p/vision.html?serch=Avengers:+Doomsday','_blank')};
 document.getElementById('c-back').onclick=function(){if(yt&&yt.seekTo)yt.seekTo(Math.max(0,yt.getCurrentTime()-10),true)};
 document.getElementById('c-fwd').onclick=function(){if(yt&&yt.seekTo)yt.seekTo(yt.getCurrentTime()+10,true)};
 document.getElementById('c-pp').onclick=function(){
