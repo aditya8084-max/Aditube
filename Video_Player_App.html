@@ -113,7 +113,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 </div>
 <div class="toast" id="toast"></div>
 
-<div id="site"><div id="siteBar"><div id="siteTitle"></div><button id="siteExt">Browser me kholo</button><button id="siteClose">✕ Band</button></div><iframe id="siteFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+<div id="site"><div id="siteBar"><div id="siteTitle"></div><button id="siteClose">✕ Band</button></div><iframe id="siteFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
 <script>
 var logs=[],lastSt='';
 function dbg(m){logs.push(new Date().toTimeString().slice(0,8)+' '+m+(document.hidden?' [screen off/background]':''));logs=logs.slice(-14);var e=document.getElementById('dbg');if(e)e.textContent=logs.join('\n')}
@@ -351,7 +351,6 @@ function closeSite(){
   document.getElementById('siteFrame').src='about:blank';
 }
 document.getElementById('siteClose').onclick=function(){closeSite();if(history.state&&history.state.site)history.back()};
-document.getElementById('siteExt').onclick=function(){var u=document.getElementById('siteFrame').src;if(u&&u!=='about:blank')window.open(u,'_blank')};
 window.addEventListener('popstate',function(){closeSite()});
 function go(){
   var inp=document.getElementById('url');
