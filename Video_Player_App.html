@@ -72,13 +72,20 @@ nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(sa
 nav button{background:none;color:var(--mut);padding:10px 18px;font-size:14px;font-weight:600;border-radius:13px}
 nav button.on{background:var(--s2);color:var(--tx)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--s2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:9}
+
+#site{position:fixed;inset:0;z-index:50;background:#0b0f17;display:none;flex-direction:column}
+#site.on{display:flex}
+#siteBar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:#151b26;border-bottom:1px solid var(--line)}
+#siteBar button{background:var(--s2);color:var(--tx);border-radius:12px;padding:9px 14px;font-size:14px;font-weight:600}
+#siteTitle{flex:1;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#siteFrame{flex:1;width:100%;border:0;background:#fff}
 </style>
 </head>
 <body>
 <header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v18</span></header>
 <main>
   <div class="bar">
-    <input id="url" placeholder="Link paste karo, ya youtube / spotify / instagram / cricket / sports / vip cinema / movie likho" inputmode="url" autocomplete="off">
+    <input id="url" placeholder="Link paste karo, ya youtube / spotify / instagram / cricket / sports / vip cinema / movie / rail / train likho" inputmode="url" autocomplete="off">
     <button class="pst" id="paste">Paste</button>
     <button class="go" id="play">Play</button>
   </div>
@@ -106,6 +113,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 </div>
 <div class="toast" id="toast"></div>
 
+<div id="site"><div id="siteBar"><button id="siteClose">✕ Band</button><div id="siteTitle"></div><button id="siteExt">Browser me kholo</button></div><iframe id="siteFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
 <script>
 var logs=[],lastSt='';
 function dbg(m){logs.push(new Date().toTimeString().slice(0,8)+' '+m+(document.hidden?' [screen off/background]':''));logs=logs.slice(-14);var e=document.getElementById('dbg');if(e)e.textContent=logs.join('\n')}
@@ -332,11 +340,25 @@ document.getElementById('view').addEventListener('click',function(e){
   if(el.dataset.a==='fav'){it.fav=!it.fav;save();render()}
   if(el.dataset.a==='del'){items=items.filter(function(i){return i!==it});save();render()}
 });
+function openSite(u){
+  var f=document.getElementById('siteFrame');
+  f.src=u;
+  document.getElementById('siteTitle').textContent=u.replace(/^https?:\/\//,'');
+  document.getElementById('site').classList.add('on');
+  history.pushState({site:1},'');
+}
+function closeSite(){
+  document.getElementById('site').classList.remove('on');
+  document.getElementById('siteFrame').src='about:blank';
+}
+document.getElementById('siteClose').onclick=function(){closeSite();if(history.state&&history.state.site)history.back()};
+document.getElementById('siteExt').onclick=function(){var u=document.getElementById('siteFrame').src;if(u&&u!=='about:blank')window.open(u,'_blank')};
+window.addEventListener('popstate',function(){closeSite()});
 function go(){
   var inp=document.getElementById('url');
   var q=inp.value.trim().toLowerCase().replace(/\s+/g,'');
-  var homes={spotify:'https://open.spotify.com/',youtube:'https://m.youtube.com/',youtubemusic:'https://music.youtube.com/',ytmusic:'https://music.youtube.com/',instagram:'https://www.instagram.com/',insta:'https://www.instagram.com/',cricket:'https://v2.mwsguy.com/p/cricket-v2.html',sports:'https://v2.mwsguy.com/p/sports.html',vipcinema:'https://www.mwsguy.fun/p/vip-cinema-v3.html',movie:'https://www.mwsguy.fun/p/home.html'};
-  if(homes[q]){inp.value='';inp.blur();window.open(homes[q],'_blank','noopener');return}
+  var homes={spotify:'https://open.spotify.com/',youtube:'https://m.youtube.com/',youtubemusic:'https://music.youtube.com/',ytmusic:'https://music.youtube.com/',instagram:'https://www.instagram.com/',insta:'https://www.instagram.com/',cricket:'https://v2.mwsguy.com/p/cricket-v2.html',sports:'https://v2.mwsguy.com/p/sports.html',vipcinema:'https://www.mwsguy.fun/p/vip-cinema-v3.html',movie:'https://www.mwsguy.fun/p/home.html',rail:'https://railjournal.in/Railradar.php',train:'https://railjournal.in/Railradar.php'};
+  if(homes[q]){inp.value='';inp.blur();openSite(homes[q]);return}
   var p=parse(inp.value);
   if(!p){toast('Sahi YouTube ya Spotify link daalo');return}
   inp.value='';inp.blur();add(p);
@@ -347,7 +369,7 @@ document.getElementById('back').onclick=close_;
 function setTab(t){tab=t;document.getElementById('tabRecent').className=t==='recent'?'on':'';document.getElementById('tabFav').className=t==='fav'?'on':'';render()}
 document.getElementById('tabRecent').onclick=function(){setTab('recent')};
 document.getElementById('tabFav').onclick=function(){setTab('fav')};
-document.getElementById('tabDl').onclick=function(){window.open('https://www.mwsguy.fun/p/vision.html?serch=Avengers:+Doomsday','_blank')};
+document.getElementById('tabDl').onclick=function(){openSite('https://www.mwsguy.fun/p/vision.html?serch=Avengers:+Doomsday')};
 document.getElementById('c-back').onclick=function(){if(yt&&yt.seekTo)yt.seekTo(Math.max(0,yt.getCurrentTime()-10),true)};
 document.getElementById('c-fwd').onclick=function(){if(yt&&yt.seekTo)yt.seekTo(yt.getCurrentTime()+10,true)};
 document.getElementById('c-pp').onclick=function(){
