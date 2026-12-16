@@ -78,7 +78,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 #siteBar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px 72px;background:#151b26;border-bottom:1px solid var(--line)}
 #siteBar button{background:var(--s2);color:var(--tx);border-radius:12px;padding:9px 14px;font-size:14px;font-weight:600}
 #siteTitle{flex:1;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#siteFrame{flex:1;width:100%;height:100%;border:0;background:#0b0f17;touch-action:auto}
+#siteFrame{flex:1 1 0;min-height:0;width:100%;-webkit-overflow-scrolling:touch;border:0;background:#0b0f17;touch-action:auto}
 </style>
 </head>
 <body>
@@ -113,7 +113,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 </div>
 <div class="toast" id="toast"></div>
 
-<div id="site"><div id="siteBar"><div id="siteTitle"></div><button id="siteClose">✕ Band</button></div><iframe id="siteFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+<div id="site"><div id="siteBar"><div id="siteTitle"></div><button id="siteClose">✕ Band</button></div><iframe id="siteFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups allow-modals allow-downloads allow-orientation-lock allow-pointer-lock" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
 <script>
 var logs=[],lastSt='';
 function dbg(m){logs.push(new Date().toTimeString().slice(0,8)+' '+m+(document.hidden?' [screen off/background]':''));logs=logs.slice(-14);var e=document.getElementById('dbg');if(e)e.textContent=logs.join('\n')}
