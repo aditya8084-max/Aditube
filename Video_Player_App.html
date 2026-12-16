@@ -356,7 +356,7 @@ function go(){
   var inp=document.getElementById('url');
   var q=inp.value.trim().toLowerCase().replace(/\s+/g,'');
   var homes={spotify:'https://open.spotify.com/',youtube:'https://m.youtube.com/',youtubemusic:'https://music.youtube.com/',ytmusic:'https://music.youtube.com/',instagram:'https://www.instagram.com/',insta:'https://www.instagram.com/',cricket:'https://v2.mwsguy.com/p/cricket-v2.html',sports:'https://v2.mwsguy.com/p/sports.html',vipcinema:'https://www.mwsguy.fun/p/vip-cinema-v3.html',movie:'https://www.mwsguy.fun/p/home.html',rail:'https://railjournal.in/Railradar.php',train:'https://railjournal.in/Railradar.php'};
-  if(homes[q]){inp.value='';inp.blur();openSite(homes[q]);return}
+  if(homes[q]){inp.value='';inp.blur();var ext={spotify:1,youtube:1,youtubemusic:1,ytmusic:1,instagram:1,insta:1};if(ext[q]){window.open(homes[q],'_blank','noopener')}else{openSite(homes[q])}return}
   var p=parse(inp.value);
   if(!p){toast('Sahi YouTube ya Spotify link daalo');return}
   inp.value='';inp.blur();add(p);
