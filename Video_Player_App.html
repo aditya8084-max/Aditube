@@ -82,7 +82,7 @@ nav button.on{background:var(--s2);color:var(--tx)}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v21</span></header>
+<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v23</span></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, gaane ka naam likho (Bollywood), ya youtube / spotify / instagram likho" inputmode="url" autocomplete="off">
@@ -340,7 +340,7 @@ function render(){
 document.getElementById('view').addEventListener('click',function(e){
   var el=e.target.closest('[data-a]');if(!el)return;
   var it=items.filter(function(i){return i.key===el.dataset.k})[0];if(!it)return;
-  if(el.dataset.a==='open'){playItem({id:it.id,list:it.list,sp:it.sp},it.title)}
+  if(el.dataset.a==='open'){if(it.js){jsPlayItem(it.js,it.title)}else{playItem({id:it.id,list:it.list,sp:it.sp},it.title)}}
   if(el.dataset.a==='fav'){it.fav=!it.fav;save();render()}
   if(el.dataset.a==='del'){items=items.filter(function(i){return i!==it});save();render()}
 });
@@ -505,7 +505,7 @@ var jsAudio=null,jsCur=null,jsPlaying=false,jsResults=[],jsSearching=false;
 function jsEl(){
   if(!jsAudio){
     jsAudio=new Audio();jsAudio.preload='auto';jsAudio.setAttribute('playsinline','');
-    jsAudio.addEventListener('play',function(){jsPlaying=true;if(jsCur){document.getElementById('c-pp').textContent='Pause';setState('playing');keepPlay()}});
+    jsAudio.addEventListener('play',function(){jsPlaying=true;if(jsCur){document.getElementById('c-pp').textContent='Pause';jsSession(jsCur);setState('playing')}});
     jsAudio.addEventListener('pause',function(){jsPlaying=false;if(jsCur){document.getElementById('c-pp').textContent='Play';setState('paused')}});
     jsAudio.addEventListener('ended',function(){jsNext(true)});
     jsAudio.addEventListener('error',function(){if(jsCur){toast('Gaana load nahi hua, agla try karo');jsNext(true)}});
@@ -554,6 +554,7 @@ function jsPlayItem(p,title){
   document.getElementById('psub').textContent=p.artist||'';
   document.getElementById('c-ys').style.display='none';document.getElementById('c-sl').style.display='none';
   yl.style.display='none';
+  try{if(keep)keep.pause()}catch(e){}
   jsCur=p;var a=jsEl();
   if(a.src!==p.url)a.src=p.url;
   a.play().catch(function(){toast('Play dabao')});
