@@ -82,10 +82,10 @@ nav button.on{background:var(--s2);color:var(--tx)}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v18</span></header>
+<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v21</span></header>
 <main>
   <div class="bar">
-    <input id="url" placeholder="Link paste karo, ya youtube / spotify / instagram / cricket / sports / vip cinema / movie / rail / train likho" inputmode="url" autocomplete="off">
+    <input id="url" placeholder="Link paste karo, gaane ka naam likho (Bollywood), ya youtube / spotify / instagram likho" inputmode="url" autocomplete="off">
     <button class="pst" id="paste">Paste</button>
     <button class="go" id="play">Play</button>
   </div>
@@ -247,6 +247,7 @@ document.addEventListener('visibilitychange',function(){
 
 function playItem(p,title){
   var pl=document.getElementById('player'),fr=document.getElementById('frame'),yl=document.getElementById('c-yt');
+  jsCur=null;try{jsEl().pause()}catch(e){}
   if(p.sp){
     if(yt&&yt.destroy){try{yt.destroy()}catch(e){}yt=null}
     pending=null;cur=null;keepPlay();
@@ -281,6 +282,7 @@ function playItem(p,title){
 }
 function close_(){
   spCur=null;spCtl=null;
+  jsCur=null;try{if(jsAudio)jsAudio.pause()}catch(e){}
   if(yt&&yt.destroy){try{yt.destroy()}catch(e){}}
   yt=null;pending=null;cur=null;
   document.getElementById('frame').innerHTML='';
@@ -290,11 +292,13 @@ function close_(){
 }
 
 function add(p){
-  var key=p.sp?('sp:'+p.sp.t+':'+p.sp.i):(p.id||p.list);
+  var key=p.js?('js:'+p.js.id):p.sp?('sp:'+p.sp.t+':'+p.sp.i):(p.id||p.list);
   var ex=items.filter(function(i){return i.key===key})[0];
-  if(ex){items=items.filter(function(i){return i!==ex});items.unshift(ex);save();render();playItem(p,ex.title);return}
-  var it={key:key,id:p.id,list:p.list,sp:p.sp,title:p.sp?'Spotify':'Video',fav:false};
-  items.unshift(it);save();render();playItem(p,it.title);
+  if(ex){items=items.filter(function(i){return i!==ex});items.unshift(ex);save();render();if(ex.js){jsPlayItem(ex.js,ex.title)}else{playItem(p,ex.title)};return}
+  var it={key:key,id:p.id,list:p.list,sp:p.sp,js:p.js,th:p.js?p.js.image:undefined,title:p.js?p.js.title:(p.sp?'Spotify':'Video'),fav:false};
+  items.unshift(it);save();render();
+  if(p.js){jsPlayItem(p.js,it.title);return}
+  playItem(p,it.title);
   if(p.sp){
     fetch('https://open.spotify.com/oembed?url='+encodeURIComponent('https://open.spotify.com/'+p.sp.t+'/'+p.sp.i)).then(function(r){return r.json()}).then(function(d){
       it.title=d.title||'Spotify';it.th=d.thumbnail_url||'';save();render();spSession();
@@ -358,8 +362,10 @@ function go(){
   var homes={spotify:'https://open.spotify.com/',youtube:'https://m.youtube.com/',youtubemusic:'https://music.youtube.com/',ytmusic:'https://music.youtube.com/',instagram:'https://www.instagram.com/',insta:'https://www.instagram.com/',cricket:'https://v2.mwsguy.com/p/cricket-v2.html',sports:'https://v2.mwsguy.com/p/sports.html',vipcinema:'https://www.mwsguy.fun/p/vip-cinema-v3.html',movie:'https://www.mwsguy.fun/p/home.html',rail:'https://railjournal.in/Railradar.php',train:'https://railjournal.in/Railradar.php'};
   if(homes[q]){inp.value='';inp.blur();var ext={spotify:1,youtube:1,youtubemusic:1,ytmusic:1,instagram:1,insta:1};if(ext[q]){window.open(homes[q],'_blank','noopener')}else{openSite(homes[q])}return}
   var p=parse(inp.value);
-  if(!p){toast('Sahi YouTube ya Spotify link daalo');return}
-  inp.value='';inp.blur();add(p);
+  if(p){inp.value='';inp.blur();add(p);return}
+  var raw=inp.value.trim();
+  if(!raw){toast('Link ya gaane ka naam likho');return}
+  inp.value='';inp.blur();jsSearch(raw);
 }
 document.getElementById('play').onclick=go;
 document.getElementById('url').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
@@ -480,13 +486,129 @@ function spSession(){
   ['c-back','c-fwd','c-pp'].forEach(function(id){
     var e=document.getElementById(id);old[id]=e.onclick;
     e.onclick=function(){
+      if(jsCur){
+        if(id==='c-back')jsEl().currentTime=Math.max(0,jsEl().currentTime-10);
+        else if(id==='c-fwd')jsEl().currentTime=jsEl().currentTime+10;
+        else{if(jsPlaying)jsEl().pause();else jsEl().play()}
+        return;
+      }
       if(!spCur)return old[id].call(this);
       if(id==='c-back')spSeek(-10);else if(id==='c-fwd')spSeek(10);else if(spPlaying)spDoPause();else spDoPlay();
     };
   });
-  document.getElementById('s-prev').onclick=spPrev;
-  document.getElementById('s-next').onclick=function(){spNext(true)};
+  document.getElementById('s-prev').onclick=function(){if(jsCur){jsPrev();return}spPrev()};
+  document.getElementById('s-next').onclick=function(){if(jsCur){jsNext(true);return}spNext(true)};
 })();
+/* ===== JIOSAAVN: Bollywood/Hindi gaane search + play ===== */
+var JS_API='https://saavn.sumit.co/api';
+var jsAudio=null,jsCur=null,jsPlaying=false,jsResults=[],jsSearching=false;
+function jsEl(){
+  if(!jsAudio){
+    jsAudio=new Audio();jsAudio.preload='auto';jsAudio.setAttribute('playsinline','');
+    jsAudio.addEventListener('play',function(){jsPlaying=true;if(jsCur){document.getElementById('c-pp').textContent='Pause';setState('playing');keepPlay()}});
+    jsAudio.addEventListener('pause',function(){jsPlaying=false;if(jsCur){document.getElementById('c-pp').textContent='Play';setState('paused')}});
+    jsAudio.addEventListener('ended',function(){jsNext(true)});
+    jsAudio.addEventListener('error',function(){if(jsCur){toast('Gaana load nahi hua, agla try karo');jsNext(true)}});
+  }
+  return jsAudio;
+}
+function jsBestUrl(s){
+  var dl=s.downloadUrl;
+  if(dl&&dl.length)return dl[dl.length-1].url||dl[dl.length-1].link;
+  return s.media_url||s.url||null;
+}
+function jsImg(img){
+  if(!img)return '';
+  if(typeof img==='string')return img;
+  if(img.length)return img[img.length-1].url||img[img.length-1].link||'';
+  return '';
+}
+function jsArtist(s){
+  if(s.artists&&s.artists.primary&&s.artists.primary.length)return s.artists.primary.map(function(a){return a.name}).join(', ');
+  return s.primaryArtists||s.singers||'';
+}
+function jsFromResult(s){
+  return {id:s.id,url:jsBestUrl(s),title:(s.name||s.title||'Gaana').replace(/&quot;|&#039;|&amp;/g,function(m){return{'&quot;':'"','&#039;':"'",'&amp;':'&'}[m]}),image:jsImg(s.image),artist:jsArtist(s)};
+}
+function jsSession(it){
+  if(!('mediaSession' in navigator))return;
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:it.title,artist:it.artist||'JioSaavn',album:'Aditube',artwork:it.image?[{src:it.image}]:[]})}catch(e){}
+  function h(a,f){try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}}
+  h('play',function(){jsEl().play()});
+  h('pause',function(){jsEl().pause()});
+  h('seekbackward',function(){jsEl().currentTime=Math.max(0,jsEl().currentTime-10)});
+  h('seekforward',function(){jsEl().currentTime=jsEl().currentTime+10});
+  h('previoustrack',function(){jsPrev()});
+  h('nexttrack',function(){jsNext(true)});
+}
+function jsList(){return (tab==='fav'?items.filter(function(i){return i.fav}):items).filter(function(i){return i.js})}
+function jsPlayItem(p,title){
+  if(!p.url){toast('Ye gaana stream nahi ho saka, doosra try karo');return}
+  var pl=document.getElementById('player'),fr=document.getElementById('frame'),yl=document.getElementById('c-yt');
+  if(yt&&yt.destroy){try{yt.destroy()}catch(e){}yt=null}
+  spCur=null;spCtl=null;pending=null;cur=null;
+  fr.className='frame sp';fr.style.height='152px';
+  fr.innerHTML='<div style="width:100%;height:100%;display:grid;place-items:center;background:var(--s2)">'+(p.image?'<img src="'+p.image+'" style="width:100%;height:100%;object-fit:cover">':'')+'</div>';
+  pl.classList.add('spm','on');
+  document.getElementById('ptitle').textContent=title||p.title;
+  document.getElementById('psub').textContent=p.artist||'';
+  document.getElementById('c-ys').style.display='none';document.getElementById('c-sl').style.display='none';
+  yl.style.display='none';
+  jsCur=p;var a=jsEl();
+  if(a.src!==p.url)a.src=p.url;
+  a.play().catch(function(){toast('Play dabao')});
+  jsSession(p);
+}
+function jsNext(force){
+  if(!jsCur)return;var list=jsList(),key='js:'+jsCur.id,k=-1;
+  list.forEach(function(i,n){if(i.key===key)k=n});
+  var nx=k<0?null:list[k+1];
+  if(!nx){if(force)toast('List me aur gaana nahi hai');return}
+  add({js:nx.js},nx.title);
+}
+function jsPrev(){
+  if(jsEl().currentTime>4){jsEl().currentTime=0;return}
+  if(!jsCur)return;var list=jsList(),key='js:'+jsCur.id,k=-1;
+  list.forEach(function(i,n){if(i.key===key)k=n});
+  var pv=k<0?null:list[k-1];
+  if(!pv){toast('Pichla gaana nahi hai');return}
+  add({js:pv.js},pv.title);
+}
+var JS_SOURCES=[
+  function(q){return 'https://saavn.sumit.co/api/search/songs?query='+encodeURIComponent(q)+'&limit=20'},
+  function(q){return 'https://saavn.dev/api/search/songs?query='+encodeURIComponent(q)+'&limit=20'},
+  function(q){return 'https://api.allorigins.win/raw?url='+encodeURIComponent('https://saavn.sumit.co/api/search/songs?query='+encodeURIComponent(q)+'&limit=20')},
+  function(q){return 'https://api.allorigins.win/raw?url='+encodeURIComponent('https://saavn.dev/api/search/songs?query='+encodeURIComponent(q)+'&limit=20')}
+];
+function jsTry(q,n){
+  if(n>=JS_SOURCES.length){jsSearching=false;toast('Search fail hui, internet check karo');return}
+  fetch(JS_SOURCES[n](q))
+    .then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(d){
+      jsSearching=false;
+      var results=(d&&d.data&&(d.data.results||d.data))||[];
+      if(!results.length){toast('Kuch nahi mila, doosra naam try karo');return}
+      jsResults=results.map(jsFromResult);jsRenderResults(q);
+    }).catch(function(){jsTry(q,n+1)});
+}
+function jsSearch(q){
+  if(jsSearching)return;jsSearching=true;toast('Dhoondh rahe hain...');
+  jsTry(q,0);
+}
+function jsRenderResults(q){
+  tab='search';
+  document.getElementById('tabRecent').className='';document.getElementById('tabFav').className='';
+  var v=document.getElementById('view');v.className='tab-search';
+  var h='<h2>"'+q+'" ke liye gaane &nbsp;<a href="#" id="jsClear" style="color:var(--ac);font-weight:600;text-decoration:none">&larr; Wapas</a></h2><div class="grid">';
+  jsResults.forEach(function(s,n){
+    h+='<div class="item"><div class="th" data-jn="'+n+'"><img src="'+(s.image||'')+'" alt=""></div><div class="t" data-jn="'+n+'">'+s.title+(s.artist?' <span style="color:var(--mut);font-weight:400">&middot; '+s.artist+'</span>':'')+'</div></div>';
+  });
+  h+='</div>';v.innerHTML=h;
+  v.querySelectorAll('[data-jn]').forEach(function(el){
+    el.onclick=function(){var s=jsResults[+el.dataset.jn];if(s){tab='recent';document.getElementById('tabRecent').className='on';add({js:s},s.title)}};
+  });
+  document.getElementById('jsClear').onclick=function(e){e.preventDefault();setTab('recent')};
+}
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 var mb=document.getElementById('c-mode');
 mb.textContent='Notification tareeka '+(spMode==='B'?'1':'2')+' (badalne ke liye dabao)';
