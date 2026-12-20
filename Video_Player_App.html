@@ -105,7 +105,12 @@ h2{font-size:16px;margin:4px 0 14px;color:var(--tx);font-weight:700;letter-spaci
 #player.spm .sleepbtn{display:block}
 #c-lyrics{display:none}
 #player.jsm #c-lyrics{display:block}
-#lyricsBox{display:none;margin-top:14px;background:var(--s1);border:1px solid var(--line);border-radius:var(--radM);padding:18px;font-size:14.5px;line-height:1.8;white-space:pre-wrap;max-height:340px;overflow-y:auto;color:var(--tx);font-family:'Baloo 2',sans-serif}
+#lyricsBox{display:none;margin-top:14px;background:var(--s1);border:1px solid var(--line);border-radius:var(--radM);padding:0 20px;height:320px;overflow-y:auto;font-family:'Baloo 2',sans-serif;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+.lypad{height:140px}
+.ly-l{font-size:20px;line-height:1.45;font-weight:700;padding:8px 0;color:var(--mut);opacity:.4;transform-origin:left center;transition:opacity .4s,color .4s,transform .4s;cursor:pointer}
+.ly-l.on{opacity:1;color:var(--tx);transform:scale(1.07);text-shadow:0 0 22px #ff5c8366}
+.ly-p{white-space:pre-wrap;font-size:14.5px;line-height:1.8;padding:18px 0;color:var(--tx)}
+@media (prefers-reduced-motion:reduce){.ly-l{transition:none}}
 .ctl{display:flex;gap:14px;margin-top:26px;align-items:center;justify-content:center}
 .ctl button{flex:none;width:50px;height:50px;border-radius:50%;background:var(--s1);border:1px solid var(--line);color:var(--tx);font-weight:700;font-size:0;position:relative;display:grid;place-items:center}
 .ctl button:before{content:'';display:block;width:19px;height:19px;background:var(--tx);-webkit-mask-position:center;-webkit-mask-repeat:no-repeat;-webkit-mask-size:contain;mask-position:center;mask-repeat:no-repeat;mask-size:contain}
@@ -139,10 +144,48 @@ nav button.on:before{background:#2a0b1a}
 #siteBar button{background:var(--s2);color:var(--tx);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600}
 #siteTitle{flex:1;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #siteFrame{flex:1 1 0;min-height:0;width:100%;-webkit-overflow-scrolling:touch;border:0;background:#0b0710;touch-action:auto}
+/* ===== Dosto ke saath suno ===== */
+.toast{z-index:60}
+.ltmini{flex:none;width:38px;height:38px;border-radius:50%;background:var(--s1);border:1px solid var(--line);color:var(--tx);font-size:17px;display:grid;place-items:center;position:relative;padding:0}
+.ltmini.on{border-color:var(--ac1);box-shadow:0 0 0 3px #ff5c8333}
+.ltmini b{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:9px;background:var(--grad);color:#2a0b1a;font-size:10px;line-height:17px;font-weight:800;text-align:center;padding:0 4px}
+header .ver{margin-left:auto}
+.ltbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;padding:14px;border-radius:var(--radM);font-weight:800;font-size:14px;color:#2a0b1a;background:var(--grad);box-shadow:0 10px 22px -10px #ff5c8380}
+.ltbtn.on{color:var(--tx);background:var(--s1);border:1px solid var(--ac1);box-shadow:none}
+.ctl button:disabled,#seek:disabled{opacity:.32}
+#ltSheet{position:fixed;inset:0;z-index:30;background:#000000a6;display:none;align-items:flex-end;justify-content:center}
+#ltSheet.on{display:flex}
+.ltp{width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;background:var(--s1);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));animation:ltUp .22s ease-out}
+@keyframes ltUp{from{transform:translateY(40px);opacity:0}}
+.lth{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lth h3{margin:0;font-size:19px}
+.ltx{flex:none;width:36px;height:36px;border-radius:50%;background:var(--s2);color:var(--tx);border:1px solid var(--line);padding:0}
+.ltcta{display:block;width:100%;padding:14px;border-radius:var(--radM);background:var(--grad);color:#2a0b1a;font-weight:800;font-size:15px;margin-top:14px}
+.ltgh{background:var(--s2);color:var(--tx);border:1px solid var(--line)}
+.ltsm{padding:9px 14px;border-radius:999px;font-weight:700;font-size:13px}
+.ltin{width:100%;background:var(--s2);border:1px solid var(--line);color:var(--tx);border-radius:var(--radS);padding:12px 14px;font:inherit;font-size:14px;outline:none;margin-top:10px}
+.ltin:focus{border-color:var(--ac1)}
+.ltmut{color:var(--mut);font-size:13px;line-height:1.6;margin:10px 0 0}
+.ltcode{display:inline-flex;align-items:center;background:var(--s2);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:800;letter-spacing:.16em;font-size:15px}
+.ltmem{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ltmem i{font-style:normal;font-size:12.5px;font-weight:700;background:var(--s2);border:1px solid var(--line);padding:6px 11px;border-radius:999px}
+.ltrow{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:var(--radS);background:var(--s2);border:1px solid var(--line);color:var(--tx);text-align:left;font-weight:600;font-size:14px;margin-top:8px}
+.ltrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ltrow em{font-style:normal;font-size:12px;font-weight:800;color:var(--ac2)}
+.ltrow:disabled{opacity:.75}
+#ltInv{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:70;max-width:520px;margin:0 auto;background:#241b38f7;backdrop-filter:blur(14px);border:1px solid var(--ac1);border-radius:20px;padding:14px 16px;box-shadow:0 18px 40px -14px #000;display:none;animation:ltDown .25s ease-out}
+#ltInv.on{display:block}
+@keyframes ltDown{from{transform:translateY(-30px);opacity:0}}
+#ltInv b{display:block;font-size:14.5px}
+#ltInv small{display:block;color:var(--mut);margin-top:3px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ltInv div{display:flex;gap:8px;margin-top:12px}
+#ltInv button{flex:1;padding:11px;border-radius:999px;font-weight:800;font-size:14px}
+#ltTap{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;display:none;padding:14px 22px;border-radius:999px;background:var(--grad);color:#2a0b1a;font-weight:800;font-size:14px;box-shadow:0 14px 30px -10px #ff5c83aa;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.ltp,#ltInv{animation:none}}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v27</span></header>
+<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v29</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath suno">&#128101;</button></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, gaane ka naam likho (Bollywood), ya youtube / spotify / instagram likho" inputmode="url" autocomplete="off">
@@ -165,6 +208,7 @@ nav button.on:before{background:#2a0b1a}
     <div class="chip"><i></i>Background play chalu hai</div>
     <div class="seekwrap"><span id="curT">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span class="r" id="durT">0:00</span></div>
     <div class="ctl"><button class="spb" id="s-prev">Pichhla</button><button id="c-back">&minus;10 sec</button><button class="pp" id="c-pp">Pause</button><button id="c-fwd">+10 sec</button><button id="c-sp" aria-label="Speed">1x</button><button class="spb" id="s-next">Agla</button></div>
+    <button class="ltbtn" id="c-lt">&#128101; Dosto ke saath suno</button>
     <div class="row2"><button class="sleepbtn" id="c-sleep">Sleep timer: Band</button><button class="sleepbtn" id="c-lyrics">Lyrics dikhao</button></div>
     <div id="lyricsBox"></div>
     <a class="ytl" id="c-yt" target="_blank" rel="noopener">YouTube app me kholo (official download wahin hai)</a>
@@ -622,8 +666,7 @@ function jsPlayItem(p,title){
   pl.classList.add('spm','jsm','on');
   document.getElementById('ptitle').textContent=title||p.title;
   document.getElementById('psub').textContent=p.artist||'';
-  var lb=document.getElementById('lyricsBox');lb.style.display='none';lb.textContent='';
-  document.getElementById('c-lyrics').textContent='Lyrics dikhao';
+  lyReset();
   document.getElementById('c-ys').style.display='none';document.getElementById('c-sl').style.display='none';
   yl.style.display='none';
   try{if(keep)keep.pause()}catch(e){}
@@ -742,8 +785,8 @@ document.getElementById('c-sleep').onclick=function(){
   sleepSet(nx);
   if(nx)toast(nx+' minute me gaana apne aap ruk jayega');
 };
-/* ===== Lyrics (lyrics.ovh - free, no key) ===== */
-var lyCache={};
+/* ===== Lyrics: realtime (LRCLIB, time-stamped) + plain fallback ===== */
+var lyCache={},lyWant=false,lyLines=null,lyEls=[],lyIdx=-1,lyRaf=0;
 function lyCleanTitle(t){return (t||'').replace(/\s*[\(\[][^\)\]]*[\)\]]\s*/g,'').trim()||t||''}
 function lyFetch(artist,title,cb){
   var list=(artist||'').split(',').map(function(s){return s.trim()}).filter(Boolean);
@@ -759,19 +802,486 @@ function lyFetch(artist,title,cb){
   }
   tryNext();
 }
-document.getElementById('c-lyrics').onclick=function(){
-  var box=document.getElementById('lyricsBox'),btn=document.getElementById('c-lyrics');
-  if(box.style.display==='block'){box.style.display='none';btn.textContent='Lyrics dikhao';return}
-  if(!jsCur){toast('Sirf gaane ke liye lyrics milte hain');return}
-  var key=jsCur.id;
-  if(lyCache[key]){box.textContent=lyCache[key];box.style.display='block';btn.textContent='Lyrics chhupao';return}
-  toast('Lyrics dhoondh rahe hain...');
-  lyFetch(jsCur.artist,lyCleanTitle(jsCur.title),function(l){
-    if(!jsCur||jsCur.id!==key)return;
-    if(l){lyCache[key]=l;box.textContent=l;box.style.display='block';btn.textContent='Lyrics chhupao'}
-    else{toast('Is gaane ke lyrics nahi mile')}
+function lyParse(lrc){
+  var out=[];
+  String(lrc||'').split(/\r?\n/).forEach(function(ln){
+    var re=/\[(\d+):(\d+(?:[.:]\d+)?)\]/g,m,st=[],last=0;
+    while((m=re.exec(ln))){st.push(+m[1]*60+parseFloat(m[2].replace(':','.')));last=re.lastIndex}
+    var tx=ln.slice(last).trim();
+    st.forEach(function(s){out.push({t:s,x:tx||'\u266A'})});
   });
+  out.sort(function(a,b){return a.t-b.t});
+  return out.length>3?out:null;
+}
+function lyJson(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})}
+function lyFind(song,cb){
+  var enc=encodeURIComponent,title=lyCleanTitle(song.title),artist=(song.artist||'').split(',')[0].trim();
+  var dur=0;try{dur=Math.round(jsEl().duration)||0}catch(e){}
+  var B='https://lrclib.net/api/';
+  function pick(a){
+    a=(a||[]).filter(function(d){return d&&d.syncedLyrics});
+    if(!a.length)return null;
+    if(dur)a.sort(function(x,y){return Math.abs((x.duration||0)-dur)-Math.abs((y.duration||0)-dur)});
+    return a[0];
+  }
+  function done(d){
+    if(d&&d.syncedLyrics){var s=lyParse(d.syncedLyrics);if(s){cb({sync:s});return}}
+    if(d&&d.plainLyrics){cb({plain:d.plainLyrics});return}
+    lyFetch(song.artist,title,function(l){cb(l?{plain:l}:null)});
+  }
+  lyJson(B+'get?track_name='+enc(title)+'&artist_name='+enc(artist)+(dur?'&duration='+dur:'')).catch(function(){return null}).then(function(d){
+    if(d&&d.syncedLyrics)return d;
+    return lyJson(B+'search?track_name='+enc(title)+(artist?'&artist_name='+enc(artist):'')).catch(function(){return[]}).then(function(a){
+      var p=pick(a);if(p)return p;
+      return lyJson(B+'search?q='+enc(title+' '+artist)).catch(function(){return[]}).then(function(b){return pick(b)||(b&&b[0])||d});
+    });
+  }).then(done).catch(function(){done(null)});
+}
+function lyBox(){return document.getElementById('lyricsBox')}
+function lyStop(){if(lyRaf){cancelAnimationFrame(lyRaf);lyRaf=0}lyLines=null;lyEls=[];lyIdx=-1}
+function lyMsg(t){var b=lyBox(),d=document.createElement('div');d.className='ly-p';d.style.color='var(--mut)';d.textContent=t;b.textContent='';b.appendChild(d)}
+function lyRender(res){
+  var b=lyBox();lyStop();b.textContent='';
+  if(res.sync){
+    var pad=function(){var p=document.createElement('div');p.className='lypad';return p};
+    b.appendChild(pad());
+    res.sync.forEach(function(l,i){var d=document.createElement('div');d.className='ly-l';d.dataset.i=i;d.textContent=l.x;b.appendChild(d);lyEls.push(d)});
+    b.appendChild(pad());
+    lyLines=res.sync;lyIdx=-1;b.scrollTop=0;
+    lyRaf=requestAnimationFrame(lyLoop);
+  }else{
+    var d=document.createElement('div');d.className='ly-p';d.textContent=res.plain;b.appendChild(d);
+  }
+}
+function lyLoop(){
+  lyRaf=0;var b=lyBox();
+  if(!lyLines||!jsCur||b.style.display!=='block')return;
+  if(!document.hidden){
+    var t=(jsEl().currentTime||0)+.25,lo=0,hi=lyLines.length-1,i=-1;
+    while(lo<=hi){var m=(lo+hi)>>1;if(lyLines[m].t<=t){i=m;lo=m+1}else hi=m-1}
+    if(i!==lyIdx){
+      if(lyIdx>=0&&lyEls[lyIdx])lyEls[lyIdx].classList.remove('on');
+      lyIdx=i;
+      if(i>=0){
+        var e=lyEls[i];e.classList.add('on');
+        var y=Math.max(0,e.offsetTop-b.clientHeight/2+e.offsetHeight/2);if(b.scrollTo)b.scrollTo({top:y,behavior:'smooth'});else b.scrollTop=y;
+      }
+    }
+  }
+  lyRaf=requestAnimationFrame(lyLoop);
+}
+function lyOpen(){
+  var b=lyBox(),btn=document.getElementById('c-lyrics');
+  if(!jsCur){toast('Sirf gaane ke liye lyrics milte hain');return}
+  lyWant=true;b.style.display='block';btn.textContent='Lyrics chhupao';
+  var key=jsCur.id;
+  if(lyCache[key]){lyRender(lyCache[key]);return}
+  lyStop();lyMsg('Lyrics dhoondh rahe hain\u2026');
+  lyFind(jsCur,function(res){
+    if(!jsCur||jsCur.id!==key||b.style.display!=='block')return;
+    if(res){lyCache[key]=res;lyRender(res)}else lyMsg('Is gaane ke lyrics nahi mile');
+  });
+}
+/* naya gaana shuru: agar lyrics khule the to naye gaane ke bhi apne aap khulenge */
+function lyReset(){
+  var b=lyBox(),btn=document.getElementById('c-lyrics');
+  lyStop();b.textContent='';
+  if(lyWant){b.style.display='block';btn.textContent='Lyrics chhupao';setTimeout(function(){if(jsCur&&lyWant)lyOpen()},600)}
+  else{b.style.display='none';btn.textContent='Lyrics dikhao'}
+}
+document.getElementById('c-lyrics').onclick=function(){
+  var b=lyBox();
+  if(b.style.display==='block'){lyWant=false;lyStop();b.style.display='none';this.textContent='Lyrics dikhao';return}
+  lyOpen();
 };
+document.getElementById('lyricsBox').addEventListener('click',function(e){
+  var l=e.target.closest&&e.target.closest('.ly-l');if(!l||!lyLines||!jsCur)return;
+  if(window.__lt&&__lt.on&&!__lt.isHost){toast('Sirf host aage-peeche kar sakta hai');return}
+  try{jsEl().currentTime=lyLines[+l.dataset.i].t}catch(x){}
+});
+/* ===== DOSTO KE SAATH SUNO (Listen Together) =====
+   Host ka gaana (Bollywood/JioSaavn ya YouTube video) sab ke phone me ek hi samay par baje.
+   Sync Firebase (adichat/music/CODE) se; invite AdiHub ke /watch/<user> me k:'music' ke saath jaata hai. */
+(function(){
+var FB='https://adihub-fb26a-default-rtdb.firebaseio.com/adichat';
+function fb(p,m,b){return fetch(FB+p+'.json',{method:m||'GET',cache:'no-store',body:b===undefined?undefined:JSON.stringify(b)}).then(function(r){if(!r.ok)throw r.status;return r.json()})}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* AdiHub wrapper hume user aur (agar invite accept hua ho to) room code URL hash me deta hai */
+var ME=null,MYN='',JOIN=null;
+try{
+  var hm=location.hash.match(/[#&]adi=([^&]+)/);
+  if(hm){
+    var o=JSON.parse(decodeURIComponent(hm[1]));
+    if(/^[a-z0-9_]{3,20}$/.test(o.u||'')){ME=o.u;MYN=String(o.n||o.u).slice(0,30);try{localStorage.setItem('adt_me',JSON.stringify({u:ME,n:MYN}))}catch(e){}}
+    if(/^[A-Z2-9]{6}$/.test(o.j||''))JOIN=o.j;
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  }
+  if(!ME){var sv=JSON.parse(localStorage.getItem('adt_me')||'null');if(sv&&/^[a-z0-9_]{3,20}$/.test(sv.u||'')){ME=sv.u;MYN=sv.n||sv.u}}
+}catch(e){}
+
+var LT={on:false,code:'',host:'',isHost:false,off:0,q:0,last:null,st:null,seq:-1,enforce:false,lastSeek:0,loading:0,
+  es:null,lastEv:0,timers:[],stuck:0,members:{},dir:{},inv:{},hooked:false};
+function srv(){return Date.now()+LT.off}
+
+/* server ghadi aur phone ki ghadi ka farq (sab phones ek hi ghadi par chalein) */
+async function clock(){
+  var best=null;
+  for(var i=0;i<3&&ME;i++){
+    try{
+      var t0=Date.now(),r=await fb('/clock/'+ME,'PUT',{t:{'.sv':'timestamp'}}),t1=Date.now();
+      if(!r||typeof r.t!=='number')r=await fb('/clock/'+ME);
+      if(r&&typeof r.t==='number'){var rtt=t1-t0;if(!best||rtt<best.rtt)best={rtt:rtt,off:r.t-(t0+t1)/2}}
+    }catch(e){}
+  }
+  if(best)LT.off=Math.round(best.off);
+}
+
+/* ---- ab kya baj raha hai (host ki taraf) ---- */
+function ttl(){var e=$('ptitle');return(e&&e.textContent)||''}
+function snap(){
+  try{
+    if(jsCur){var a=jsEl();return{k:'js:'+jsCur.id,js:{id:jsCur.id,url:jsCur.url,title:jsCur.title,image:jsCur.image||'',artist:jsCur.artist||''},t:jsCur.title,p:!a.paused&&!a.ended,pos:a.currentTime||0}}
+    if(cur&&yt&&yt.getPlayerState&&yt.getCurrentTime){
+      var vd=yt.getVideoData&&yt.getVideoData(),vid=(vd&&vd.video_id)||cur.id,s=yt.getPlayerState();
+      if(vid)return{k:'yt:'+vid,yt:{id:vid},t:ttl(),p:s===1||s===3,pos:yt.getCurrentTime()||0};
+    }
+    if(spCur)return{k:'sp',t:ttl(),p:false,pos:0};
+  }catch(e){}
+  return null;
+}
+function hPub(chg,s){
+  s=s||snap();if(!s)return;
+  var o={k:s.k,t:s.t||'',p:!!s.p,pos:Math.round(s.pos*100)/100,at:srv(),q:chg?++LT.q:LT.q};
+  if(s.js)o.js=s.js;if(s.yt)o.yt=s.yt;
+  LT.last=o;
+  fb('/music/'+LT.code+'/st','PUT',o).catch(function(){});
+}
+function hTick(){
+  if(!LT.on||!LT.isHost)return;
+  var s=snap(),L=LT.last;
+  if(!s){ /* host ne player band kiya: sab ko roko */
+    if(L&&L.p&&L.k)hPub(true,{k:L.k,js:L.js,yt:L.yt,t:L.t,p:false,pos:L.pos+(srv()-L.at)/1000});
+    return;
+  }
+  if(!L||!L.k)return hPub(true,s);
+  var pred=L.pos+(L.p?(srv()-L.at)/1000:0);
+  if(s.k!==L.k||s.p!==L.p||Math.abs(s.pos-pred)>1.6)hPub(true,s);
+  else if(srv()-L.at>10000)hPub(false,s);
+}
+function hSoon(){setTimeout(hTick,150)}
+function hookHost(){
+  if(LT.hooked)return;LT.hooked=true;
+  try{var a=jsEl();['play','pause','seeked','ended','loadedmetadata'].forEach(function(ev){a.addEventListener(ev,hSoon)})}catch(e){}
+  var o_ys=onYtState;onYtState=function(){var r=o_ys.apply(this,arguments);hSoon();return r};
+}
+
+/* ---- guest ki taraf: host ke hisaab se chalo ---- */
+function gSet(d){
+  if(!LT.on||LT.isHost)return;
+  if(!d||d.x){ltEnd(d&&d.x?'Host ne session band kar diya':'Session khatam ho gaya');return}
+  LT.st=d;
+  if(d.q!==LT.seq){LT.seq=d.q;LT.enforce=true;if(d.k==='sp')toast('Host Spotify chala raha hai. Spotify sync nahi hota.')}
+  gLoop();
+}
+function gLoop(){
+  var st=LT.st;if(!LT.on||LT.isHost||!st||!st.k)return;
+  var now=srv(),t=st.pos+(st.p?(now-st.at)/1000:0);if(t<0)t=0;
+  try{
+    if(st.k.indexOf('js:')===0){
+      var d=st.js||{};
+      if(!jsCur||jsCur.id!==d.id){
+        if(now-LT.loading>5000){LT.loading=now;LT.enforce=true;LT.stuck=0;O.js(d,st.t||d.title);try{jsEl().currentTime=t}catch(e){}}
+        return;
+      }
+      var a=jsEl();
+      if(a.readyState<1||!isFinite(a.duration))return;
+      if(LT.enforce){
+        LT.enforce=false;
+        if(st.p&&a.paused){a.play().catch(function(){LT.stuck=99})}
+        else if(!st.p&&!a.paused)a.pause();
+        if(!st.p&&Math.abs(a.currentTime-st.pos)>.3)a.currentTime=st.pos;
+      }
+      if(st.p&&!a.paused){
+        var dr=a.currentTime-t,ad=Math.abs(dr);
+        if(ad>1.2){if(now-LT.lastSeek>2500){a.currentTime=Math.max(0,Math.min(t,a.duration-.3));LT.lastSeek=now}}
+        else if(ad>.06)a.playbackRate=1-Math.max(-.06,Math.min(.06,dr*.25));   /* chhota farq: halka tez/dheema karke smooth milao */
+        else if(a.playbackRate!==1)a.playbackRate=1;
+      }else if(a.playbackRate!==1)a.playbackRate=1;
+      LT.stuck=(st.p&&a.paused)?LT.stuck+1:0;
+    }else if(st.k.indexOf('yt:')===0){
+      var vid=st.yt&&st.yt.id;
+      if(!vid)return;
+      if(!cur||cur.id!==vid){
+        if(now-LT.loading>6000){LT.loading=now;LT.enforce=true;LT.stuck=0;O.play({id:vid},st.t||'Video')}
+        return;
+      }
+      if(!yt||!yt.getPlayerState||!yt.getCurrentTime)return;
+      var ps=yt.getPlayerState(),pl=ps===1||ps===3;
+      if(LT.enforce){
+        if(st.p){
+          if(!pl)yt.playVideo();
+          if(Math.abs(yt.getCurrentTime()-t)>1.5){yt.seekTo(t,true);LT.lastSeek=now}
+        }else{
+          if(pl)yt.pauseVideo();
+          if(Math.abs(yt.getCurrentTime()-st.pos)>.5)yt.seekTo(st.pos,true);
+        }
+        if(ps!==-1&&ps!==5)LT.enforce=false;
+      }else if(st.p&&ps===1){
+        if(Math.abs(yt.getCurrentTime()-t)>1.5&&now-LT.lastSeek>3000){yt.seekTo(t,true);LT.lastSeek=now}
+      }
+      LT.stuck=(st.p&&!pl)?LT.stuck+1:0;
+    }
+  }catch(e){}
+  var tp=$('ltTap');
+  if(tp)tp.style.display=(LT.stuck>=3&&$('player').classList.contains('on'))?'block':'none';
+}
+function gTap(){
+  try{if(jsCur)jsEl().play().catch(function(){});else if(yt&&yt.playVideo)yt.playVideo()}catch(e){}
+  LT.enforce=true;LT.stuck=0;LT.lastSeek=0;
+  var tp=$('ltTap');if(tp)tp.style.display='none';
+  setTimeout(gLoop,300);
+}
+function gOpen(){
+  gClose();LT.lastEv=Date.now();
+  try{
+    var es=new EventSource(FB+'/music/'+LT.code+'/st.json');LT.es=es;
+    es.addEventListener('put',function(e){
+      LT.lastEv=Date.now();
+      try{var d=JSON.parse(e.data);if(d.path==='/')gSet(d.data);else fb('/music/'+LT.code+'/st').then(gSet).catch(function(){})}catch(x){}
+    });
+    es.addEventListener('patch',function(){LT.lastEv=Date.now();fb('/music/'+LT.code+'/st').then(gSet).catch(function(){})});
+    es.addEventListener('keep-alive',function(){LT.lastEv=Date.now()});
+  }catch(e){}
+  /* SSE band/atak jaye to khud poll karke milao (host har 10s heartbeat bhejta hai) */
+  LT.timers.push(setInterval(function(){
+    if(Date.now()-LT.lastEv>13000)fb('/music/'+LT.code+'/st').then(gSet).catch(function(){});
+  },3000));
+}
+function gClose(){try{if(LT.es)LT.es.close()}catch(e){}LT.es=null}
+
+/* ---- session shuru / join / band ---- */
+function gen(){var A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',c='';for(var i=0;i<6;i++)c+=A[Math.floor(Math.random()*A.length)];return c}
+function clearT(){LT.timers.forEach(function(t){clearInterval(t)});LT.timers=[]}
+function hb(){if(LT.on)fb('/music/'+LT.code+'/m/'+ME,'PUT',{t:{'.sv':'timestamp'},n:MYN}).catch(function(){})}
+function memOn(u){var m=LT.members[u];return !!m&&srv()-(m.t||0)<45000}
+async function refreshMembers(){
+  if(!LT.on)return;
+  try{var m=await fb('/music/'+LT.code+'/m');LT.members=m||{};ui()}catch(e){}
+}
+function begin(code,host,isHost){
+  clearT();gClose();
+  LT.on=true;LT.code=code;LT.host=host;LT.isHost=isHost;LT.q=0;LT.last=null;LT.st=null;LT.seq=-1;LT.enforce=false;LT.stuck=0;LT.loading=0;LT.lastSeek=0;LT.members={};LT.inv={};
+  LT.timers.push(setInterval(hb,15000));hb();
+  LT.timers.push(setInterval(refreshMembers,6000));refreshMembers();
+  if(isHost){hookHost();LT.timers.push(setInterval(hTick,1000));hTick()}
+  else{LT.timers.push(setInterval(gLoop,700));gOpen()}
+  ui();
+}
+async function ltCreate(){
+  if(!ME){toast('Pehle AdiHub me login karo');return false}
+  await clock();
+  var code=gen();
+  try{await fb('/music/'+code,'PUT',{h:ME,n:MYN,st:{k:'',t:'',p:false,pos:0,at:srv(),q:0}})}
+  catch(e){toast('Session nahi bana. Net check karo.');return false}
+  begin(code,ME,true);return true;
+}
+async function joinCode(raw){
+  var m=String(raw||'').toUpperCase().match(/[A-Z2-9]{6}/);
+  if(!m){toast('Sahi code daalo');return false}
+  if(!ME){toast('Pehle AdiHub me login karo');return false}
+  var code=m[0],room;
+  await clock();
+  try{room=await fb('/music/'+code)}catch(e){toast('Net problem, dobara try karo');return false}
+  if(!room||!room.h){toast('Session nahi mila ya khatam ho gaya');return false}
+  if(LT.on)await ltLeave(true);
+  begin(code,room.h,room.h===ME);
+  if(!LT.isHost){toast('@'+room.h+' ke saath judh gaye');gSet(room.st)}
+  return true;
+}
+function ltEnd(msg){
+  clearT();gClose();
+  LT.on=false;LT.isHost=false;LT.st=null;LT.last=null;LT.stuck=0;
+  try{if(jsAudio)jsAudio.playbackRate=1}catch(e){}
+  var tp=$('ltTap');if(tp)tp.style.display='none';
+  if(msg)toast(msg);
+  ui();
+}
+async function ltLeave(silent){
+  if(!LT.on)return;
+  var code=LT.code,host=LT.isHost;
+  ltEnd(silent?'':(host?'Session band ho gaya':'Session chhod diya'));
+  try{await fb(host?'/music/'+code:'/music/'+code+'/m/'+ME,'DELETE')}catch(e){}
+}
+addEventListener('pagehide',function(){
+  if(!LT.on)return;
+  try{fetch(FB+(LT.isHost?'/music/'+LT.code:'/music/'+LT.code+'/m/'+ME)+'.json',{method:'DELETE',keepalive:true})}catch(e){}
+});
+
+/* ---- guest se alag gaana/seek roko ---- */
+var O={add:add,play:playItem,js:jsPlayItem,jn:jsNext,jp:jsPrev,sn:spNext,sp:spPrev};
+function gst(){return LT.on&&!LT.isHost}
+function blk(){toast('Aap @'+LT.host+' ke session me ho. Gaana wahi chalayega.')}
+add=function(){if(gst()){blk();return}return O.add.apply(this,arguments)};
+playItem=function(){if(gst()){blk();return}return O.play.apply(this,arguments)};
+jsPlayItem=function(){if(gst()){blk();return}return O.js.apply(this,arguments)};
+jsNext=function(){if(gst())return;return O.jn.apply(this,arguments)};
+jsPrev=function(){if(gst())return;return O.jp.apply(this,arguments)};
+spNext=function(){if(gst())return;return O.sn.apply(this,arguments)};
+spPrev=function(){if(gst())return;return O.sp.apply(this,arguments)};
+$('back').addEventListener('click',function(){if(gst())ltLeave(false)},true);   /* guest ne player band kiya = session chhoda */
+$('ltTap')||(function(){
+  var b=document.createElement('button');b.id='ltTap';b.textContent='▶ Host ke saath wapas judo';b.onclick=gTap;document.body.appendChild(b);
+})();
+
+/* ---- UI ---- */
+var sheet=null;
+function cnt(){var n=0;for(var u in LT.members)if(memOn(u))n++;return Math.max(1,n)}
+function nm(u){return(LT.members[u]&&LT.members[u].n)||(LT.dir[u]&&LT.dir[u].n)||u}
+function ui(){
+  var b=$('c-lt'),h=$('ltHome'),n=cnt();
+  if(b){
+    b.className='ltbtn'+(LT.on?' on':'');
+    b.textContent=!LT.on?'👥 Dosto ke saath suno':LT.isHost?'👥 Session chalu · '+n+' log · Aap host ho':'👥 @'+LT.host+' ke saath sun rahe ho · '+n+' log';
+  }
+  if(h){h.className='ltmini'+(LT.on?' on':'');h.innerHTML='👥'+(LT.on&&n>1?'<b>'+n+'</b>':'')}
+  var g=gst();['c-back','c-fwd','s-prev','s-next','c-sp','seek'].forEach(function(id){var e=$(id);if(e)e.disabled=g});
+  if(sheet&&sheet.classList.contains('on')){drawMem();drawList()}
+}
+function build(){
+  sheet=document.createElement('div');sheet.id='ltSheet';
+  sheet.innerHTML='<div class="ltp" role="dialog" aria-modal="true" aria-label="Dosto ke saath suno"><div class="lth"><h3>👥 Dosto ke saath suno</h3><button class="ltx" id="ltClose" aria-label="Band karo">✕</button></div><div id="ltBody"></div></div>';
+  document.body.appendChild(sheet);
+  sheet.addEventListener('click',onClick);
+  sheet.addEventListener('input',function(e){if(e.target.id==='ltQ')drawList()});
+}
+function openSheet(){
+  if(!sheet)build();
+  sheet.classList.add('on');frame();loadDir();
+}
+function closeSheet(){if(sheet)sheet.classList.remove('on')}
+async function loadDir(){
+  if(!ME)return;
+  try{LT.dir=await fb('/dir')||{};drawList()}catch(e){}
+}
+function frame(){
+  var p=$('ltBody');if(!p)return;
+  if(!ME){p.innerHTML='<p class="ltmut">Saath me sunne ke liye pehle AdiHub me login karo, phir AdiHub se Aditube kholo.</p>';return}
+  if(!LT.on){
+    p.innerHTML='<p class="ltmut">Ek hi samay par sab ke phone me same gaana baje. Aap host ho: play, pause, seek aur gaana badalna sab dosto ke phone me saath chalega. Invite dost ko AdiHub me notification ki tarah jaata hai.</p>'
+     +'<button class="ltcta" id="ltNew">🎧 Session shuru karo</button>'
+     +'<p class="ltmut" style="margin-top:22px">Ya dost ka code daalo</p>'
+     +'<div style="display:flex;gap:8px;align-items:stretch"><input class="ltin" id="ltCode" maxlength="12" placeholder="K7P3QX" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.16em;text-align:center;font-weight:800"><button class="ltcta ltgh" id="ltJoin" style="width:auto;padding:0 24px;margin-top:10px">Judo</button></div>'
+     +'<p class="ltmut">Spotify gaane sync nahi hote. Bollywood search (JioSaavn) aur YouTube video sync hote hain.</p>';
+    return;
+  }
+  p.innerHTML='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><span class="ltcode">'+esc(LT.code)+'</span><button class="ltgh ltsm" id="ltCopy">Code copy</button></div>'
+   +'<p class="ltmut">'+(LT.isHost?'Aap host ho. Jo aap chalaoge wahi sab sunenge.':'@'+esc(LT.host)+' host hai. Gaana wahi control karega, aap pause kar sakte ho.')+'</p>'
+   +'<div class="ltmem" id="ltMem"></div>'
+   +'<p class="ltmut" style="margin-top:20px">Dost ko invite karo</p>'
+   +'<input class="ltin" id="ltQ" placeholder="Username search karo" autocomplete="off" autocapitalize="none">'
+   +'<div id="ltList"></div>'
+   +'<button class="ltcta ltgh" id="ltLeave">'+(LT.isHost?'Session band karo':'Session chhodo')+'</button>';
+  drawMem();drawList();
+}
+function drawMem(){
+  var e=$('ltMem');if(!e)return;
+  var us=Object.keys(LT.members).filter(memOn);if(!us.length)us=[ME];
+  e.innerHTML=us.map(function(u){return'<i>'+(u===LT.host?'👑 ':'')+esc(nm(u))+(u===ME?' (aap)':'')+'</i>'}).join('');
+}
+function drawList(){
+  var l=$('ltList');if(!l||!LT.on)return;
+  var q=(($('ltQ')&&$('ltQ').value)||'').trim().toLowerCase().replace(/^@/,'');
+  var on=function(u){return srv()-((LT.dir[u]||{}).t||0)<60000};
+  var us=Object.keys(LT.dir).filter(function(u){return u!==ME&&/^[a-z0-9_]{3,20}$/.test(u)&&(u.indexOf(q)>-1||String((LT.dir[u]||{}).n||'').toLowerCase().indexOf(q)>-1)})
+    .sort(function(a,b){return(on(b)-on(a))||a.localeCompare(b)}).slice(0,30);
+  if(!us.length){l.innerHTML='<p class="ltmut">'+(Object.keys(LT.dir).length?'Koi user nahi mila':'User list load ho rahi hai…')+'</p>';return}
+  var lab={sent:'Bheja, jawab ka intezaar…',yes:'Judh gaya ✓',no:'Mana kar diya',late:'Jawab nahi aaya, dobara bhejo'};
+  l.innerHTML=us.map(function(u){
+    var s=LT.inv[u]||'';
+    return'<button class="ltrow" data-u="'+u+'"'+(s==='sent'||s==='yes'?' disabled':'')+'><span>'+(on(u)?'🟢 ':'⚪ ')+'@'+u+((LT.dir[u]||{}).n&&LT.dir[u].n!==u?' · '+esc(LT.dir[u].n):'')+'</span><em>'+(s?lab[s]:'Invite')+'</em></button>';
+  }).join('');
+}
+async function onClick(e){
+  var t=e.target;
+  if(t===sheet||t.closest('#ltClose')){closeSheet();return}
+  if(t.closest('#ltNew')){t.closest('#ltNew').disabled=true;var ok=await ltCreate();frame();if(ok)loadDir();else{var nb=$('ltNew');if(nb)nb.disabled=false}return}
+  if(t.closest('#ltJoin')){var v=$('ltCode').value,ok2=await joinCode(v);if(ok2){frame();loadDir()}return}
+  if(t.closest('#ltCopy')){try{await navigator.clipboard.writeText(LT.code);toast('Code copy ho gaya')}catch(x){toast('Code: '+LT.code)}return}
+  if(t.closest('#ltLeave')){
+    if(!confirm(LT.isHost?'Session band karna hai? Sab ka gaana ruk jayega.':'Session chhodna hai?'))return;
+    await ltLeave(false);frame();return;
+  }
+  var r=t.closest('.ltrow');if(r&&r.dataset.u)invite(r.dataset.u);
+}
+
+/* ---- invite bhejna ---- */
+async function invite(u){
+  if(!LT.on)return;
+  var code=LT.code,s=snap(),t0=Date.now();
+  LT.inv[u]='sent';drawList();
+  try{await fb('/watch/'+u,'PUT',{f:ME,c:code,k:'music',t:(s&&s.t)||'',at:{'.sv':'timestamp'}})}
+  catch(e){LT.inv[u]='';drawList();toast('Invite nahi gaya. Net check karo.');return}
+  var iv=setInterval(async function(){
+    var v;try{v=await fb('/watch/'+u)}catch(e){return}
+    var late=Date.now()-t0>90000,gone=!LT.on||LT.code!==code;
+    if(v&&v.c===code&&!v.r&&!late&&!gone)return;
+    clearInterval(iv);
+    if(v&&v.c===code)fb('/watch/'+u,'DELETE').catch(function(){});
+    if(gone)return;
+    LT.inv[u]=(v&&v.c===code&&v.r==='yes')?'yes':(v&&v.c===code&&v.r==='no')?'no':late?'late':'';
+    drawList();
+    if(LT.inv[u]==='yes')toast('@'+u+' judh gaya 🎧');
+  },2000);
+}
+
+/* ---- invite aana (Aditube ke andar rehte hue) ---- */
+var asked=0,card=null,cardT=0;
+function hideCard(){if(card)card.classList.remove('on');clearTimeout(cardT)}
+function showCard(v){
+  if(!card){
+    card=document.createElement('div');card.id='ltInv';card.setAttribute('role','alert');
+    card.innerHTML='<b></b><small></small><div><button class="ltgh" id="ltNo">Mana</button><button id="ltYes" style="background:var(--grad);color:#2a0b1a">🎧 Judo</button></div>';
+    document.body.appendChild(card);
+  }
+  card.querySelector('b').textContent='@'+v.f+(v.direct?' ke session me judo':' aapko saath me gaane sunne bula raha hai');
+  card.querySelector('small').textContent=v.t?('Abhi: '+v.t):'';
+  card.classList.add('on');
+  try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
+  $('ltNo').onclick=function(){hideCard();if(!v.direct)fb('/watch/'+ME,'PATCH',{r:'no'}).catch(function(){})};
+  $('ltYes').onclick=async function(){
+    hideCard();
+    if(!v.direct)fb('/watch/'+ME,'PATCH',{r:'yes'}).catch(function(){});
+    var ok=await joinCode(v.c);
+    if(ok&&sheet&&sheet.classList.contains('on'))frame();
+  };
+  clearTimeout(cardT);cardT=setTimeout(hideCard,60000);
+}
+async function invPoll(){
+  if(!ME||document.hidden)return;
+  var v;try{v=await fb('/watch/'+ME)}catch(e){return}
+  if(!v||v.r||v.k!=='music'||!v.at||Math.abs(srv()-v.at)>180000||v.at===asked)return;
+  asked=v.at;
+  if(LT.on&&LT.code===v.c){fb('/watch/'+ME,'PATCH',{r:'yes'}).catch(function(){});return}
+  showCard(v);
+}
+async function autoJoin(){
+  try{
+    var room=await fb('/music/'+JOIN);
+    if(!room||!room.h){toast('Session khatam ho chuka hai');return}
+    showCard({f:room.h,c:JOIN,t:(room.st&&room.st.t)||'',direct:1});
+  }catch(e){toast('Session nahi mila. Net check karo.')}
+}
+function beat(){if(ME&&!document.hidden)fb('/dir/'+ME,'PUT',{t:{'.sv':'timestamp'},n:MYN}).catch(function(){})}
+
+/* ---- start ---- */
+if($('ltHome'))$('ltHome').onclick=openSheet;
+if($('c-lt'))$('c-lt').onclick=openSheet;
+if(ME){beat();setInterval(beat,30000);setInterval(invPoll,4000);setTimeout(invPoll,1500);clock();if(JOIN)setTimeout(autoJoin,900)}
+ui();
+window.__lt=LT;
+})();
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 loadYT();
 render();
