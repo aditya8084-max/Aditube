@@ -105,7 +105,7 @@ h2{font-size:16px;margin:4px 0 14px;color:var(--tx);font-weight:700;letter-spaci
 #player.spm .sleepbtn{display:block}
 #c-lyrics{display:none}
 #player.jsm #c-lyrics{display:block}
-#lyricsBox{display:none;margin-top:14px;background:var(--s1);border:1px solid var(--line);border-radius:var(--radM);padding:0 20px;height:320px;overflow-y:auto;font-family:'Baloo 2',sans-serif;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+#lyricsBox{position:relative;display:none;margin-top:14px;background:var(--s1);border:1px solid var(--line);border-radius:var(--radM);padding:0 20px;height:320px;overflow-y:auto;font-family:'Baloo 2',sans-serif;overscroll-behavior:contain;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
 .lypad{height:140px}
 .ly-l{font-size:20px;line-height:1.45;font-weight:700;padding:8px 0;color:var(--mut);opacity:.4;transform-origin:left center;transition:opacity .4s,color .4s,transform .4s;cursor:pointer}
 .ly-l.on{opacity:1;color:var(--tx);transform:scale(1.07);text-shadow:0 0 22px #ff5c8366}
@@ -150,8 +150,21 @@ nav button.on:before{background:#2a0b1a}
 .ltmini.on{border-color:var(--ac1);box-shadow:0 0 0 3px #ff5c8333}
 .ltmini b{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;border-radius:9px;background:var(--grad);color:#2a0b1a;font-size:10px;line-height:17px;font-weight:800;text-align:center;padding:0 4px}
 header .ver{margin-left:auto}
-.ltbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:18px;padding:14px;border-radius:var(--radM);font-weight:800;font-size:14px;color:#2a0b1a;background:var(--grad);box-shadow:0 10px 22px -10px #ff5c8380}
-.ltbtn.on{color:var(--tx);background:var(--s1);border:1px solid var(--ac1);box-shadow:none}
+.ltbtn{display:flex;align-items:center;gap:13px;width:100%;margin-top:18px;padding:13px 16px;border-radius:var(--radL);text-align:left;color:#2a0b1a;background:var(--grad);box-shadow:0 12px 26px -12px #ff5c8399;position:relative;overflow:hidden}
+.ltbtn .lti{flex:none;width:42px;height:42px;border-radius:14px;background:#2a0b1a24;display:grid;place-items:center}
+.ltbtn .ltt{flex:1;min-width:0}
+.ltbtn .ltt b{display:block;font-size:15px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ltbtn .ltt small{display:block;margin-top:2px;font-size:12px;font-weight:600;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ltbtn .ltc{flex:none;opacity:.7}
+.ltbtn.on{color:var(--tx);background:linear-gradient(135deg,#2c2048 0%,#1c1530 100%);border:1px solid #ff5c8359;box-shadow:0 14px 30px -18px #ff5c83cc,inset 0 1px 0 #ffffff12}
+.ltbtn.on .ltt small{color:var(--mut);opacity:1}
+.ltav{flex:none;display:flex}
+.ltav i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:13px;color:#fff;border:2px solid #1f1733;margin-left:-11px;text-shadow:0 1px 2px #0006}
+.ltav i:first-child{margin-left:0}
+.ltav i.more{background:var(--s2);color:var(--mut);font-size:11.5px}
+.ltlive{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:800;letter-spacing:.1em;color:var(--ok);background:#33d9a824;border:1px solid #33d9a844;padding:5px 10px;border-radius:999px}
+.ltlive u{width:7px;height:7px;border-radius:50%;background:var(--ok);animation:pulse 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.ltlive u{animation:none}}
 .ctl button:disabled,#seek:disabled{opacity:.32}
 #ltSheet{position:fixed;inset:0;z-index:30;background:#000000a6;display:none;align-items:flex-end;justify-content:center}
 #ltSheet.on{display:flex}
@@ -185,7 +198,7 @@ header .ver{margin-left:auto}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v29</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath suno">&#128101;</button></header>
+<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v31</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath suno"></button></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, gaane ka naam likho (Bollywood), ya youtube / spotify / instagram likho" inputmode="url" autocomplete="off">
@@ -208,7 +221,7 @@ header .ver{margin-left:auto}
     <div class="chip"><i></i>Background play chalu hai</div>
     <div class="seekwrap"><span id="curT">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span class="r" id="durT">0:00</span></div>
     <div class="ctl"><button class="spb" id="s-prev">Pichhla</button><button id="c-back">&minus;10 sec</button><button class="pp" id="c-pp">Pause</button><button id="c-fwd">+10 sec</button><button id="c-sp" aria-label="Speed">1x</button><button class="spb" id="s-next">Agla</button></div>
-    <button class="ltbtn" id="c-lt">&#128101; Dosto ke saath suno</button>
+    <button class="ltbtn" id="c-lt"></button>
     <div class="row2"><button class="sleepbtn" id="c-sleep">Sleep timer: Band</button><button class="sleepbtn" id="c-lyrics">Lyrics dikhao</button></div>
     <div id="lyricsBox"></div>
     <a class="ytl" id="c-yt" target="_blank" rel="noopener">YouTube app me kholo (official download wahin hai)</a>
@@ -864,7 +877,7 @@ function lyLoop(){
       lyIdx=i;
       if(i>=0){
         var e=lyEls[i];e.classList.add('on');
-        var y=Math.max(0,e.offsetTop-b.clientHeight/2+e.offsetHeight/2);if(b.scrollTo)b.scrollTo({top:y,behavior:'smooth'});else b.scrollTop=y;
+        var y=Math.max(0,b.scrollTop+e.getBoundingClientRect().top-b.getBoundingClientRect().top-b.clientHeight/2+e.offsetHeight/2);if(b.scrollTo)b.scrollTo({top:y,behavior:'smooth'});else b.scrollTop=y;
       }
     }
   }
@@ -1137,21 +1150,31 @@ $('ltTap')||(function(){
 
 /* ---- UI ---- */
 var sheet=null;
+var IC_USERS='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.6.2 4.5 2 4.5 4.8"/></svg>';
+var IC_CHEV='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+function hue(u){var h=0;u=String(u);for(var i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))%360;return'linear-gradient(135deg,hsl('+h+',68%,52%),hsl('+((h+40)%360)+',70%,40%))'}
 function cnt(){var n=0;for(var u in LT.members)if(memOn(u))n++;return Math.max(1,n)}
 function nm(u){return(LT.members[u]&&LT.members[u].n)||(LT.dir[u]&&LT.dir[u].n)||u}
 function ui(){
   var b=$('c-lt'),h=$('ltHome'),n=cnt();
   if(b){
     b.className='ltbtn'+(LT.on?' on':'');
-    b.textContent=!LT.on?'👥 Dosto ke saath suno':LT.isHost?'👥 Session chalu · '+n+' log · Aap host ho':'👥 @'+LT.host+' ke saath sun rahe ho · '+n+' log';
+    if(!LT.on){
+      b.innerHTML='<span class="lti">'+IC_USERS+'</span><span class="ltt"><b>Dosto ke saath suno</b><small>Ek hi samay par, sab ke phone me</small></span><span class="ltc">'+IC_CHEV+'</span>';
+    }else{
+      var us=Object.keys(LT.members).filter(memOn);if(us.indexOf(ME)<0&&ME)us.unshift(ME);
+      us.sort(function(a,c){return(c===LT.host)-(a===LT.host)});
+      var av=us.slice(0,4).map(function(u){return'<i style="background:'+hue(u)+'">'+esc((nm(u)[0]||'?').toUpperCase())+'</i>'}).join('')+(us.length>4?'<i class="more">+'+(us.length-4)+'</i>':'');
+      b.innerHTML='<span class="ltav">'+av+'</span><span class="ltt"><b>'+(LT.isHost?'Aap host ho':esc(nm(LT.host))+' ke saath')+'</b><small>'+n+(n>1?' log sun rahe hain':' log')+' \u00B7 Code '+esc(LT.code)+'</small></span><span class="ltlive"><u></u>LIVE</span>';
+    }
   }
-  if(h){h.className='ltmini'+(LT.on?' on':'');h.innerHTML='👥'+(LT.on&&n>1?'<b>'+n+'</b>':'')}
+  if(h){h.className='ltmini'+(LT.on?' on':'');h.innerHTML=IC_USERS+(LT.on&&n>1?'<b>'+n+'</b>':'')}
   var g=gst();['c-back','c-fwd','s-prev','s-next','c-sp','seek'].forEach(function(id){var e=$(id);if(e)e.disabled=g});
   if(sheet&&sheet.classList.contains('on')){drawMem();drawList()}
 }
 function build(){
   sheet=document.createElement('div');sheet.id='ltSheet';
-  sheet.innerHTML='<div class="ltp" role="dialog" aria-modal="true" aria-label="Dosto ke saath suno"><div class="lth"><h3>👥 Dosto ke saath suno</h3><button class="ltx" id="ltClose" aria-label="Band karo">✕</button></div><div id="ltBody"></div></div>';
+  sheet.innerHTML='<div class="ltp" role="dialog" aria-modal="true" aria-label="Dosto ke saath suno"><div class="lth"><h3>Dosto ke saath suno</h3><button class="ltx" id="ltClose" aria-label="Band karo">✕</button></div><div id="ltBody"></div></div>';
   document.body.appendChild(sheet);
   sheet.addEventListener('click',onClick);
   sheet.addEventListener('input',function(e){if(e.target.id==='ltQ')drawList()});
