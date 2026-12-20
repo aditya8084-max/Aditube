@@ -227,7 +227,7 @@ header .ver{margin-left:auto}
     <a class="ytl" id="c-yt" target="_blank" rel="noopener">YouTube app me kholo (official download wahin hai)</a>
     <a class="ytl" id="c-ys" target="_blank" rel="noopener" style="display:none">YouTube pe ye gaana dhundo</a>
     <a class="ytl" id="c-sl" href="https://accounts.spotify.com/login" target="_blank" rel="noopener" style="display:none">Spotify me login karo (phir yahan wapas aake gaana dubara chalao)</a>
-    <pre id="dbg" style="margin-top:14px;font-size:11px;line-height:1.5;white-space:pre-wrap;color:var(--mut)"></pre>
+    <pre id="dbg" style="display:none;margin-top:14px;font-size:11px;line-height:1.5;white-space:pre-wrap;color:var(--mut)"></pre>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -235,6 +235,7 @@ header .ver{margin-left:auto}
 <div id="site"><div id="siteBar"><div id="siteTitle"></div><button id="siteClose">✕ Band</button></div><iframe id="siteFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups allow-modals allow-downloads allow-orientation-lock allow-pointer-lock" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
 <script>
 var logs=[],lastSt='';
+try{if(/[?&]debug/.test(location.search)){var _dg=document.getElementById('dbg');if(_dg)_dg.style.display='block'}}catch(e){}
 function dbg(m){logs.push(new Date().toTimeString().slice(0,8)+' '+m+(document.hidden?' [screen off/background]':''));logs=logs.slice(-14);var e=document.getElementById('dbg');if(e)e.textContent=logs.join('\n')}
 window.addEventListener('error',function(e){dbg('ERROR '+e.message)});
 var spMode='A';try{spMode=localStorage.getItem('sp_mode2')||'A'}catch(e){}
