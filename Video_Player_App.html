@@ -195,6 +195,19 @@ header .ver{margin-left:auto}
 #ltInv button{flex:1;padding:11px;border-radius:999px;font-weight:800;font-size:14px}
 #ltTap{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;display:none;padding:14px 22px;border-radius:999px;background:var(--grad);color:#2a0b1a;font-weight:800;font-size:14px;box-shadow:0 14px 30px -10px #ff5c83aa;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.ltp,#ltInv{animation:none}}
+#mini{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(calc(100% - 24px),520px);display:none;align-items:center;gap:10px;background:#241b38f2;backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:8px 10px;z-index:4;box-shadow:0 14px 30px -12px #000c}
+#mini.on{display:flex}
+#mini .mi{width:42px;height:42px;border-radius:10px;object-fit:cover;background:var(--s2);flex:none;cursor:pointer}
+#mini .mt{flex:1;min-width:0;cursor:pointer}
+#mini .mt b{display:block;font-size:13.5px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini .mt span{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini button{width:40px;height:40px;border-radius:50%;border:0;background:var(--s1);color:var(--tx);font-size:15px;flex:none;display:grid;place-items:center}
+#mini #mi-pp{background:var(--grad);color:#2a0b1a}
+body.hasmini main{padding-bottom:190px}
+/* AdiHub ke andar (iframe) wapas-button upar-left me hota hai, isliye app ke apne back/logo ko thoda side karo */
+.emb header{padding-left:64px}
+.emb #player .top{padding-left:64px}
+.emb #siteBar{padding-left:64px}
 </style>
 </head>
 <body>
@@ -231,6 +244,7 @@ header .ver{margin-left:auto}
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div id="mini"><img class="mi" id="mi-img" alt=""><div class="mt" id="mi-open"><b id="mi-t"></b><span id="mi-a"></span></div><button id="mi-pp" aria-label="Play ya Pause">&#10074;&#10074;</button><button id="mi-nx" aria-label="Agla gaana"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 5l9 7-9 7V5zm10 0h3v14h-3V5z"/></svg></button><button id="mi-x" aria-label="Gaana band karo">&#10005;</button></div>
 
 <div id="site"><div id="siteBar"><div id="siteTitle"></div><button id="siteClose">✕ Band</button></div><iframe id="siteFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups allow-modals allow-downloads allow-orientation-lock allow-pointer-lock" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
 <script>
@@ -367,7 +381,7 @@ document.addEventListener('visibilitychange',function(){
 
 function playItem(p,title){
   var pl=document.getElementById('player'),fr=document.getElementById('frame'),yl=document.getElementById('c-yt');
-  jsCur=null;jsKeepOff();try{jsEl().pause()}catch(e){}
+  jsMiniOn=false;jsCur=null;jsKeepOff();try{jsEl().pause()}catch(e){}miniShow();
   if(p.sp){
     if(yt&&yt.destroy){try{yt.destroy()}catch(e){}yt=null}
     pending=null;cur=null;keepPlay();
@@ -402,7 +416,7 @@ function playItem(p,title){
 }
 function close_(){
   spCur=null;spCtl=null;
-  jsCur=null;jsKeepOff();try{if(jsAudio)jsAudio.pause()}catch(e){}
+  jsMiniOn=false;jsCur=null;jsKeepOff();try{if(jsAudio)jsAudio.pause()}catch(e){}miniShow();
   if(yt&&yt.destroy){try{yt.destroy()}catch(e){}}
   yt=null;pending=null;cur=null;
   document.getElementById('frame').innerHTML='';
@@ -475,7 +489,6 @@ function closeSite(){
   document.getElementById('siteFrame').src='about:blank';
 }
 document.getElementById('siteClose').onclick=function(){closeSite();if(history.state&&history.state.site)history.back()};
-window.addEventListener('popstate',function(){closeSite()});
 function go(){
   var inp=document.getElementById('url');
   var q=inp.value.trim().toLowerCase().replace(/\s+/g,'');
@@ -489,7 +502,30 @@ function go(){
 }
 document.getElementById('play').onclick=go;
 document.getElementById('url').addEventListener('keydown',function(e){if(e.key==='Enter')go()});
-document.getElementById('back').onclick=close_;
+document.getElementById('back').onclick=playerMinimize;
+document.getElementById('mi-open').onclick=playerReopen;
+document.getElementById('mi-img').onclick=playerReopen;
+document.getElementById('mi-pp').onclick=function(){var a=jsEl();if(a.paused){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}else a.pause()};
+document.getElementById('mi-nx').onclick=function(){jsNext(true)};
+document.getElementById('mi-x').onclick=function(){close_()};
+try{if(window.self!==window.top)document.documentElement.classList.add('emb')}catch(e){document.documentElement.classList.add('emb')}
+/* Phone Back: pehle jo khula hai wo band ho, tabhi app se bahar jao (pehli touch ke baad history ready hoti hai) */
+(function(){
+  var armed=false;
+  function arm(){
+    if(armed)return;armed=true;
+    try{history.replaceState({adi:0},'');history.pushState({adi:1},'')}catch(e){}
+  }
+  window.addEventListener('pointerdown',arm,true);
+  window.addEventListener('keydown',arm,true);
+  window.addEventListener('popstate',function(){
+    if(!armed)return;
+    var st=history.state;
+    if(st&&st.adi===1){closeSite();return}   /* site wali entry hat gayi */
+    if(adiBackStep()){try{history.pushState({adi:1},'')}catch(e){}return}
+    try{history.back()}catch(e){}
+  });
+})();
 function setTab(t){tab=t;document.getElementById('tabRecent').className=t==='recent'?'on':'';document.getElementById('tabFav').className=t==='fav'?'on':'';render()}
 document.getElementById('tabRecent').onclick=function(){setTab('recent')};
 document.getElementById('tabFav').onclick=function(){setTab('fav')};
@@ -638,6 +674,7 @@ function jsEl(){
     jsAudio=new Audio();jsAudio.preload='auto';jsAudio.setAttribute('playsinline','');
     jsAudio.addEventListener('play',function(){jsPlaying=true;jsUserPaused=false;jsKeepOn();dbg('JS play');if(jsCur){document.getElementById('c-pp').textContent='Pause';jsSession(jsCur);setState('playing')}});
     jsAudio.addEventListener('pause',function(){if(jsSwitching||jsAudio.ended)return;jsUserPaused=true;jsKeepOff();dbg('JS pause');jsPlaying=false;if(jsCur){document.getElementById('c-pp').textContent='Play';setState('paused')}});
+    jsAudio.addEventListener('play',miniSync);jsAudio.addEventListener('pause',miniSync);
     jsAudio.addEventListener('playing',function(){if(jsCur){jsCur.tries=0;jsCur._rt=0}});
     jsAudio.addEventListener('ended',function(){dbg('JS gaana khatam, agla');jsNext(true)});
     jsAudio.addEventListener('error',function(){dbg('JS audio error '+(jsAudio.error?jsAudio.error.code:''));if(jsCur){jsAlt(jsCur)}});
@@ -673,6 +710,39 @@ function jsPre(){
   var keepIds={};keepIds[jsCur.id]=1;
   for(var k=1;k<=2;k++){var nx=jsQueue[jsQueueIdx+k];if(nx&&nx.id){keepIds[nx.id]=1;jsFetchBlob(nx)}}
   Object.keys(jsBlobs).forEach(function(id){if(!keepIds[id]){try{URL.revokeObjectURL(jsBlobs[id])}catch(e){}delete jsBlobs[id]}});
+}
+/* ===== Mini player: player se bahar aao, gaana chalta rahe ===== */
+var jsMiniOn=false,jsAuto=false;
+function miniPP(){var b=document.getElementById('mi-pp');if(b)b.innerHTML=(jsAudio&&!jsAudio.paused)?'&#10074;&#10074;':'&#9654;'}
+function miniShow(){
+  var m=document.getElementById('mini');if(!m)return;
+  if(!jsCur||!jsMiniOn){m.classList.remove('on');document.body.classList.remove('hasmini');return}
+  document.getElementById('mi-t').textContent=jsCur.title||'';
+  document.getElementById('mi-a').textContent=jsCur.artist||'';
+  var im=document.getElementById('mi-img');im.src=jsCur.image||'';im.style.visibility=jsCur.image?'visible':'hidden';
+  m.classList.add('on');document.body.classList.add('hasmini');miniPP();
+}
+function miniSync(){if(jsMiniOn)miniShow();else miniPP()}
+function playerMinimize(){
+  if(!jsCur){close_();return}
+  document.getElementById('player').classList.remove('on');
+  jsMiniOn=true;miniShow();
+}
+function playerReopen(){
+  document.getElementById('player').classList.add('on');jsMiniOn=false;miniShow();
+}
+/* Back ka ek kadam: jo upar khula hai use band karo. kuch band kiya to true */
+function adiBackStep(){
+  try{
+    var st=document.getElementById('site');
+    if(st&&st.classList.contains('on')){closeSite();return true}
+    var ls=document.getElementById('ltSheet');
+    if(ls&&ls.classList.contains('on')){ls.classList.remove('on');return true}
+    var pl=document.getElementById('player');
+    if(pl&&pl.classList.contains('on')){playerMinimize();return true}
+    if(tab==='search'){var c=document.getElementById('jsClear');if(c){c.click();return true}}
+  }catch(e){}
+  return false;
 }
 function jsBestUrl(s){
   var dl=s.downloadUrl;
@@ -715,7 +785,8 @@ function jsPlayItem(p,title){
   spCur=null;spCtl=null;pending=null;cur=null;
   fr.className='frame sp';fr.style.height='152px';
   fr.innerHTML='<div style="width:100%;height:100%;display:grid;place-items:center;background:var(--s2)">'+(p.image?'<img src="'+p.image+'" style="width:100%;height:100%;object-fit:cover">':'')+'</div>';
-  pl.classList.add('spm','jsm','on');
+  pl.classList.add('spm','jsm');
+  if(jsAuto&&jsMiniOn){/* mini bar me ho to naya gaana full screen na khule */}else{pl.classList.add('on');jsMiniOn=false}
   document.getElementById('ptitle').textContent=title||p.title;
   document.getElementById('psub').textContent=p.artist||'';
   lyReset();
@@ -727,11 +798,12 @@ function jsPlayItem(p,title){
   jsSwitching=true;setTimeout(function(){jsSwitching=false},800);
   a.play().catch(function(){toast('Play dabao')});
   jsSession(p);
+  miniShow();
 }
 function jsNext(force){
   if(!jsCur)return;
   if(jsQueueIdx>=0&&jsQueueIdx<jsQueue.length-1){
-    jsQueueIdx++;var nx=jsQueue[jsQueueIdx];jsKick(nx);add({js:nx},nx.title);return;
+    jsQueueIdx++;var nx=jsQueue[jsQueueIdx];jsKick(nx);jsAuto=true;try{add({js:nx},nx.title)}finally{jsAuto=false}return;
   }
   if(jsAudio&&jsAudio.ended){jsKeepOff();jsPlaying=false;try{document.getElementById('c-pp').textContent='Play';setState('paused')}catch(e){}}
   if(force)toast('List me aur gaana nahi hai');
@@ -740,7 +812,7 @@ function jsPrev(){
   if(jsEl().currentTime>4){jsEl().currentTime=0;return}
   if(!jsCur)return;
   if(jsQueueIdx>0){
-    jsQueueIdx--;var pv=jsQueue[jsQueueIdx];jsKick(pv);add({js:pv},pv.title);return;
+    jsQueueIdx--;var pv=jsQueue[jsQueueIdx];jsKick(pv);jsAuto=true;try{add({js:pv},pv.title)}finally{jsAuto=false}return;
   }
   toast('Pichla gaana nahi hai');
 }
