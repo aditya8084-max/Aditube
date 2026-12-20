@@ -208,10 +208,111 @@ body.hasmini main{padding-bottom:190px}
 .emb header{padding-left:64px}
 .emb #player .top{padding-left:64px}
 .emb #siteBar{padding-left:64px}
+/* ===== Playlists ===== */
+nav{width:calc(100% - 20px);max-width:470px;justify-content:space-between}
+nav button{flex:1 1 0;justify-content:center;min-width:0;padding:11px 8px}
+@media (max-width:480px){
+  nav button{flex-direction:column;gap:3px;padding:8px 2px;font-size:11.5px;border-radius:20px}
+  nav button:before{width:18px;height:18px}
+}
+#tabPl:before{-webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z%22/></svg>');mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M15 6H3v2h12V6zm0 4H3v2h12v-2zM3 16h8v-2H3v2zM17 6v8.18c-.31-.11-.65-.18-1-.18-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3V8h3V6h-5z%22/></svg>')}
+.plnew{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:13px;border-radius:var(--radM);background:var(--s1);border:1px dashed var(--ac1);color:var(--tx);font-weight:700;font-size:14px;margin:0 0 12px}
+.pls{display:flex;flex-direction:column;gap:6px}
+.pr{display:flex;align-items:center;gap:12px;padding:8px;border-radius:var(--radM);background:var(--s1);border:1px solid var(--line);cursor:pointer}
+.pim{flex:none;width:52px;height:52px;border-radius:12px;background:var(--grad);overflow:hidden;display:grid;place-items:center;color:#2a0b1a;font-weight:800;font-size:22px}
+.pim img{width:100%;height:100%;object-fit:cover;display:block}
+.pim.big{width:104px;height:104px;border-radius:18px;font-size:38px;box-shadow:0 14px 30px -16px #ff5c8399}
+.pr .pt{flex:1;min-width:0}
+.pr .pt b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr .pt span{display:block;margin-top:2px;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr.on{border-color:#ff5c8359}
+.pr.on .pt b{color:var(--ac1)}
+.pr .pb{flex:none;width:34px;height:34px;border-radius:50%;background:var(--s2);color:var(--tx);border:1px solid var(--line);font-size:16px;line-height:1;padding:0;display:grid;place-items:center}
+.plgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:20px 12px}
+.plrow{display:flex;gap:12px;overflow-x:auto;padding:0 0 10px;margin:0 0 18px;-webkit-overflow-scrolling:touch}
+.plrow .plc{flex:none;width:132px}
+.plc{min-width:0;cursor:pointer}
+.plc .pi{aspect-ratio:1/1;border-radius:var(--radM);background:var(--s2);overflow:hidden;box-shadow:0 10px 24px -14px #00000090}
+.plc .pi img{width:100%;height:100%;object-fit:cover;display:block}
+.plc .pn{margin-top:8px;font-size:13px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.plc .ps{font-size:11.5px;color:var(--mut);margin-top:2px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 0 16px;margin-top:-10px}
+.chips button{flex:none;background:var(--s1);border:1px solid var(--line);color:var(--tx);padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600}
+.plhead{display:flex;gap:16px;align-items:center;margin:2px 0 16px}
+.plname{margin:0;font-size:21px;line-height:1.25;letter-spacing:-.2px;word-break:break-word}
+.plsub{margin:6px 0 0;color:var(--mut);font-size:13px}
+.plbtns{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.plbtns button{padding:11px 18px;border-radius:999px;font-weight:700;font-size:14px;background:var(--s1);border:1px solid var(--line);color:var(--tx)}
+.plbtns .pri{background:var(--grad);color:#2a0b1a;border-color:transparent}
+.plback{background:var(--s1);border:1px solid var(--line);color:var(--tx);padding:8px 14px;border-radius:999px;font-weight:700;font-size:13px;margin:0 0 14px}
+.plbtn{display:none;width:100%;margin-top:12px;background:var(--s1);border:1px solid var(--line);color:var(--tx);padding:13px 8px;border-radius:var(--radM);font-weight:700;font-size:13.5px}
+#player.jsm .plbtn{display:block}
+.go.nogo:before{display:none}
+.go.nogo{padding:0 18px}
+.fav[data-ja]{font-size:22px;line-height:1;font-weight:600;padding:0;display:grid;place-items:center}
+#plSheet{position:fixed;inset:0;z-index:30;background:#000000a6;display:none;align-items:flex-end;justify-content:center}
+#plSheet.on{display:flex}
+
+/* ===== Live TV tab ===== */
+#tabTv:before{-webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M21 6h-5.6l2.3-2.3-.7-.7L12 6 7 3l-.7.7L8.6 6H3a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Zm-1 12H4V8h16Z%22/></svg>');mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M21 6h-5.6l2.3-2.3-.7-.7L12 6 7 3l-.7.7L8.6 6H3a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Zm-1 12H4V8h16Z%22/></svg>')}
+#tvPane{display:none;flex:1;overflow-y:auto;padding:4px 18px 118px;max-width:1100px;width:100%;margin:0 auto}
+#tvPane.on{display:block}
+body.tvon main{display:none}
+.tvstick{position:sticky;top:0;z-index:2;margin:0 -18px 14px;padding:6px 18px 12px;background:linear-gradient(var(--bg) 82%,transparent)}
+#tvScreen{position:relative;width:100%;aspect-ratio:16/9;max-height:44vh;background:#000;border-radius:var(--radL);overflow:hidden;box-shadow:0 18px 40px -20px #000000d0,0 0 0 1px var(--line);margin:0 auto}
+#tvVideo{width:100%;height:100%;display:block;background:#000;object-fit:contain}
+#tvOv{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;background:radial-gradient(600px 300px at 50% 40%,#2a1c44cc,#0b0710f2);font-size:14px;line-height:1.55;color:var(--mut);pointer-events:none}
+#tvOv[hidden]{display:none}
+#tvOv b{display:block;color:var(--tx);font-size:15px;margin-bottom:2px}
+.tvic{width:54px;height:54px;border-radius:50%;background:var(--grad);margin:0 auto 12px;display:grid;place-items:center;box-shadow:0 10px 24px -10px #ff5c8399}
+.tvic:after{content:'';width:24px;height:24px;background:#2a0b1a;-webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M21 6h-5.6l2.3-2.3-.7-.7L12 6 7 3l-.7.7L8.6 6H3a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Zm-1 12H4V8h16Z%22/></svg>');mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M21 6h-5.6l2.3-2.3-.7-.7L12 6 7 3l-.7.7L8.6 6H3a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Zm-1 12H4V8h16Z%22/></svg>');-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain}
+.tvsp{width:30px;height:30px;border:3px solid #4a3d66;border-top-color:var(--ac1);border-radius:50%;animation:tvs .9s linear infinite;margin:0 auto 12px}
+@keyframes tvs{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.tvsp{animation:none}}
+#tvNow{display:flex;align-items:center;gap:12px;margin-top:12px}
+#tvNow .pim{width:46px;height:46px;border-radius:13px;font-size:19px;flex:none}
+#tvNow .tt{flex:1;min-width:0}
+#tvNow .tt b{display:block;font-family:'Baloo 2','Manrope',sans-serif;font-size:17px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tvNow .tt span{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+#tvNow .ltlive{display:none}
+#tvNow.live .ltlive{display:inline-flex}
+.tvbtns{display:flex;gap:6px;flex:none}
+.tvib{width:40px;height:40px;border-radius:50%;background:var(--s1);border:1px solid var(--line);color:var(--tx);display:grid;place-items:center;padding:0}
+.tvib svg{width:18px;height:18px;fill:currentColor}
+.tvib.on{color:var(--ac1);border-color:#ff5c8359;background:#ff5c8314}
+.tvhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 12px}
+.tvhead h2{margin:0}
+#tvCnt{font-size:12px;color:var(--mut)}
+#tvTabs{margin-top:0;padding-bottom:14px;scrollbar-width:none}
+#tvTabs::-webkit-scrollbar{display:none}
+#tvTabs button.on{background:var(--grad);border-color:transparent;color:#2a0b1a}
+#tvPane .bar{margin:0 0 10px}
+#tvPane .bar.tvlink:before{-webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12ZM8 13h8v-2H8Zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10Z%22/></svg>');mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M3.9 12a3.1 3.1 0 0 1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7A3.1 3.1 0 0 1 3.9 12ZM8 13h8v-2H8Zm9-6h-4v1.9h4a3.1 3.1 0 0 1 0 6.2h-4V17h4a5 5 0 0 0 0-10Z%22/></svg>')}
+.tvopt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 14px}
+.tvtog{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--s1);border:1px solid var(--line);color:var(--mut);font-size:12.5px;font-weight:700}
+.tvtog i{width:30px;height:18px;border-radius:999px;background:var(--s2);border:1px solid var(--line);position:relative;flex:none}
+.tvtog i:after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--mut);transition:transform .18s}
+.tvtog.on{color:var(--tx)}
+.tvtog.on i{background:var(--grad);border-color:transparent}
+.tvtog.on i:after{transform:translateX(12px);background:#2a0b1a}
+@media (prefers-reduced-motion:reduce){.tvtog i:after{transition:none}}
+#tvList{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:8px}
+#tvList .pim{background:#fff;color:#2a0b1a}
+#tvList .pim.ini{background:var(--grad)}
+#tvList .pim img{object-fit:contain;padding:5px}
+#tvList .pr.bad{opacity:.5}
+#tvList .pr .pb{color:var(--mut)}
+#tvList .pr .pb.on{color:var(--ac1);border-color:#ff5c8359}
+#tvList .pr .pb svg{width:16px;height:16px;fill:currentColor}
+.tvmsg{grid-column:1/-1;padding:26px 18px;border:1px dashed var(--line);border-radius:var(--radL);text-align:center;color:var(--mut);line-height:1.65;font-size:13.5px}
+.tvmsg b{display:block;color:var(--tx);font-size:15px;margin-bottom:6px}
+.tvmsg button{margin-top:14px;padding:11px 22px;border-radius:999px;background:var(--grad);color:#2a0b1a;font-weight:800;font-size:14px}
+.tvmore{grid-column:1/-1;padding:13px;border-radius:var(--radM);background:var(--s1);border:1px solid var(--line);color:var(--tx);font-weight:700;font-size:13.5px}
+@media (orientation:landscape) and (max-height:500px){#tvScreen{max-height:62vh;width:auto;height:62vh}}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v32</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath suno"></button></header>
+<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v33</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath suno"></button></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, gaane ka naam likho (Bollywood), ya youtube / spotify / instagram likho" inputmode="url" autocomplete="off">
@@ -220,10 +321,38 @@ body.hasmini main{padding-bottom:190px}
   </div>
   <div id="view"></div>
 </main>
+
+<section id="tvPane" aria-label="Live TV">
+  <div class="tvstick">
+    <div id="tvScreen">
+      <video id="tvVideo" controls playsinline autoplay></video>
+      <div id="tvOv"><div><div class="tvic"></div><b>Live TV</b>Neeche se koi channel chuno</div></div>
+    </div>
+    <div id="tvNow">
+      <div class="pim ini" id="tvPim">TV</div>
+      <div class="tt"><b id="tvName">Koi channel nahi chuna</b><span id="tvSub">India, news, sports aur bahut kuch</span></div>
+      <span class="ltlive"><u></u>LIVE</span>
+      <div class="tvbtns">
+        <button class="tvib" id="tvPrev" aria-label="Pichla channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+        <button class="tvib" id="tvNext" aria-label="Agla channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6z"/></svg></button>
+        <button class="tvib" id="tvFav" aria-label="Favourite me jodo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.1C.7 8.8 2 5 5.6 4.2 8 3.7 10 5 12 7.5 14 5 16 3.7 18.4 4.2 22 5 23.3 8.8 22 11.9 19.5 16.4 12 21 12 21Z"/></svg></button>
+        <button class="tvib" id="tvFs" aria-label="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+      </div>
+    </div>
+  </div>
+  <div class="tvhead"><h2>Live channels</h2><span id="tvCnt"></span></div>
+  <div class="chips" id="tvTabs" role="tablist"></div>
+  <div class="bar"><input id="tvQ" type="search" placeholder="Channel ka naam likho" autocomplete="off"></div>
+  <div class="bar tvlink"><input id="tvUrl" type="url" placeholder="Apna .m3u8 stream link paste karo" autocomplete="off" inputmode="url"><button class="go" id="tvGo">Play</button></div>
+  <div class="tvopt"><button class="tvtog on" id="tvSkip" aria-pressed="true"><i></i>Band channel skip karo</button></div>
+  <div id="tvList"></div>
+</section>
 <nav>
   <button id="tabRecent" class="on">Recent</button>
   <button id="tabDl">Download</button>
   <button id="tabFav">Favourites</button>
+  <button id="tabPl">Playlists</button>
+  <button id="tabTv">Live TV</button>
 </nav>
 
 <div id="player">
@@ -236,6 +365,7 @@ body.hasmini main{padding-bottom:190px}
     <div class="ctl"><button class="spb" id="s-prev">Pichhla</button><button id="c-back">&minus;10 sec</button><button class="pp" id="c-pp">Pause</button><button id="c-fwd">+10 sec</button><button id="c-sp" aria-label="Speed">1x</button><button class="spb" id="s-next">Agla</button></div>
     <button class="ltbtn" id="c-lt"></button>
     <div class="row2"><button class="sleepbtn" id="c-sleep">Sleep timer: Band</button><button class="sleepbtn" id="c-lyrics">Lyrics dikhao</button></div>
+    <button class="plbtn" id="c-addpl">+ Playlist me jodo</button>
     <div id="lyricsBox"></div>
     <a class="ytl" id="c-yt" target="_blank" rel="noopener">YouTube app me kholo (official download wahin hai)</a>
     <a class="ytl" id="c-ys" target="_blank" rel="noopener" style="display:none">YouTube pe ye gaana dhundo</a>
@@ -451,6 +581,7 @@ function add(p){
   }
 }
 function render(){
+  if(tab==='pl'){if(plSt.mode!=='home')plRender();return}
   var v=document.getElementById('view');v.className='tab-'+tab;
   var list=tab==='fav'?items.filter(function(i){return i.fav}):items;
   var h='<h2>'+(tab==='fav'?'Favourites':'Recent videos')+'</h2>';
@@ -494,6 +625,7 @@ function go(){
   var q=inp.value.trim().toLowerCase().replace(/\s+/g,'');
   var homes={spotify:'https://open.spotify.com/',youtube:'https://m.youtube.com/',youtubemusic:'https://music.youtube.com/',ytmusic:'https://music.youtube.com/',instagram:'https://www.instagram.com/',insta:'https://www.instagram.com/',cricket:'https://v2.mwsguy.com/p/cricket-v2.html',sports:'https://v2.mwsguy.com/p/sports.html',vipcinema:'https://www.mwsguy.fun/p/vip-cinema-v3.html',movie:'https://www.mwsguy.fun/p/home.html',rail:'https://railjournal.in/Railradar.php',train:'https://railjournal.in/Railradar.php'};
   if(homes[q]){inp.value='';inp.blur();var ext={spotify:1,youtube:1,youtubemusic:1,ytmusic:1,instagram:1,insta:1};if(ext[q]){window.open(homes[q],'_blank','noopener')}else{openSite(homes[q])}return}
+  if(/^https?:\/\/\S+\.m3u8(\?\S*)?$/i.test(inp.value.trim())&&window.tvOpenUrl){var mu=inp.value.trim();inp.value='';inp.blur();window.tvOpenUrl(mu);return}
   var p=parse(inp.value);
   if(p){inp.value='';inp.blur();add(p);return}
   var raw=inp.value.trim();
@@ -526,7 +658,7 @@ try{if(window.self!==window.top)document.documentElement.classList.add('emb')}ca
     try{history.back()}catch(e){}
   });
 })();
-function setTab(t){tab=t;document.getElementById('tabRecent').className=t==='recent'?'on':'';document.getElementById('tabFav').className=t==='fav'?'on':'';render()}
+function setTab(t){tab=t;document.getElementById('tabRecent').className=t==='recent'?'on':'';document.getElementById('tabFav').className=t==='fav'?'on':'';document.getElementById('tabPl').className=t==='pl'?'on':'';if(t==='pl'){plSt={mode:'home'};plRender();plTop()}else render()}
 document.getElementById('tabRecent').onclick=function(){setTab('recent')};
 document.getElementById('tabFav').onclick=function(){setTab('fav')};
 document.getElementById('tabDl').onclick=function(){openSite('https://www.mwsguy.fun/p/vision.html?serch=Avengers:+Doomsday')};
@@ -736,10 +868,15 @@ function adiBackStep(){
   try{
     var st=document.getElementById('site');
     if(st&&st.classList.contains('on')){closeSite();return true}
+    var tvp=document.getElementById('tvPane');
+    if(tvp&&tvp.classList.contains('on')){setTab('recent');return true}
     var ls=document.getElementById('ltSheet');
     if(ls&&ls.classList.contains('on')){ls.classList.remove('on');return true}
+    var ps=document.getElementById('plSheet');
+    if(ps&&ps.classList.contains('on')){ps.classList.remove('on');return true}
     var pl=document.getElementById('player');
     if(pl&&pl.classList.contains('on')){playerMinimize();return true}
+    if(tab==='pl'&&plSt&&plSt.mode!=='home'){plSt={mode:'home'};plRender();return true}
     if(tab==='search'){var c=document.getElementById('jsClear');if(c){c.click();return true}}
   }catch(e){}
   return false;
@@ -874,12 +1011,13 @@ function jsAll(list,q){
 }
 function jsSearch(q){
   if(jsSearching)return;jsSearching=true;toast('Dhoondh rahe hain...');
+  var plP=plApi('/search/playlists?query='+encodeURIComponent(q)+'&limit=12',plSearchParse).catch(function(){return []});
   jsFirst(JS_MAIN,q)
     .catch(function(){toast('Dusre source me dhoondh rahe hain...');return jsAll(JS_BACKUP,q)})
     .then(function(r){
       jsSearching=false;
-      if(!r||!r.length){toast('Kuch nahi mila. Naam badal ke try karo ya internet check karo');return}
-      jsResults=r;jsRenderResults(q);
+      if(!r||!r.length){plP.then(function(pl){if(pl&&pl.length){jsResults=[];jsRenderResults(q);plFillRow(pl,q)}else toast('Kuch nahi mila. Naam badal ke try karo ya internet check karo')});return}
+      jsResults=r;jsRenderResults(q);plP.then(function(pl){plFillRow(pl,q)});
     }).catch(function(){jsSearching=false;toast('Search fail hui, internet check karo')});
 }
 /* gaana load na ho: pehle dusre source me dhoondo; net na ho to gaane skip karne ki jagah ruk ke dobara try karo */
@@ -915,13 +1053,14 @@ function jsAlt(p){
 }
 function jsRenderResults(q){
   tab='search';
-  document.getElementById('tabRecent').className='';document.getElementById('tabFav').className='';
+  document.getElementById('tabRecent').className='';document.getElementById('tabFav').className='';document.getElementById('tabPl').className='';plRowQ=q;
   var v=document.getElementById('view');v.className='tab-search';
-  var h='<h2>"'+q+'" ke liye gaane &nbsp;<a href="#" id="jsClear" style="color:var(--ac);font-weight:600;text-decoration:none">&larr; Wapas</a></h2><div class="grid">';
+  var h='<h2>"'+q+'" ke liye gaane &nbsp;<a href="#" id="jsClear" style="color:var(--ac);font-weight:600;text-decoration:none">&larr; Wapas</a></h2><div id="jsPlWrap"></div><div class="grid">';
   jsResults.forEach(function(s,n){
-    h+='<div class="item"><div class="th" data-jn="'+n+'"><img src="'+(s.image||'')+'" alt=""></div><div class="t" data-jn="'+n+'">'+s.title+(s.artist?' <span style="color:var(--mut);font-weight:400">&middot; '+s.artist+'</span>':'')+(s.pv?' <span style="color:var(--ac);font-weight:600;font-size:.8em">&middot; 30s preview</span>':(s.src==='audius'?' <span style="color:var(--ac);font-weight:600;font-size:.8em">&middot; Audius</span>':''))+'</div></div>';
+    h+='<div class="item"><div class="th" data-jn="'+n+'"><img src="'+(s.image||'')+'" alt=""></div><button class="fav" data-ja="'+n+'" aria-label="Playlist me jodo">+</button><div class="t" data-jn="'+n+'">'+s.title+(s.artist?' <span style="color:var(--mut);font-weight:400">&middot; '+s.artist+'</span>':'')+(s.pv?' <span style="color:var(--ac);font-weight:600;font-size:.8em">&middot; 30s preview</span>':(s.src==='audius'?' <span style="color:var(--ac);font-weight:600;font-size:.8em">&middot; Audius</span>':''))+'</div></div>';
   });
   h+='</div>';v.innerHTML=h;
+  v.querySelectorAll('[data-ja]').forEach(function(el){el.onclick=function(e){e.stopPropagation();var s=jsResults[+el.dataset.ja];if(s)plSheet('pick',s)}});
   v.querySelectorAll('[data-jn]').forEach(function(el){
     el.onclick=function(){
       var n=+el.dataset.jn,s=jsResults[n];if(!s)return;
@@ -1500,6 +1639,278 @@ if(ME){beat();setInterval(beat,30000);setInterval(invPoll,4000);setTimeout(invPo
 ui();
 window.__lt=LT;
 })();
+/* ===== PLAYLISTS: JioSaavn ki taiyaar playlists + apni playlists ===== */
+var PLK='adt_pls',pls=[],plSt={mode:'home'},plRes={q:'',loading:false,list:null,err:false},plCache={},plRowList=[],plRowQ='',plQtxt='';
+try{pls=JSON.parse(localStorage.getItem(PLK)||'[]')}catch(e){pls=[]}
+if(!Array.isArray(pls))pls=[];
+function plSave(){try{localStorage.setItem(PLK,JSON.stringify(pls))}catch(e){toast('Playlist save nahi hui, jagah kam hai')}}
+function plEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function plDec(t){return String(t==null?'':t).replace(/&quot;|&#0?39;|&amp;|&lt;|&gt;/g,function(m){return{'&quot;':'"','&#039;':"'",'&#39;':"'",'&amp;':'&','&lt;':'<','&gt;':'>'}[m]})}
+function plById(id){return pls.filter(function(p){return p.id===id})[0]}
+function plHas(p,sid){return p.songs.some(function(s){return s.id===sid})}
+function plLite(s){return{id:s.id,url:s.url,title:s.title||'Gaana',image:s.image||'',artist:s.artist||''}}
+function plNewId(){return 'p'+Date.now().toString(36)+Math.floor(Math.random()*46656).toString(36)}
+function plTop(){var m=document.querySelector('main');if(m)m.scrollTop=0}
+function plImgBox(img){return img?'<img loading="lazy" src="'+plEsc(img)+'" alt="">':'&#9835;'}
+
+/* API: JioSaavn ke saare mirrors ek saath, jo pehle jawab de wahi jeete */
+function plApi(path,parse,ms){
+  var bases=['https://saavn.sumit.co/api','https://saavn.dev/api'],urls=[];
+  bases.forEach(function(b){urls.push(b+path)});
+  bases.forEach(function(b){urls.push('https://api.allorigins.win/raw?url='+encodeURIComponent(b+path))});
+  urls.push('https://corsproxy.io/?url='+encodeURIComponent(bases[0]+path));
+  return new Promise(function(res,rej){
+    var left=urls.length,done=false;
+    urls.forEach(function(u){
+      jsFetchJson(u,ms||10000).then(function(d){var r=parse(d);if(!r)throw 0;if(!done){done=true;res(r)}}).catch(function(){if(--left===0&&!done)rej()});
+    });
+  });
+}
+function plSearchParse(d){
+  var r=d&&d.data&&(d.data.results||d.data);if(!r||!r.map)return null;
+  var o=r.filter(function(x){return x&&x.id}).map(function(x){
+    return{id:String(x.id),name:plDec(x.name||x.title||'Playlist'),image:jsImg(x.image),count:+(x.songCount||x.song_count||0)||0};
+  });
+  return o.length?o:null;
+}
+function plDetailParse(d){
+  var x=d&&d.data;if(!x)return null;
+  var s=(x.songs||x.results||[]);if(!s.map)return null;
+  s=s.map(jsFromResult).filter(function(a){return a.url});
+  if(!s.length)return null;
+  return{name:plDec(x.name||x.title||'Playlist'),image:jsImg(x.image)||s[0].image||'',songs:s};
+}
+
+/* ----- screen: Playlists tab ----- */
+var PL_CHIPS=['Bollywood Hits','Arijit Singh','Romantic','Party','Punjabi','90s','Sad','Lofi','Workout','Devotional'];
+function plCards(list,l){
+  return list.map(function(m,n){
+    return'<div class="plc" data-p="rem" data-l="'+l+'" data-i="'+n+'"><div class="pi">'+(m.image?'<img loading="lazy" src="'+plEsc(m.image)+'" alt="">':'')+'</div><div class="pn">'+plEsc(m.name)+'</div>'+(m.count?'<div class="ps">'+m.count+' gaane</div>':'')+'</div>';
+  }).join('');
+}
+function plFillRes(){
+  var e=document.getElementById('plRes');if(!e||tab!=='pl'||plSt.mode!=='home'||!plRes.q)return;
+  if(plRes.loading){e.innerHTML='<div class="ltmut" style="text-align:center;padding:26px 0">Dhoondh rahe hain…</div>';return}
+  if(plRes.err||!plRes.list||!plRes.list.length){e.innerHTML='<div class="empty" style="padding:26px 18px">Playlist nahi mili.<br>Naam badal ke try karo ya internet check karo.</div>';return}
+  e.innerHTML='<div class="plgrid">'+plCards(plRes.list,'home')+'</div>';
+}
+function plSearchGo(q){
+  q=String(q||'').trim();if(!q){toast('Playlist ka naam likho');return}
+  var inp=document.getElementById('plQ');if(inp&&plSt.mode==='home'){inp.value=q}
+  plQtxt=q;
+  var key='s:'+q.toLowerCase();
+  plRes={q:q,loading:true,list:null,err:false};
+  if(plCache[key]){plRes.list=plCache[key];plRes.loading=false;plFillRes();return}
+  plFillRes();
+  plApi('/search/playlists?query='+encodeURIComponent(q)+'&limit=24',plSearchParse).then(function(l){
+    plCache[key]=l;
+    if(plRes.q===q){plRes.list=l;plRes.loading=false;plFillRes()}
+  }).catch(function(){
+    if(plRes.q===q){plRes.loading=false;plRes.err=true;plFillRes()}
+  });
+}
+function plHome(v){
+  var h='<h2>Meri playlists</h2><button class="plnew" data-p="new">+ Nayi playlist banao</button>';
+  if(!pls.length){
+    h+='<div class="empty" style="padding:26px 18px;margin-bottom:6px">Abhi koi playlist nahi hai.<br>Gaana chalate waqt &ldquo;+ Playlist me jodo&rdquo; dabao.</div>';
+  }else{
+    h+='<div class="pls">';
+    pls.forEach(function(p){
+      var im=p.songs[0]&&p.songs[0].image;
+      h+='<div class="pr" data-p="mine" data-id="'+p.id+'"><div class="pim">'+plImgBox(im)+'</div><div class="pt"><b>'+plEsc(p.name)+'</b><span>'+p.songs.length+' gaane</span></div></div>';
+    });
+    h+='</div>';
+  }
+  h+='<h2 style="margin-top:30px">Taiyaar playlists</h2><div class="bar"><input id="plQ" placeholder="Playlist dhoondo (Arijit, Romantic…)" autocomplete="off"><button class="go nogo" data-p="go">Dhoondo</button></div>';
+  h+='<div class="chips">'+PL_CHIPS.map(function(c){return'<button data-p="chip" data-q="'+plEsc(c)+'">'+plEsc(c)+'</button>'}).join('')+'</div><div id="plRes"></div>';
+  v.innerHTML=h;
+  var q=document.getElementById('plQ');q.value=plQtxt;
+  q.addEventListener('input',function(){plQtxt=q.value});
+  q.addEventListener('keydown',function(e){if(e.key==='Enter'){q.blur();plSearchGo(q.value)}});
+  if(!plRes.q)plSearchGo('Bollywood Hits');else plFillRes();
+}
+
+/* ----- screen: ek playlist (meri ya JioSaavn ki) ----- */
+function plCur(){
+  if(plSt.mode==='mine'){var p=plById(plSt.pid);return p?p.songs:[]}
+  return plSt.songs||[];
+}
+function plDetail(v){
+  var mine=plSt.mode==='mine',p=mine?plById(plSt.pid):null;
+  if(mine&&!p){plSt={mode:'home'};plHome(v);return}
+  var songs=mine?p.songs:(plSt.songs||[]),name=mine?p.name:plSt.name,img=mine?(songs[0]&&songs[0].image):plSt.image;
+  var loading=!mine&&plSt.songs===null,failed=!mine&&plSt.err;
+  var sub=loading?'Load ho rahi hai…':(failed?'Playlist load nahi hui':songs.length+' gaane');
+  var h='<button class="plback" data-p="back">&larr; Playlists</button><div class="plhead"><div class="pim big">'+plImgBox(img)+'</div><div style="min-width:0"><h3 class="plname">'+plEsc(name)+'</h3><p class="plsub">'+sub+'</p></div></div>';
+  var b='';
+  if(songs.length)b+='<button class="pri" data-p="playall">&#9654; Chalao</button><button data-p="shuf">&#8644; Shuffle</button>';
+  if(mine)b+='<button data-p="ren">Naam badlo</button><button data-p="del">Hatao</button>';
+  else if(songs.length)b+='<button data-p="save">+ Meri playlists me save</button>';
+  if(failed)b+='<button class="pri" data-p="retry">Dobara try karo</button>';
+  if(b)h+='<div class="plbtns">'+b+'</div>';
+  if(mine&&!songs.length)h+='<div class="empty" style="padding:26px 18px">Ye playlist khali hai.<br>Gaana chalate waqt &ldquo;+ Playlist me jodo&rdquo; dabao.</div>';
+  if(loading)h+='<div class="ltmut" style="text-align:center;padding:30px 0">Gaane la rahe hain…</div>';
+  if(songs.length){
+    h+='<div class="pls">';
+    songs.forEach(function(s,n){
+      var on=jsCur&&jsCur.id===s.id;
+      h+='<div class="pr'+(on?' on':'')+'" data-p="song" data-i="'+n+'"><div class="pim">'+plImgBox(s.image)+'</div><div class="pt"><b>'+plEsc(s.title)+'</b><span>'+plEsc(s.artist||'')+'</span></div>'
+        +(mine?'<button class="pb" data-p="rm" data-i="'+n+'" aria-label="Hatao">&#10005;</button>':'<button class="pb" data-p="add" data-i="'+n+'" aria-label="Playlist me jodo">+</button>')+'</div>';
+    });
+    h+='</div>';
+  }
+  v.innerHTML=h;
+}
+function plRender(){
+  var v=document.getElementById('view');v.className='tab-pl';
+  if(plSt.mode==='home')plHome(v);else plDetail(v);
+}
+
+/* ----- JioSaavn ki playlist kholna ----- */
+function plOpenRemote(m){
+  tab='pl';
+  document.getElementById('tabRecent').className='';document.getElementById('tabFav').className='';document.getElementById('tabPl').className='on';
+  plSt={mode:'remote',id:m.id,name:m.name,image:m.image||'',songs:null,err:false};
+  plRender();plTop();plLoadRemote(m.id);
+}
+function plApplyRemote(id,r){
+  if(plSt.mode!=='remote'||plSt.id!==id)return;
+  plSt.songs=r.songs;plSt.err=false;
+  if(r.name)plSt.name=r.name;
+  if(r.image&&!plSt.image)plSt.image=r.image;
+  plRender();
+}
+function plLoadRemote(id){
+  var c=plCache['d:'+id];
+  if(c){plApplyRemote(id,c);return}
+  plApi('/playlists?id='+encodeURIComponent(id)+'&limit=100',plDetailParse,14000).then(function(r){
+    plCache['d:'+id]=r;plApplyRemote(id,r);
+  }).catch(function(){
+    if(plSt.mode==='remote'&&plSt.id===id){plSt.err=true;plSt.songs=[];plRender()}
+  });
+}
+
+/* ----- playlist chalana: poori list queue me, ek ke baad ek ----- */
+function plPlay(songs,idx,shuf){
+  if(window.__lt&&__lt.on&&!__lt.isHost){toast('Aap kisi ke session me ho. Gaana wahi chalayega.');return}
+  var first=songs[idx],q=songs.filter(function(s){return s&&s.url});
+  if(!q.length){toast('Is playlist me chalne layak gaana nahi hai');return}
+  if(shuf){
+    q=q.slice();
+    for(var k=q.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),t=q[k];q[k]=q[j];q[j]=t}
+    idx=0;
+  }else{idx=q.indexOf(first);if(idx<0)idx=0}
+  jsQueue=q;jsQueueIdx=idx;
+  add({js:q[idx]},q[idx].title);
+}
+
+/* ----- search results ke upar playlists ki line ----- */
+function plFillRow(list,q){
+  if(tab!=='search'||plRowQ!==q||!list||!list.length)return;
+  var w=document.getElementById('jsPlWrap');if(!w)return;
+  plRowList=list;
+  w.innerHTML='<h2 style="margin-top:0">Playlists</h2><div class="plrow">'+plCards(list,'row')+'</div>'+(jsResults.length?'<h2>Gaane</h2>':'');
+}
+
+/* ----- bottom sheet: "Playlist me jodo" / nayi / naam badlo ----- */
+var plSh=null,plShSong=null,plShMode='pick',plShRen=null;
+function plSheetBuild(){
+  plSh=document.createElement('div');plSh.id='plSheet';
+  plSh.innerHTML='<div class="ltp" role="dialog" aria-modal="true" aria-label="Playlist"><div class="lth"><h3 id="plShT"></h3><button class="ltx" id="plShX" aria-label="Band karo">✕</button></div><div id="plShB"></div></div>';
+  document.body.appendChild(plSh);
+  plSh.addEventListener('click',plShClick);
+  plSh.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.id==='plNm'){e.preventDefault();plShMake()}});
+}
+function plSheet(mode,song,ren){
+  plShMode=mode;plShSong=song||null;plShRen=ren||null;
+  if(!plSh)plSheetBuild();
+  plShDraw();plSh.classList.add('on');
+  if(mode!=='pick')setTimeout(function(){var n=document.getElementById('plNm');if(n)n.focus()},60);
+}
+function plShClose(){if(plSh)plSh.classList.remove('on')}
+function plShDraw(){
+  var t=document.getElementById('plShT'),b=document.getElementById('plShB'),h='',pick=plShMode==='pick'&&plShSong;
+  t.textContent=pick?'Playlist me jodo':(plShMode==='ren'?'Naam badlo':'Nayi playlist');
+  if(pick){
+    h+='<p class="ltmut" style="margin-top:6px">'+plEsc(plShSong.title)+'</p>';
+    pls.forEach(function(p){
+      var has=plHas(p,plShSong.id);
+      h+='<button class="ltrow" data-pp="tg" data-id="'+p.id+'"><span>'+plEsc(p.name)+' &middot; '+p.songs.length+'</span><em>'+(has?'&#10003; Hai':'Jodo')+'</em></button>';
+    });
+    if(pls.length)h+='<p class="ltmut" style="margin-top:16px">Ya nayi playlist banao</p>';
+  }
+  h+='<input class="ltin" id="plNm" maxlength="40" placeholder="Playlist ka naam" autocomplete="off">';
+  h+='<button class="ltcta" data-pp="mk">'+(pick?'+ Banao aur jodo':(plShMode==='ren'?'Save karo':'Banao'))+'</button>';
+  b.innerHTML=h;
+  var cur=plShMode==='ren'&&plShRen&&plById(plShRen);
+  if(cur)document.getElementById('plNm').value=cur.name;
+}
+function plShClick(e){
+  var t=e.target;
+  if(t===plSh||t.closest('#plShX')){plShClose();return}
+  var r=t.closest('[data-pp]');if(!r)return;
+  if(r.dataset.pp==='tg')plToggle(r.dataset.id);
+  else if(r.dataset.pp==='mk')plShMake();
+}
+function plToggle(id){
+  var p=plById(id);if(!p||!plShSong)return;
+  var i=-1;p.songs.forEach(function(s,n){if(s.id===plShSong.id)i=n});
+  if(i>=0){p.songs.splice(i,1);toast('"'+p.name+'" se hata diya')}
+  else{p.songs.push(plLite(plShSong));toast('"'+p.name+'" me jod diya')}
+  plSave();plShDraw();
+  if(tab==='pl')plRender();
+}
+function plShMake(){
+  var inp=document.getElementById('plNm'),nm=((inp&&inp.value)||'').trim().slice(0,40);
+  if(!nm){toast('Playlist ka naam likho');return}
+  if(plShMode==='ren'&&plShRen){
+    var rp=plById(plShRen);if(rp){rp.name=nm;plSave()}
+    plShClose();if(tab==='pl')plRender();return;
+  }
+  var p={id:plNewId(),name:nm,songs:[]};
+  if(plShSong)p.songs.push(plLite(plShSong));
+  pls.unshift(p);plSave();
+  toast(plShSong?'"'+nm+'" me jod diya':'Playlist ban gayi');
+  plShClose();
+  if(tab==='pl')plRender();
+}
+
+/* ----- clicks ----- */
+function plClick(e){
+  var el=e.target.closest('[data-p]');if(!el)return;
+  var a=el.dataset.p,i=+el.dataset.i,mine=plSt.mode==='mine';
+  if(a==='new'){plSheet('new');return}
+  if(a==='go'){plSearchGo((document.getElementById('plQ')||{}).value);return}
+  if(a==='chip'){plSearchGo(el.dataset.q);return}
+  if(a==='mine'){plSt={mode:'mine',pid:el.dataset.id};plRender();plTop();return}
+  if(a==='rem'){var l=el.dataset.l==='row'?plRowList:plRes.list;if(l&&l[i])plOpenRemote(l[i]);return}
+  if(a==='back'){plSt={mode:'home'};plRender();plTop();return}
+  var songs=plCur();
+  if(a==='playall'){plPlay(songs,0,false);return}
+  if(a==='shuf'){plPlay(songs,0,true);return}
+  if(a==='song'){plPlay(songs,i,false);return}
+  if(a==='add'){if(songs[i])plSheet('pick',songs[i]);return}
+  if(a==='retry'){var id=plSt.id;plSt.songs=null;plSt.err=false;plRender();plLoadRemote(id);return}
+  if(a==='save'){
+    if(!songs.length)return;
+    if(pls.some(function(x){return x.rid===plSt.id})){toast('Ye playlist pehle se save hai');return}
+    pls.unshift({id:plNewId(),rid:plSt.id,name:plSt.name||'Playlist',songs:songs.map(plLite)});
+    plSave();toast('Meri playlists me save ho gayi');return;
+  }
+  if(a==='ren'&&mine){plSheet('ren',null,plSt.pid);return}
+  if(a==='del'&&mine){
+    var p=plById(plSt.pid);
+    if(p&&confirm('"'+p.name+'" hata dein?')){pls=pls.filter(function(x){return x!==p});plSave();plSt={mode:'home'};plRender();plTop()}
+    return;
+  }
+  if(a==='rm'&&mine){var p2=plById(plSt.pid);if(p2&&p2.songs[i]){p2.songs.splice(i,1);plSave();plRender()}return}
+}
+document.getElementById('view').addEventListener('click',plClick);
+document.getElementById('tabPl').onclick=function(){setTab('pl')};
+document.getElementById('c-addpl').onclick=function(){
+  if(!jsCur){toast('Sirf gaane playlist me jud sakte hain');return}
+  plSheet('pick',jsCur);
+};
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 loadYT();
 render();
@@ -1559,6 +1970,259 @@ render();
   miniShow();
  });
  post({t:'adi-bgm',k:'hello'});
+})();
+</script>
+
+<script>
+/* ===== Live TV tab (HLS streams) ===== */
+(function(){
+  var BASE="https://iptv-org.github.io/iptv/",PAGE=120;
+  var SRC=[
+    {id:"fav",name:"Favourites"},
+    {id:"in",name:"India",url:BASE+"countries/in.m3u"},
+    {id:"hin",name:"Hindi",url:BASE+"languages/hin.m3u"},
+    {id:"news",name:"News",url:BASE+"categories/news.m3u"},
+    {id:"sports",name:"Sports",url:BASE+"categories/sports.m3u"},
+    {id:"kids",name:"Kids",url:BASE+"categories/kids.m3u"},
+    {id:"music",name:"Music",url:BASE+"categories/music.m3u"},
+    {id:"movies",name:"Movies",url:BASE+"categories/movies.m3u"},
+    {id:"ent",name:"Entertainment",url:BASE+"categories/entertainment.m3u"}
+  ];
+  var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.1C.7 8.8 2 5 5.6 4.2 8 3.7 10 5 12 7.5 14 5 16 3.7 18.4 4.2 22 5 23.3 8.8 22 11.9 19.5 16.4 12 21 12 21Z"/></svg>';
+  function $(i){return document.getElementById(i)}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]})}
+  function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+  function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+  var pane=$("tvPane"),video=$("tvVideo"),ov=$("tvOv"),listEl=$("tvList");
+  var favs=ld("adi_tv_favs",[]),cache={},tabId=ld("adi_tv_tab","in"),view=[],shown=PAGE,cur=null,hls=null,tok=0,skipT=null,bad={},inited=false,hlsState=0;
+
+  function parse(text){
+    var out=[],meta=null,lines=text.split(/\r?\n/);
+    for(var i=0;i<lines.length;i++){
+      var l=lines[i].trim();
+      if(l.indexOf("#EXTINF")===0){
+        var m1=l.match(/tvg-logo="([^"]*)"/),m2=l.match(/group-title="([^"]*)"/);
+        meta={name:l.slice(l.lastIndexOf(",")+1).trim(),logo:m1?m1[1]:"",group:m2?m2[1]:""};
+      }else if(l&&l.charAt(0)!=="#"&&meta){
+        if(/^https?:\/\//i.test(l)&&!(location.protocol==="https:"&&l.indexOf("http:")===0))out.push({name:meta.name,logo:meta.logo,group:meta.group,url:l});
+        meta=null;
+      }
+    }
+    var seen={};
+    return out.filter(function(c){if(!c.name||seen[c.url])return false;seen[c.url]=1;return true}).sort(function(a,b){return a.name.localeCompare(b.name)});
+  }
+  function fetchText(url){
+    var urls=[url,"https://api.allorigins.win/raw?url="+encodeURIComponent(url),"https://corsproxy.io/?"+encodeURIComponent(url)],i=0;
+    function next(){
+      if(i>=urls.length)return Promise.reject(new Error("fail"));
+      var u=urls[i++],ctl=window.AbortController?new AbortController():null,t=setTimeout(function(){if(ctl)ctl.abort()},12000);
+      return fetch(u,ctl?{signal:ctl.signal}:{}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.text()})
+        .then(function(tx){if(tx.indexOf("#EXTINF")<0)throw 0;return tx})
+        .catch(function(){clearTimeout(t);return next()});
+    }
+    return next();
+  }
+  function load(id){
+    if(id==="fav")return Promise.resolve(favs);
+    if(cache[id])return Promise.resolve(cache[id]);
+    var s=SRC.filter(function(x){return x.id===id})[0];
+    return fetchText(s.url).then(function(t){cache[id]=parse(t);return cache[id]});
+  }
+  function isFav(c){return favs.some(function(f){return f.url===c.url})}
+  function toggleFav(c){
+    if(isFav(c))favs=favs.filter(function(f){return f.url!==c.url});
+    else favs.push({name:c.name,url:c.url,logo:c.logo||"",group:c.group||""});
+    sv("adi_tv_favs",favs);
+    if(tabId==="fav")view=favs;
+    render();syncNow();
+  }
+  function renderTabs(){
+    var t=$("tvTabs");t.innerHTML="";
+    SRC.forEach(function(s){
+      var b=document.createElement("button");b.textContent=s.name;b.setAttribute("role","tab");
+      if(s.id===tabId)b.className="on";
+      b.onclick=function(){tabId=s.id;sv("adi_tv_tab",tabId);shown=PAGE;renderTabs();refresh()};
+      t.appendChild(b);
+    });
+  }
+  function refresh(){
+    listEl.innerHTML='<div class="tvmsg"><div class="tvsp"></div>Channels load ho rahe hain\u2026</div>';$("tvCnt").textContent="";
+    var my=tabId;
+    load(tabId).then(function(v){if(my!==tabId)return;view=v;render()}).catch(function(){
+      if(my!==tabId)return;
+      listEl.innerHTML='<div class="tvmsg"><b>Channel list load nahi hui</b>Internet check karo. Agar ye file kisi app ke andar khuli hai (jaise Claude ya file viewer), to use <b style="display:inline;font-size:inherit">Chrome</b> me kholo, kyunki wahan live streams block ho jaati hain.<br><button id="tvRetry">Dobara try karo</button></div>';
+      $("tvRetry").onclick=refresh;
+    });
+  }
+  function filtered(){
+    var q=$("tvQ").value.trim().toLowerCase();
+    return q?view.filter(function(c){return c.name.toLowerCase().indexOf(q)>-1||(c.group||"").toLowerCase().indexOf(q)>-1}):view;
+  }
+  function pimHtml(c){
+    var ini=esc((c.name||"TV").charAt(0).toUpperCase());
+    return c.logo?'<div class="pim"><img src="'+esc(c.logo)+'" alt="" loading="lazy"></div>':'<div class="pim ini">'+ini+'</div>';
+  }
+  function render(){
+    var items=filtered();
+    $("tvCnt").textContent=items.length+" channels";
+    listEl.innerHTML="";
+    if(!items.length){listEl.innerHTML='<div class="tvmsg">'+(tabId==="fav"?"<b>Abhi koi favourite nahi hai</b>Kisi channel ke dil wale button par tap karo.":"<b>Koi channel nahi mila</b>Dusra naam try karo.")+"</div>";return}
+    items.slice(0,shown).forEach(function(c){
+      var row=document.createElement("div");
+      row.className="pr"+(cur&&cur.url===c.url?" on":"")+(bad[c.url]?" bad":"");
+      row.tabIndex=0;row.setAttribute("role","button");row.setAttribute("aria-label",c.name+" chalao");
+      row.innerHTML=pimHtml(c)+'<div class="pt"><b>'+esc(c.name)+'</b><span>'+esc(c.group||"Live")+(bad[c.url]?" \u00b7 chal nahi raha":"")+'</span></div>';
+      var im=row.querySelector("img");
+      if(im)im.onerror=function(){var p=im.parentNode;p.className="pim ini";p.textContent=(c.name||"T").charAt(0).toUpperCase()};
+      var fv=document.createElement("button");fv.className="pb"+(isFav(c)?" on":"");fv.innerHTML=HEART;fv.setAttribute("aria-label","Favourite");
+      fv.onclick=function(e){e.stopPropagation();toggleFav(c)};
+      row.appendChild(fv);
+      row.onclick=function(){play(c)};
+      row.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();play(c)}};
+      listEl.appendChild(row);
+    });
+    if(items.length>shown){
+      var m=document.createElement("button");m.className="tvmore";m.textContent="Aur dikhao ("+(items.length-shown)+" bache)";
+      m.onclick=function(){shown+=PAGE;render()};listEl.appendChild(m);
+    }
+  }
+  function syncNow(){
+    if(!cur)return;
+    $("tvName").textContent=cur.name;$("tvSub").textContent=cur.group||"Live";
+    var p=$("tvPim");
+    if(cur.logo){p.className="pim";p.innerHTML='<img src="'+esc(cur.logo)+'" alt="">';var im=p.querySelector("img");im.onerror=function(){p.className="pim ini";p.textContent=cur.name.charAt(0).toUpperCase()}}
+    else{p.className="pim ini";p.textContent=cur.name.charAt(0).toUpperCase()}
+    $("tvFav").classList.toggle("on",isFav(cur));
+  }
+  function msg(h,spin,title){ov.hidden=false;ov.innerHTML="<div>"+(spin?'<div class="tvsp"></div>':'<div class="tvic"></div>')+(title?"<b>"+title+"</b>":"")+h+"</div>"}
+  function setLive(on){$("tvNow").classList.toggle("live",!!on)}
+  function destroy(){
+    clearTimeout(skipT);setLive(false);
+    if(hls){try{hls.destroy()}catch(e){}hls=null}
+    try{video.pause()}catch(e){}
+    video.removeAttribute("src");try{video.load()}catch(e){}
+  }
+  function pauseOthers(){
+    try{
+      if(typeof keepStop==="function")keepStop();
+      if(typeof jsCur!=="undefined"&&jsCur&&typeof jsEl==="function")jsEl().pause();
+      else if(typeof spCur!=="undefined"&&spCur&&typeof spDoPause==="function")spDoPause();
+      else if(typeof yt!=="undefined"&&yt&&yt.pauseVideo)yt.pauseVideo();
+    }catch(e){}
+  }
+  var HLS_URLS=["https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js","https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"];
+  function ensureHls(cb){
+    if(window.Hls||hlsState===2){cb();return}
+    var i=0;
+    function tryNext(){
+      if(window.Hls){hlsState=1;cb();return}
+      if(i>=HLS_URLS.length){hlsState=2;cb();return}
+      var s=document.createElement("script");s.src=HLS_URLS[i++];
+      s.onload=function(){hlsState=1;cb()};s.onerror=function(){s.remove();tryNext()};
+      document.head.appendChild(s);
+    }
+    tryNext();
+  }
+  function play(c){
+    cur=c;sv("adi_tv_last",c);syncNow();
+    var my=++tok;
+    destroy();pauseOthers();
+    msg(esc(c.name)+" chal raha hai\u2026",true);
+    render();
+    try{pane.scrollTo({top:0,behavior:"smooth"})}catch(e){pane.scrollTop=0}
+    function fail(){
+      if(my!==tok)return;
+      bad[c.url]=1;render();setLive(false);
+      if($("tvSkip").classList.contains("on")){msg(esc(c.name)+" nahi chal raha. Agla channel try ho raha hai\u2026",true);skipT=setTimeout(function(){step(1,true)},1800)}
+      else msg("Ye stream band ya region-blocked ho sakti hai. Dusra channel chuno.",false,esc(c.name)+" nahi chal raha");
+    }
+    video.onplaying=function(){if(my===tok){ov.hidden=true;setLive(true);delete bad[c.url]}};
+    video.onerror=function(){if(!hls)fail()};
+    ensureHls(function(){
+      if(my!==tok)return;
+      if(window.Hls&&Hls.isSupported()){
+        hls=new Hls({maxBufferLength:20,manifestLoadingMaxRetry:1,levelLoadingMaxRetry:2,fragLoadingMaxRetry:2});
+        hls.on(Hls.Events.ERROR,function(e,d){
+          if(!d.fatal)return;
+          if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&hls&&!hls._rec){hls._rec=1;hls.recoverMediaError();return}
+          fail();
+        });
+        hls.loadSource(c.url);hls.attachMedia(video);
+      }else if(video.canPlayType("application/vnd.apple.mpegurl")){
+        video.src=c.url;
+      }else{msg("Is browser me live stream support nahi hai. Chrome ya Safari use karo.",false,"Stream nahi chali");return}
+      var pr=video.play();if(pr&&pr.catch)pr.catch(function(){});
+      setTimeout(function(){if(my===tok&&video.readyState<2)fail()},18000);
+    });
+  }
+  function step(dir,auto){
+    var items=filtered();if(!items.length)return;
+    var i=cur?items.findIndex(function(c){return c.url===cur.url}):-1;
+    for(var n=0;n<items.length;n++){
+      i=(i+dir+items.length)%items.length;
+      if(!(auto&&bad[items[i].url])){play(items[i]);return}
+    }
+    msg("Is list ke saare channels abhi nahi chal rahe. Dusri category try karo.",false,"Koi channel nahi chala");
+  }
+  function show(){
+    pauseOthers();
+    ["tabRecent","tabDl","tabFav","tabPl"].forEach(function(id){var e=$(id);if(e)e.className=""});
+    $("tabTv").className="on";
+    document.body.classList.add("tvon");
+    pane.classList.add("on");
+    if(!inited){
+      inited=true;renderTabs();refresh();
+      var last=ld("adi_tv_last",null);
+      if(last&&last.url){
+        cur=last;syncNow();msg("Pichla channel: "+esc(last.name)+". Chalane ke liye yahan tap karo.",false,"Wapas aao");
+        ov.style.pointerEvents="auto";ov.style.cursor="pointer";
+        ov.onclick=function(){ov.style.pointerEvents="none";ov.style.cursor="";play(last)};
+      }
+    }
+  }
+  function hide(){
+    if(!pane.classList.contains("on"))return;
+    pane.classList.remove("on");
+    document.body.classList.remove("tvon");
+    $("tabTv").className="";
+    tok++;destroy();
+    try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
+  }
+  window.tvOpenUrl=function(u){
+    show();
+    ov.style.pointerEvents="none";ov.style.cursor="";
+    play({name:"Custom stream",url:u,logo:"",group:u.replace(/^https?:\/\//,"").split("/")[0]});
+  };
+  /* baaki tabs dabane par Live TV band ho aur wahi tab khule */
+  var origSetTab=window.setTab;
+  window.setTab=function(){hide();return origSetTab.apply(this,arguments)};
+  var dl=$("tabDl");if(dl)dl.addEventListener("click",function(){if(pane.classList.contains("on")){hide();origSetTab("recent")}});
+  $("tabTv").onclick=show;
+  $("tvNext").onclick=function(){step(1)};
+  $("tvPrev").onclick=function(){step(-1)};
+  $("tvFav").onclick=function(){if(cur)toggleFav(cur)};
+  $("tvQ").oninput=function(){shown=PAGE;render()};
+  var sk=ld("adi_tv_skip",true);
+  function paintSkip(){$("tvSkip").classList.toggle("on",sk);$("tvSkip").setAttribute("aria-pressed",sk?"true":"false")}
+  paintSkip();
+  $("tvSkip").onclick=function(){sk=!sk;sv("adi_tv_skip",sk);paintSkip()};
+  $("tvFs").onclick=function(){
+    var box=$("tvScreen");
+    try{
+      if(document.fullscreenElement){document.exitFullscreen();return}
+      if(box.requestFullscreen){box.requestFullscreen();return}
+      if(video.webkitEnterFullscreen){video.webkitEnterFullscreen();return}
+      if(box.webkitRequestFullscreen){box.webkitRequestFullscreen()}
+    }catch(e){}
+  };
+  function goUrl(){
+    var u=$("tvUrl").value.trim();
+    if(!/^https?:\/\/\S+$/i.test(u)){if(typeof toast==="function")toast("Sahi stream link daalo (https://...m3u8)");return}
+    $("tvUrl").value="";
+    window.tvOpenUrl(u);
+  }
+  $("tvGo").onclick=goUrl;
+  $("tvUrl").addEventListener("keydown",function(e){if(e.key==="Enter")goUrl()});
 })();
 </script>
 </body>
