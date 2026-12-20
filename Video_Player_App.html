@@ -4,85 +4,145 @@
 <meta charset="utf-8">
 <title>Aditube</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d1117">
+<meta name="theme-color" content="#0F0B18">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0d1117;--s1:#151b26;--s2:#1d2533;--line:#273044;--tx:#eaeef6;--mut:#8b96ab;--ac:#7c9cff;--ok:#4ade80}
+:root{
+  --bg:#0F0B18;--s1:#1A1428;--s2:#241B38;--line:#352B4D;--tx:#F7F3FC;--mut:#A79CC4;
+  --ac:#FF5C83;--ac1:#FF5C83;--ac2:#FFB13D;--ok:#33D9A8;
+  --grad:linear-gradient(135deg,var(--ac1),var(--ac2));
+  --radL:22px;--radM:16px;--radS:12px;
+}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0}
 body{height:100dvh}
-body{background:var(--bg);color:var(--tx);font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);-webkit-font-smoothing:antialiased}
-header{padding:18px 18px 6px;display:flex;align-items:center;gap:12px;max-width:1100px;width:100%;margin:0 auto}
-.logo{width:36px;height:36px;border-radius:11px;background:var(--ac);display:grid;place-items:center}
-.logo:after{content:"";border-left:12px solid var(--bg);border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
-h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.4px}
-main{flex:1;overflow-y:auto;padding:8px 18px 110px;max-width:1100px;width:100%;margin:0 auto}
-.bar{display:flex;gap:6px;margin:10px 0 24px;background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:6px}
-.bar:focus-within{border-color:var(--ac)}
-.bar input{flex:1;min-width:0;background:none;border:0;color:var(--tx);padding:10px;font-size:15px;outline:none}
+body{background:
+    radial-gradient(900px 480px at 100% -8%,#3a1f4d66,transparent 60%),
+    radial-gradient(700px 420px at -10% 0%,#4a1a3a4d,transparent 55%),
+    var(--bg);
+  color:var(--tx);font-family:'Manrope','Segoe UI',system-ui,-apple-system,sans-serif;
+  display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);-webkit-font-smoothing:antialiased}
+h1,h3,.brandname{font-family:'Baloo 2','Manrope',sans-serif}
+header{padding:20px 18px 10px;display:flex;align-items:center;gap:13px;max-width:1100px;width:100%;margin:0 auto}
+.logo{width:42px;height:42px;border-radius:14px;background:var(--grad);display:grid;place-items:center;box-shadow:0 8px 18px -8px #ff5c8370;flex:none}
+.logo:after{content:"";width:0;height:0;border-left:13px solid #1a0f14;border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:3px}
+h1{font-size:23px;margin:0;font-weight:700;letter-spacing:-.3px}
+.ver{font-size:11px;color:var(--mut);margin-left:auto;background:var(--s1);border:1px solid var(--line);padding:4px 10px;border-radius:999px;font-family:'Manrope',sans-serif}
+main{flex:1;overflow-y:auto;padding:4px 18px 118px;max-width:1100px;width:100%;margin:0 auto}
+.bar{position:relative;display:flex;gap:6px;margin:12px 0 26px;background:var(--s1);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 44px}
+.bar:before{content:'';position:absolute;left:17px;top:50%;transform:translateY(-50%);width:18px;height:18px;background:var(--mut);-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M15.8 14h-.9l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.9l5 5 1.5-1.5Zm-6 0A4.5 4.5 0 1 1 14.3 9.5 4.5 4.5 0 0 1 9.8 14Z%22/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M15.8 14h-.9l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.9l5 5 1.5-1.5Zm-6 0A4.5 4.5 0 1 1 14.3 9.5 4.5 4.5 0 0 1 9.8 14Z%22/></svg>') center/contain no-repeat}
+.bar:focus-within{border-color:var(--ac1)}
+.bar input{flex:1;min-width:0;background:none;border:0;color:var(--tx);padding:11px 4px;font-size:15px;outline:none;font-family:inherit}
 .bar input::placeholder{color:var(--mut)}
 button{font:inherit;cursor:pointer;border:0}
-button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-.go{background:var(--ac);color:#0b1020;font-weight:700;padding:0 22px;border-radius:12px}
-h2{font-size:13px;margin:6px 0 12px;color:var(--mut);font-weight:600;letter-spacing:.2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px 16px}
+button:focus-visible{outline:2px solid var(--ac1);outline-offset:2px}
+.pst,.go{display:inline-flex;align-items:center;gap:7px;border-radius:999px;white-space:nowrap}
+.pst{background:var(--s2);color:var(--tx);padding:0 16px;font-weight:600;font-size:14px;border:1px solid var(--line)}
+.go{background:var(--grad);color:#2a0b1a;font-weight:700;padding:0 22px;box-shadow:0 6px 16px -6px #ff5c8380}
+.go:before{content:'';width:11px;height:11px;background:#2a0b1a;-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M8 5v14l11-7Z%22/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M8 5v14l11-7Z%22/></svg>') center/contain no-repeat}
+h2{font-size:16px;margin:4px 0 14px;color:var(--tx);font-weight:700;letter-spacing:-.1px;font-family:'Baloo 2',sans-serif}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px 16px}
 .item{position:relative}
 .item:first-child{grid-column:1/-1}
-.th{position:relative;border-radius:16px;overflow:hidden;background:var(--s2);aspect-ratio:16/9;cursor:pointer}
-.item:first-child .th{aspect-ratio:21/9}
+.th{position:relative;border-radius:var(--radM);overflow:hidden;background:var(--s2);aspect-ratio:16/9;cursor:pointer;box-shadow:0 10px 24px -14px #00000090}
+.item:first-child .th{aspect-ratio:21/9;border-radius:var(--radL)}
 .th img{width:100%;height:100%;object-fit:cover;display:block}
-.tab-recent .item:first-child .th:after{content:"Pichhli baar dekha";position:absolute;left:10px;bottom:10px;font-size:12px;font-weight:600;background:#0d1117d9;padding:5px 10px;border-radius:999px}
-.t{padding:10px 2px 0;font-size:14px;line-height:1.4;font-weight:600;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.item:first-child .t{font-size:17px}
-.fav,.del{position:absolute;top:8px;width:34px;height:34px;border-radius:10px;background:#0d1117cc;backdrop-filter:blur(6px);color:#fff;font-size:15px}
+.th:after{content:'';position:absolute;right:10px;bottom:10px;width:30px;height:30px;border-radius:50%;background:#140b1ce0;backdrop-filter:blur(4px)}
+.th:before{content:'';position:absolute;right:21px;bottom:19px;width:11px;height:11px;z-index:1;background:var(--ac2);-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M8 5v14l11-7Z%22/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M8 5v14l11-7Z%22/></svg>') center/contain no-repeat}
+.tab-recent .item:first-child .th:after,.tab-recent .item:first-child .th:before{right:auto;left:10px}
+.tab-recent .item:first-child .th:before{left:21px}
+.tab-recent .item:first-child .th:after{content:"Pichhli baar dekha";position:absolute;width:auto;height:auto;border-radius:999px;left:14px;bottom:14px;font-size:12px;font-weight:700;background:#140b1cd9;padding:7px 13px;backdrop-filter:none}
+.tab-recent .item:first-child .th:before{display:none}
+.t{padding:11px 2px 0;font-size:14.5px;line-height:1.4;font-weight:700;cursor:pointer;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--tx)}
+.item:first-child .t{font-size:19px;font-family:'Baloo 2',sans-serif}
+.fav,.del{position:absolute;top:8px;width:34px;height:34px;border-radius:50%;background:#140b1cd0;backdrop-filter:blur(6px);color:#fff;font-size:15px;border:1px solid #ffffff14}
 .fav{right:8px}.del{left:8px}
-.fav.on{color:var(--ac)}
-.tab-recent .item:first-child .th:before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 55%,#0d1117cc)}
-.pst{background:var(--s2);color:var(--tx);padding:0 14px;border-radius:12px;font-weight:600;font-size:14px}
-.ei{width:52px;height:52px;border-radius:16px;background:var(--s2);margin:0 auto 14px;display:grid;place-items:center}
-.ei:after{content:"";border-left:14px solid var(--ac);border-top:8px solid transparent;border-bottom:8px solid transparent;margin-left:4px}
-.empty{color:var(--mut);padding:44px 16px;text-align:center;line-height:1.7;border:1px dashed var(--line);border-radius:18px;font-size:14px}
-#player{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:5;padding-top:env(safe-area-inset-top,0px);overflow-y:auto}
+.fav.on{color:var(--ac1)}
+.tab-recent .item:first-child .th:before{content:none}
+.tab-recent .item:first-child .th::after{content:"Pichhli baar dekha"}
+.tab-recent .item:first-child .th{position:relative}
+.tab-recent .item:first-child .th > img{filter:brightness(.88)}
+.tab-recent .item:first-child .th{box-shadow:0 16px 34px -16px #ff5c8355,0 10px 24px -14px #00000090}
+.grid > .item:first-child::before{content:'';position:absolute;left:0;right:0;top:0;height:100%;pointer-events:none}
+.pst{background:var(--s2);color:var(--tx)}
+.ei{width:56px;height:56px;border-radius:50%;background:var(--grad);margin:0 auto 16px;display:grid;place-items:center;box-shadow:0 10px 22px -10px #ff5c8370}
+.ei:after{content:"";width:0;height:0;border-left:15px solid #2a0b1a;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+.empty{color:var(--mut);padding:50px 18px;text-align:center;line-height:1.7;border:1px dashed var(--line);border-radius:var(--radL);font-size:14px;background:#ffffff04}
+#player{position:fixed;inset:0;background:
+    radial-gradient(900px 500px at 50% -10%,#3a1f4d7a,transparent 60%),
+    var(--bg);
+  display:none;flex-direction:column;z-index:5;padding-top:env(safe-area-inset-top,0px);overflow-y:auto}
 #player.on{display:flex}
-.top{display:flex;align-items:center;gap:12px;padding:12px 14px}
-.top strong{font-size:15px;font-weight:600;color:var(--mut)}
-.back{background:var(--s1);border:1px solid var(--line);color:var(--tx);width:40px;height:40px;border-radius:12px;font-size:18px}
-.frame{width:calc(100% - 28px);max-width:900px;margin:0 14px;aspect-ratio:16/9;background:#000;border-radius:16px;overflow:hidden}
+.top{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.top strong{font-size:13px;font-weight:700;color:var(--mut);text-transform:none;letter-spacing:.2px}
+.back{background:var(--s1);border:1px solid var(--line);color:var(--tx);width:40px;height:40px;border-radius:50%;font-size:17px;display:grid;place-items:center}
+.frame{width:calc(100% - 32px);max-width:420px;margin:6px auto 0;aspect-ratio:16/9;background:#000;border-radius:var(--radL);overflow:hidden;box-shadow:0 24px 50px -22px #000000b0}
 .frame iframe{width:100%;height:100%;border:0;display:block}
-.info{padding:18px 18px 30px;max-width:760px}
-.info h3{margin:0 0 6px;font-size:20px;line-height:1.3;letter-spacing:-.2px}
+#player.jsm .frame{aspect-ratio:1/1 !important;height:auto !important;max-width:320px;box-shadow:0 24px 54px -18px #ff5c8355,0 24px 50px -22px #000000b0}
+#player.jsm .frame > div{background:var(--s2) !important}
+.info{padding:22px 20px 34px;max-width:760px;margin:0 auto;width:100%}
+.info h3{margin:4px 0 6px;font-size:22px;line-height:1.3;letter-spacing:-.2px;font-weight:700}
 .info p{margin:0;color:var(--mut);font-size:14px}
-.chip{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;background:var(--s1);border:1px solid var(--line);padding:7px 12px;border-radius:999px}
+.chip{display:inline-flex;align-items:center;gap:9px;margin-top:16px;font-size:13px;font-weight:600;background:var(--s1);border:1px solid var(--line);padding:8px 14px;border-radius:999px}
 .chip i{width:8px;height:8px;border-radius:50%;background:var(--ok);animation:pulse 1.8s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.chip i{animation:none}}
-.ctl{display:flex;gap:10px;margin-top:20px}
-.ctl button{flex:1;background:var(--s1);border:1px solid var(--line);color:var(--tx);padding:13px 0;border-radius:14px;font-weight:600;font-size:14px}
-.ytl{display:block;margin-top:12px;text-align:center;color:var(--tx);text-decoration:none;font-size:14px;font-weight:600;padding:13px;border-radius:14px;border:1px solid var(--line);background:var(--s1)}
+.seekwrap{display:none;align-items:center;gap:10px;margin-top:20px}
+#player.spm .seekwrap{display:flex}
+.seekwrap span{font-size:12px;color:var(--mut);min-width:36px;font-variant-numeric:tabular-nums}
+.seekwrap span.r{text-align:right}
+#seek{flex:1;appearance:none;height:6px;border-radius:999px;background:var(--line);outline:none}
+#seek::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 2px 6px #00000060;cursor:pointer;margin-top:-5px}
+#seek::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:none;box-shadow:0 2px 6px #00000060;cursor:pointer}
+#seek::-moz-range-track{height:6px;border-radius:999px;background:var(--line)}
+.row2{display:flex;gap:10px;margin-top:12px}
+.sleepbtn{display:none;flex:1;background:var(--s1);border:1px solid var(--line);color:var(--tx);padding:13px 8px;border-radius:var(--radM);font-weight:700;font-size:13.5px}
+#player.spm .sleepbtn{display:block}
+#c-lyrics{display:none}
+#player.jsm #c-lyrics{display:block}
+#lyricsBox{display:none;margin-top:14px;background:var(--s1);border:1px solid var(--line);border-radius:var(--radM);padding:18px;font-size:14.5px;line-height:1.8;white-space:pre-wrap;max-height:340px;overflow-y:auto;color:var(--tx);font-family:'Baloo 2',sans-serif}
+.ctl{display:flex;gap:14px;margin-top:26px;align-items:center;justify-content:center}
+.ctl button{flex:none;width:50px;height:50px;border-radius:50%;background:var(--s1);border:1px solid var(--line);color:var(--tx);font-weight:700;font-size:0;position:relative;display:grid;place-items:center}
+.ctl button:before{content:'';display:block;width:19px;height:19px;background:var(--tx);-webkit-mask-position:center;-webkit-mask-repeat:no-repeat;-webkit-mask-size:contain;mask-position:center;mask-repeat:no-repeat;mask-size:contain}
+#c-back:before{-webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M11 5 3 12l8 7v-4.5c4 0 7 1.3 9 4.5-0.5-5.3-3.6-9.7-9-10.5Z%22/></svg>');mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M11 5 3 12l8 7v-4.5c4 0 7 1.3 9 4.5-0.5-5.3-3.6-9.7-9-10.5Z%22/></svg>')}
+#c-fwd:before{-webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M13 5l8 7-8 7v-4.5c-4 0-7 1.3-9 4.5 .5-5.3 3.6-9.7 9-10.5Z%22/></svg>');mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M13 5l8 7-8 7v-4.5c-4 0-7 1.3-9 4.5 .5-5.3 3.6-9.7 9-10.5Z%22/></svg>')}
+#s-prev:before{-webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M6 6h2v12H6Zm3.5 6 9-6v12Z%22/></svg>');mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M6 6h2v12H6Zm3.5 6 9-6v12Z%22/></svg>')}
+#s-next:before{-webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M18 6h-2v12h2ZM14.5 12l-9 6V6Z%22/></svg>');mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M18 6h-2v12h2ZM14.5 12l-9 6V6Z%22/></svg>')}
+#c-sp{font-size:12px !important;font-weight:800}
+#c-sp:before{content:none}
+.ytl{display:block;margin-top:12px;text-align:center;color:var(--tx);text-decoration:none;font-size:14px;font-weight:700;padding:13px;border-radius:var(--radM);border:1px solid var(--line);background:var(--s1)}
 .frame.sp{aspect-ratio:auto;background:transparent}
-.spb{display:none;font-size:13px}
-#player.spm .spb{display:block}
+.spb{display:none}
+#player.spm .spb{display:grid}
 #player.spm .chip,#player.spm #c-sp{display:none}
-.ctl #c-sp{flex:.6}
-.ctl .pp{flex:1.3;background:var(--ac);border-color:var(--ac);color:#0b1020}
+.ctl .pp{width:70px;height:70px;background:var(--grad);border-color:transparent;box-shadow:0 10px 22px -8px #ff5c8370}
+.ctl .pp:before{width:22px;height:22px;background:#2a0b1a;-webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect x=%226%22 y=%225%22 width=%224%22 height=%2214%22 rx=%221%22/><rect x=%2214%22 y=%225%22 width=%224%22 height=%2214%22 rx=%221%22/></svg>');mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><rect x=%226%22 y=%225%22 width=%224%22 height=%2214%22 rx=%221%22/><rect x=%2214%22 y=%225%22 width=%224%22 height=%2214%22 rx=%221%22/></svg>')}
 @media (orientation:landscape) and (max-height:500px){.frame{width:100%;max-width:none;margin:0;border-radius:0;height:calc(100vh - 64px);aspect-ratio:auto}.info{display:none}}
-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;background:#151b26ee;backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:18px;padding:5px;z-index:3}
-nav button{background:none;color:var(--mut);padding:10px 18px;font-size:14px;font-weight:600;border-radius:13px}
-nav button.on{background:var(--s2);color:var(--tx)}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--s2);border:1px solid var(--line);padding:10px 16px;border-radius:12px;font-size:14px;display:none;z-index:9}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;background:#1a1428ee;backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:999px;padding:6px;z-index:3;box-shadow:0 14px 32px -16px #000000a0}
+nav button{background:none;color:var(--mut);padding:11px 18px;font-size:13.5px;font-weight:700;border-radius:999px;display:inline-flex;align-items:center;gap:7px}
+nav button:before{content:'';width:16px;height:16px;background:var(--mut);-webkit-mask-position:center;-webkit-mask-repeat:no-repeat;-webkit-mask-size:contain;mask-position:center;mask-repeat:no-repeat;mask-size:contain}
+nav button.on{background:var(--grad);color:#2a0b1a}
+nav button.on:before{background:#2a0b1a}
+#tabRecent:before{-webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 10.6V6h-2v8l6 3.6 1-1.7Z%22/></svg>');mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 10.6V6h-2v8l6 3.6 1-1.7Z%22/></svg>')}
+#tabDl:before{-webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M12 3v10.3l3.6-3.6L17 11l-5 5-5-5 1.4-1.3L11 13.3V3ZM5 19h14v2H5Z%22/></svg>');mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M12 3v10.3l3.6-3.6L17 11l-5 5-5-5 1.4-1.3L11 13.3V3ZM5 19h14v2H5Z%22/></svg>')}
+#tabFav:before{-webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M12 21s-7.5-4.6-10-9.1C.7 8.8 2 5 5.6 4.2 8 3.7 10 5 12 7.5 14 5 16 3.7 18.4 4.2 22 5 23.3 8.8 22 11.9 19.5 16.4 12 21 12 21Z%22/></svg>');mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M12 21s-7.5-4.6-10-9.1C.7 8.8 2 5 5.6 4.2 8 3.7 10 5 12 7.5 14 5 16 3.7 18.4 4.2 22 5 23.3 8.8 22 11.9 19.5 16.4 12 21 12 21Z%22/></svg>')}
+.toast{position:fixed;left:50%;bottom:98px;transform:translateX(-50%);background:#241b38f0;backdrop-filter:blur(10px);border:1px solid var(--line);padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:600;display:none;z-index:9;box-shadow:0 14px 30px -14px #000000a0}
 
-#site{position:fixed;inset:0;z-index:50;background:#0b0f17;display:none;flex-direction:column}
+#site{position:fixed;inset:0;z-index:50;background:#0b0710;display:none;flex-direction:column}
 #site.on{display:flex}
-#siteBar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px 72px;background:#151b26;border-bottom:1px solid var(--line)}
-#siteBar button{background:var(--s2);color:var(--tx);border-radius:12px;padding:9px 14px;font-size:14px;font-weight:600}
+#siteBar{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px 72px;background:var(--s1);border-bottom:1px solid var(--line)}
+#siteBar button{background:var(--s2);color:var(--tx);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600}
 #siteTitle{flex:1;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#siteFrame{flex:1 1 0;min-height:0;width:100%;-webkit-overflow-scrolling:touch;border:0;background:#0b0f17;touch-action:auto}
+#siteFrame{flex:1 1 0;min-height:0;width:100%;-webkit-overflow-scrolling:touch;border:0;background:#0b0710;touch-action:auto}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span style="font-size:11px;color:var(--mut);margin-left:auto">v23</span></header>
+<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v27</span></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, gaane ka naam likho (Bollywood), ya youtube / spotify / instagram likho" inputmode="url" autocomplete="off">
@@ -103,11 +163,13 @@ nav button.on{background:var(--s2);color:var(--tx)}
   <div class="info">
     <h3 id="ptitle"></h3><p id="psub"></p>
     <div class="chip"><i></i>Background play chalu hai</div>
+    <div class="seekwrap"><span id="curT">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span class="r" id="durT">0:00</span></div>
     <div class="ctl"><button class="spb" id="s-prev">Pichhla</button><button id="c-back">&minus;10 sec</button><button class="pp" id="c-pp">Pause</button><button id="c-fwd">+10 sec</button><button id="c-sp" aria-label="Speed">1x</button><button class="spb" id="s-next">Agla</button></div>
+    <div class="row2"><button class="sleepbtn" id="c-sleep">Sleep timer: Band</button><button class="sleepbtn" id="c-lyrics">Lyrics dikhao</button></div>
+    <div id="lyricsBox"></div>
     <a class="ytl" id="c-yt" target="_blank" rel="noopener">YouTube app me kholo (official download wahin hai)</a>
     <a class="ytl" id="c-ys" target="_blank" rel="noopener" style="display:none">YouTube pe ye gaana dhundo</a>
     <a class="ytl" id="c-sl" href="https://accounts.spotify.com/login" target="_blank" rel="noopener" style="display:none">Spotify me login karo (phir yahan wapas aake gaana dubara chalao)</a>
-    <button class="spb ytl" id="c-mode" style="width:100%"></button>
     <pre id="dbg" style="margin-top:14px;font-size:11px;line-height:1.5;white-space:pre-wrap;color:var(--mut)"></pre>
   </div>
 </div>
@@ -257,7 +319,7 @@ function playItem(p,title){
     spEnded=false;
     if(spApi){spStart(p)}else{spPend=p;loadSpApi();setTimeout(function(){if(spPend){var q=spPend;spPend=null;spPlain(q)}},5000)}
     spCur=p.sp;spPlaying=false;spSession();
-    pl.classList.add('spm','on');
+    pl.classList.remove('jsm');pl.classList.add('spm','on');
     document.getElementById('ptitle').textContent=title||'Spotify';
     document.getElementById('psub').textContent='Poora gaana tabhi chalega jab is browser me Spotify login ho, warna 30 sec ka preview.';
     yl.href='https://open.spotify.com/'+p.sp.t+'/'+p.sp.i;yl.textContent='Spotify app me kholo';
@@ -265,7 +327,7 @@ function playItem(p,title){
     var ys=document.getElementById('c-ys');ys.style.display='block';ys.href='https://www.youtube.com/results?search_query='+encodeURIComponent(title&&title!=='Spotify'?title:'');
     return;
   }
-  document.getElementById('c-ys').style.display='none';document.getElementById('c-sl').style.display='none';spCur=null;spCtl=null;pl.classList.remove('spm');fr.className='frame';fr.style.height='';yl.textContent='YouTube app me kholo (official download wahin hai)';
+  document.getElementById('c-ys').style.display='none';document.getElementById('c-sl').style.display='none';spCur=null;spCtl=null;pl.classList.remove('spm','jsm');fr.className='frame';fr.style.height='';yl.textContent='YouTube app me kholo (official download wahin hai)';
   cur=p;userPaused=false;document.getElementById('c-yt').href=p.id?'https://www.youtube.com/watch?v='+p.id+(p.list?'&list='+p.list:''):'https://www.youtube.com/playlist?list='+p.list;si=0;fell=false;document.getElementById('c-sp').textContent='1x';
   document.getElementById('ptitle').textContent=title||'Video';
   document.getElementById('psub').textContent=p.list&&!p.id?'Playlist':'';
@@ -340,7 +402,7 @@ function render(){
 document.getElementById('view').addEventListener('click',function(e){
   var el=e.target.closest('[data-a]');if(!el)return;
   var it=items.filter(function(i){return i.key===el.dataset.k})[0];if(!it)return;
-  if(el.dataset.a==='open'){if(it.js){jsPlayItem(it.js,it.title)}else{playItem({id:it.id,list:it.list,sp:it.sp},it.title)}}
+  if(el.dataset.a==='open'){if(it.js){jsQueueFromLib(it.key);jsPlayItem(it.js,it.title)}else{playItem({id:it.id,list:it.list,sp:it.sp},it.title)}}
   if(el.dataset.a==='fav'){it.fav=!it.fav;save();render()}
   if(el.dataset.a==='del'){items=items.filter(function(i){return i!==it});save();render()}
 });
@@ -420,6 +482,7 @@ function spUpd(e){
   var pos=d.position||0,dur=d.duration||0;
   var st=d.isPaused?'ruka':'chal raha';if(st!==lastSt){lastSt=st;dbg('Spotify: '+st+' '+Math.round(pos/1000)+'/'+Math.round(dur/1000)+'s')}
   document.getElementById('c-pp').textContent=d.isPaused?'Play':'Pause';
+  if(!seekDragging)updateSeekUI(pos/1000,dur/1000);
   var maxPos=Math.max(spLast.pos,pos);
   var near=spLast.dur>0&&maxPos>=spLast.dur-3500;
   /* gaana khatam hone par Spotify position 0 pe reset karke pause kar deta hai */
@@ -502,6 +565,7 @@ function spSession(){
 /* ===== JIOSAAVN: Bollywood/Hindi gaane search + play ===== */
 var JS_API='https://saavn.sumit.co/api';
 var jsAudio=null,jsCur=null,jsPlaying=false,jsResults=[],jsSearching=false;
+var jsQueue=[],jsQueueIdx=-1;
 function jsEl(){
   if(!jsAudio){
     jsAudio=new Audio();jsAudio.preload='auto';jsAudio.setAttribute('playsinline','');
@@ -509,6 +573,8 @@ function jsEl(){
     jsAudio.addEventListener('pause',function(){jsPlaying=false;if(jsCur){document.getElementById('c-pp').textContent='Play';setState('paused')}});
     jsAudio.addEventListener('ended',function(){jsNext(true)});
     jsAudio.addEventListener('error',function(){if(jsCur){toast('Gaana load nahi hua, agla try karo');jsNext(true)}});
+    jsAudio.addEventListener('timeupdate',function(){if(jsCur&&!seekDragging)updateSeekUI(jsAudio.currentTime,jsAudio.duration||0)});
+    jsAudio.addEventListener('loadedmetadata',function(){if(jsCur&&!seekDragging)updateSeekUI(jsAudio.currentTime,jsAudio.duration||0)});
   }
   return jsAudio;
 }
@@ -542,6 +608,10 @@ function jsSession(it){
   h('nexttrack',function(){jsNext(true)});
 }
 function jsList(){return (tab==='fav'?items.filter(function(i){return i.fav}):items).filter(function(i){return i.js})}
+function jsQueueFromLib(key){
+  var list=jsList();jsQueue=list.map(function(i){return i.js});
+  jsQueueIdx=-1;list.forEach(function(i,n){if(i.key===key)jsQueueIdx=n});
+}
 function jsPlayItem(p,title){
   if(!p.url){toast('Ye gaana stream nahi ho saka, doosra try karo');return}
   var pl=document.getElementById('player'),fr=document.getElementById('frame'),yl=document.getElementById('c-yt');
@@ -549,9 +619,11 @@ function jsPlayItem(p,title){
   spCur=null;spCtl=null;pending=null;cur=null;
   fr.className='frame sp';fr.style.height='152px';
   fr.innerHTML='<div style="width:100%;height:100%;display:grid;place-items:center;background:var(--s2)">'+(p.image?'<img src="'+p.image+'" style="width:100%;height:100%;object-fit:cover">':'')+'</div>';
-  pl.classList.add('spm','on');
+  pl.classList.add('spm','jsm','on');
   document.getElementById('ptitle').textContent=title||p.title;
   document.getElementById('psub').textContent=p.artist||'';
+  var lb=document.getElementById('lyricsBox');lb.style.display='none';lb.textContent='';
+  document.getElementById('c-lyrics').textContent='Lyrics dikhao';
   document.getElementById('c-ys').style.display='none';document.getElementById('c-sl').style.display='none';
   yl.style.display='none';
   try{if(keep)keep.pause()}catch(e){}
@@ -561,19 +633,19 @@ function jsPlayItem(p,title){
   jsSession(p);
 }
 function jsNext(force){
-  if(!jsCur)return;var list=jsList(),key='js:'+jsCur.id,k=-1;
-  list.forEach(function(i,n){if(i.key===key)k=n});
-  var nx=k<0?null:list[k+1];
-  if(!nx){if(force)toast('List me aur gaana nahi hai');return}
-  add({js:nx.js},nx.title);
+  if(!jsCur)return;
+  if(jsQueueIdx>=0&&jsQueueIdx<jsQueue.length-1){
+    jsQueueIdx++;var nx=jsQueue[jsQueueIdx];add({js:nx},nx.title);return;
+  }
+  if(force)toast('List me aur gaana nahi hai');
 }
 function jsPrev(){
   if(jsEl().currentTime>4){jsEl().currentTime=0;return}
-  if(!jsCur)return;var list=jsList(),key='js:'+jsCur.id,k=-1;
-  list.forEach(function(i,n){if(i.key===key)k=n});
-  var pv=k<0?null:list[k-1];
-  if(!pv){toast('Pichla gaana nahi hai');return}
-  add({js:pv.js},pv.title);
+  if(!jsCur)return;
+  if(jsQueueIdx>0){
+    jsQueueIdx--;var pv=jsQueue[jsQueueIdx];add({js:pv},pv.title);return;
+  }
+  toast('Pichla gaana nahi hai');
 }
 var JS_SOURCES=[
   function(q){return 'https://saavn.sumit.co/api/search/songs?query='+encodeURIComponent(q)+'&limit=20'},
@@ -606,14 +678,101 @@ function jsRenderResults(q){
   });
   h+='</div>';v.innerHTML=h;
   v.querySelectorAll('[data-jn]').forEach(function(el){
-    el.onclick=function(){var s=jsResults[+el.dataset.jn];if(s){tab='recent';document.getElementById('tabRecent').className='on';add({js:s},s.title)}};
+    el.onclick=function(){
+      var n=+el.dataset.jn,s=jsResults[n];if(!s)return;
+      tab='recent';document.getElementById('tabRecent').className='on';
+      jsQueue=jsResults.slice();jsQueueIdx=n;
+      add({js:s},s.title);
+    };
   });
   document.getElementById('jsClear').onclick=function(e){e.preventDefault();setTab('recent')};
 }
+/* ===== Seek bar (gaana aage-peeche khisakane ki line) ===== */
+var seekDragging=false;
+function fmtTime(s){if(!isFinite(s)||s<0)s=0;s=Math.floor(s);var m=Math.floor(s/60),ss=s%60;return m+':'+(ss<10?'0':'')+ss}
+function updateSeekUI(cur,dur){
+  document.getElementById('curT').textContent=fmtTime(cur);
+  document.getElementById('durT').textContent=fmtTime(dur);
+  var sk=document.getElementById('seek');
+  var v=dur>0?Math.round((cur/dur)*1000):0;
+  sk.value=v;
+  var pct=v/10;
+  sk.style.background='linear-gradient(to right,var(--ac1) '+pct+'%,var(--ac2) '+pct+'%,var(--line) '+pct+'%)';
+}
+(function(){
+  var sk=document.getElementById('seek');
+  sk.addEventListener('input',function(){
+    seekDragging=true;
+    var dur=jsCur?(jsEl().duration||0):(spCur?spLast.dur/1000:0);
+    document.getElementById('curT').textContent=fmtTime((sk.value/1000)*dur);
+    var pct=sk.value/10;
+    sk.style.background='linear-gradient(to right,var(--ac1) '+pct+'%,var(--ac2) '+pct+'%,var(--line) '+pct+'%)';
+  });
+  sk.addEventListener('change',function(){
+    var frac=sk.value/1000;
+    if(jsCur){var a=jsEl();if(a.duration)a.currentTime=frac*a.duration}
+    else if(spCur){var t=frac*(spLast.dur/1000);try{spCtl.seek(t);spLast.pos=t*1000}catch(e){}}
+    seekDragging=false;
+  });
+})();
+/* ===== Sleep timer ===== */
+var sleepTimer=null,sleepLeft=0,sleepTick=null;
+function sleepPause(){
+  try{if(jsCur)jsEl().pause();else if(spCur)spDoPause();else if(yt&&yt.pauseVideo)yt.pauseVideo()}catch(e){}
+  toast('Sleep timer: gaana ruk gaya');
+}
+var SLEEP_OPTS=[0,15,30,45,60];
+function sleepSet(mins){
+  if(sleepTimer){clearTimeout(sleepTimer);sleepTimer=null}
+  if(sleepTick){clearInterval(sleepTick);sleepTick=null}
+  sleepLeft=mins;
+  var btn=document.getElementById('c-sleep');
+  if(!mins){btn.textContent='Sleep timer: Band';return}
+  btn.textContent='Sleep timer: '+mins+' min';
+  sleepTimer=setTimeout(function(){sleepPause();sleepSet(0)},mins*60000);
+  var endAt=Date.now()+mins*60000;
+  sleepTick=setInterval(function(){
+    var rem=Math.max(0,Math.round((endAt-Date.now())/60000));
+    btn.textContent='Sleep timer: '+rem+' min baki';
+  },30000);
+}
+document.getElementById('c-sleep').onclick=function(){
+  var cur=SLEEP_OPTS.indexOf(sleepLeft);if(cur<0)cur=0;
+  var nx=SLEEP_OPTS[(cur+1)%SLEEP_OPTS.length];
+  sleepSet(nx);
+  if(nx)toast(nx+' minute me gaana apne aap ruk jayega');
+};
+/* ===== Lyrics (lyrics.ovh - free, no key) ===== */
+var lyCache={};
+function lyCleanTitle(t){return (t||'').replace(/\s*[\(\[][^\)\]]*[\)\]]\s*/g,'').trim()||t||''}
+function lyFetch(artist,title,cb){
+  var list=(artist||'').split(',').map(function(s){return s.trim()}).filter(Boolean);
+  if(!list.length)list=[''];
+  var i=0;
+  function tryNext(){
+    if(i>=list.length){cb(null);return}
+    var a=list[i++];
+    fetch('https://api.lyrics.ovh/v1/'+encodeURIComponent(a)+'/'+encodeURIComponent(title))
+      .then(function(r){return r.json()})
+      .then(function(d){if(d&&d.lyrics)cb(d.lyrics);else tryNext()})
+      .catch(function(){tryNext()});
+  }
+  tryNext();
+}
+document.getElementById('c-lyrics').onclick=function(){
+  var box=document.getElementById('lyricsBox'),btn=document.getElementById('c-lyrics');
+  if(box.style.display==='block'){box.style.display='none';btn.textContent='Lyrics dikhao';return}
+  if(!jsCur){toast('Sirf gaane ke liye lyrics milte hain');return}
+  var key=jsCur.id;
+  if(lyCache[key]){box.textContent=lyCache[key];box.style.display='block';btn.textContent='Lyrics chhupao';return}
+  toast('Lyrics dhoondh rahe hain...');
+  lyFetch(jsCur.artist,lyCleanTitle(jsCur.title),function(l){
+    if(!jsCur||jsCur.id!==key)return;
+    if(l){lyCache[key]=l;box.textContent=l;box.style.display='block';btn.textContent='Lyrics chhupao'}
+    else{toast('Is gaane ke lyrics nahi mile')}
+  });
+};
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
-var mb=document.getElementById('c-mode');
-mb.textContent='Notification tareeka '+(spMode==='B'?'1':'2')+' (badalne ke liye dabao)';
-mb.onclick=function(){try{localStorage.setItem('sp_mode2',spMode==='B'?'A':'B')}catch(e){}location.reload()};
 loadYT();
 render();
 </script>
