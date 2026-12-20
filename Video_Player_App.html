@@ -629,7 +629,7 @@ function jsEl(){
     jsAudio.addEventListener('play',function(){jsPlaying=true;if(jsCur){document.getElementById('c-pp').textContent='Pause';jsSession(jsCur);setState('playing')}});
     jsAudio.addEventListener('pause',function(){jsPlaying=false;if(jsCur){document.getElementById('c-pp').textContent='Play';setState('paused')}});
     jsAudio.addEventListener('ended',function(){jsNext(true)});
-    jsAudio.addEventListener('error',function(){if(jsCur){toast('Gaana load nahi hua, agla try karo');jsNext(true)}});
+    jsAudio.addEventListener('error',function(){if(jsCur){jsAlt(jsCur)}});
     jsAudio.addEventListener('timeupdate',function(){if(jsCur&&!seekDragging)updateSeekUI(jsAudio.currentTime,jsAudio.duration||0)});
     jsAudio.addEventListener('loadedmetadata',function(){if(jsCur&&!seekDragging)updateSeekUI(jsAudio.currentTime,jsAudio.duration||0)});
   }
@@ -703,26 +703,84 @@ function jsPrev(){
   }
   toast('Pichla gaana nahi hai');
 }
-var JS_SOURCES=[
-  function(q){return 'https://saavn.sumit.co/api/search/songs?query='+encodeURIComponent(q)+'&limit=20'},
-  function(q){return 'https://saavn.dev/api/search/songs?query='+encodeURIComponent(q)+'&limit=20'},
-  function(q){return 'https://api.allorigins.win/raw?url='+encodeURIComponent('https://saavn.sumit.co/api/search/songs?query='+encodeURIComponent(q)+'&limit=20')},
-  function(q){return 'https://api.allorigins.win/raw?url='+encodeURIComponent('https://saavn.dev/api/search/songs?query='+encodeURIComponent(q)+'&limit=20')}
+/* ===== Multi-source music search: ek API fail ho to dusri se mil jaye ===== */
+function jsEsc(t){return String(t==null?'':t).replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function jsFetchJson(u,ms){
+  var c=window.AbortController?new AbortController():null;
+  var t=setTimeout(function(){if(c)c.abort()},ms||9000);
+  return fetch(u,c?{signal:c.signal}:undefined).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()}).catch(function(e){clearTimeout(t);throw e});
+}
+function jsSaavnList(d){
+  var r=(d&&d.data&&(d.data.results||d.data))||[];
+  if(!r.map)return [];
+  return r.map(jsFromResult).filter(function(x){return x.url});
+}
+function jsAudiusList(d){
+  var r=(d&&d.data)||[];if(!r.map)return [];
+  return r.filter(function(x){return x&&x.id&&x.is_streamable!==false}).map(function(x){
+    var ar=x.artwork||{};
+    return {id:'au'+x.id,url:'https://api.audius.co/v1/tracks/'+x.id+'/stream?app_name=Aditube',title:jsEsc(x.title||'Gaana'),image:ar['480x480']||ar['150x150']||'',artist:jsEsc(x.user&&x.user.name||'')};
+  });
+}
+function jsItunesList(d){
+  var r=(d&&d.results)||[];if(!r.map)return [];
+  return r.filter(function(x){return x&&x.previewUrl}).map(function(x){
+    return {id:'it'+x.trackId,url:x.previewUrl,title:jsEsc(x.trackName||'Gaana'),image:(x.artworkUrl100||'').replace('100x100','600x600'),artist:jsEsc(x.artistName||''),pv:1};
+  });
+}
+function jsEnc(q){return encodeURIComponent(q)}
+var JS_MAIN=[
+  {k:'saavn',p:jsSaavnList,u:function(q){return 'https://saavn.sumit.co/api/search/songs?query='+jsEnc(q)+'&limit=20'}},
+  {k:'saavn',p:jsSaavnList,u:function(q){return 'https://saavn.dev/api/search/songs?query='+jsEnc(q)+'&limit=20'}},
+  {k:'saavn',p:jsSaavnList,u:function(q){return 'https://api.allorigins.win/raw?url='+jsEnc('https://saavn.sumit.co/api/search/songs?query='+jsEnc(q)+'&limit=20')}},
+  {k:'saavn',p:jsSaavnList,u:function(q){return 'https://api.allorigins.win/raw?url='+jsEnc('https://saavn.dev/api/search/songs?query='+jsEnc(q)+'&limit=20')}},
+  {k:'saavn',p:jsSaavnList,u:function(q){return 'https://corsproxy.io/?url='+jsEnc('https://saavn.sumit.co/api/search/songs?query='+jsEnc(q)+'&limit=20')}}
 ];
-function jsTry(q,n){
-  if(n>=JS_SOURCES.length){jsSearching=false;toast('Search fail hui, internet check karo');return}
-  fetch(JS_SOURCES[n](q))
-    .then(function(r){if(!r.ok)throw 0;return r.json()})
-    .then(function(d){
-      jsSearching=false;
-      var results=(d&&d.data&&(d.data.results||d.data))||[];
-      if(!results.length){toast('Kuch nahi mila, doosra naam try karo');return}
-      jsResults=results.map(jsFromResult);jsRenderResults(q);
-    }).catch(function(){jsTry(q,n+1)});
+var JS_BACKUP=[
+  {k:'audius',p:jsAudiusList,u:function(q){return 'https://api.audius.co/v1/tracks/search?query='+jsEnc(q)+'&limit=15&app_name=Aditube'}},
+  {k:'itunes',p:jsItunesList,u:function(q){return 'https://itunes.apple.com/search?term='+jsEnc(q)+'&media=music&entity=song&country=IN&limit=20'}}
+];
+/* list ke sab source ek saath chalte hain, jis me pehle gaane mile wahi jeetta hai */
+function jsFirst(list,q){
+  return new Promise(function(res,rej){
+    var left=list.length,done=false;
+    list.forEach(function(pr){
+      jsFetchJson(pr.u(q)).then(function(d){
+        var r=pr.p(d);if(!r.length)throw 0;
+        r.forEach(function(x){x.src=pr.k});
+        if(!done){done=true;res(r)}
+      }).catch(function(){if(--left===0&&!done)rej()});
+    });
+  });
+}
+/* backup sources ke sab results jod do (Audius pehle, iTunes baad me) */
+function jsAll(list,q){
+  return Promise.all(list.map(function(pr){
+    return jsFetchJson(pr.u(q)).then(function(d){var r=pr.p(d);r.forEach(function(x){x.src=pr.k});return r}).catch(function(){return []});
+  })).then(function(a){return [].concat.apply([],a)});
 }
 function jsSearch(q){
   if(jsSearching)return;jsSearching=true;toast('Dhoondh rahe hain...');
-  jsTry(q,0);
+  jsFirst(JS_MAIN,q)
+    .catch(function(){toast('Dusre source me dhoondh rahe hain...');return jsAll(JS_BACKUP,q)})
+    .then(function(r){
+      jsSearching=false;
+      if(!r||!r.length){toast('Kuch nahi mila. Naam badal ke try karo ya internet check karo');return}
+      jsResults=r;jsRenderResults(q);
+    }).catch(function(){jsSearching=false;toast('Search fail hui, internet check karo')});
+}
+/* gaana play na ho to usi naam se dusre source me dhoondh ke chala do */
+function jsAlt(p){
+  if(!p||p.alt){toast('Gaana load nahi hua, agla try karo');jsNext(true);return}
+  toast('Ye source nahi chala, dusra try kar rahe hain...');
+  var q=(p.title+' '+String(p.artist||'').split(',')[0]).replace(/<[^>]*>/g,'').trim();
+  jsFirst(JS_MAIN,q).catch(function(){return jsAll(JS_BACKUP,q)}).then(function(r){
+    var n=null;
+    (r||[]).forEach(function(x){if(!n&&x.url&&x.url!==p.url)n=x});
+    if(!jsCur||jsCur!==p)return;
+    if(!n){toast('Gaana load nahi hua, agla try karo');jsNext(true);return}
+    n.alt=1;jsPlayItem(n,p.title);
+  }).catch(function(){if(jsCur===p){toast('Gaana load nahi hua, agla try karo');jsNext(true)}});
 }
 function jsRenderResults(q){
   tab='search';
@@ -730,7 +788,7 @@ function jsRenderResults(q){
   var v=document.getElementById('view');v.className='tab-search';
   var h='<h2>"'+q+'" ke liye gaane &nbsp;<a href="#" id="jsClear" style="color:var(--ac);font-weight:600;text-decoration:none">&larr; Wapas</a></h2><div class="grid">';
   jsResults.forEach(function(s,n){
-    h+='<div class="item"><div class="th" data-jn="'+n+'"><img src="'+(s.image||'')+'" alt=""></div><div class="t" data-jn="'+n+'">'+s.title+(s.artist?' <span style="color:var(--mut);font-weight:400">&middot; '+s.artist+'</span>':'')+'</div></div>';
+    h+='<div class="item"><div class="th" data-jn="'+n+'"><img src="'+(s.image||'')+'" alt=""></div><div class="t" data-jn="'+n+'">'+s.title+(s.artist?' <span style="color:var(--mut);font-weight:400">&middot; '+s.artist+'</span>':'')+(s.pv?' <span style="color:var(--ac);font-weight:600;font-size:.8em">&middot; 30s preview</span>':(s.src==='audius'?' <span style="color:var(--ac);font-weight:600;font-size:.8em">&middot; Audius</span>':''))+'</div></div>';
   });
   h+='</div>';v.innerHTML=h;
   v.querySelectorAll('[data-jn]').forEach(function(el){
