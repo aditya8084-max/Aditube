@@ -637,6 +637,7 @@ function jsEl(){
     jsAudio=new Audio();jsAudio.preload='auto';jsAudio.setAttribute('playsinline','');
     jsAudio.addEventListener('play',function(){jsPlaying=true;jsUserPaused=false;jsKeepOn();dbg('JS play');if(jsCur){document.getElementById('c-pp').textContent='Pause';jsSession(jsCur);setState('playing')}});
     jsAudio.addEventListener('pause',function(){if(jsSwitching||jsAudio.ended)return;jsUserPaused=true;jsKeepOff();dbg('JS pause');jsPlaying=false;if(jsCur){document.getElementById('c-pp').textContent='Play';setState('paused')}});
+    jsAudio.addEventListener('playing',function(){if(jsCur){jsCur.tries=0;jsCur._rt=0}});
     jsAudio.addEventListener('ended',function(){dbg('JS gaana khatam, agla');jsNext(true)});
     jsAudio.addEventListener('error',function(){dbg('JS audio error '+(jsAudio.error?jsAudio.error.code:''));if(jsCur){jsAlt(jsCur)}});
     jsAudio.addEventListener('timeupdate',function(){if(jsCur&&!seekDragging)updateSeekUI(jsAudio.currentTime,jsAudio.duration||0);jsPre()});
@@ -649,20 +650,28 @@ function jsKick(p){
   if(!p||!p.url)return false;
   if(typeof gst==='function'&&gst())return false;
   var a=jsEl();jsSwitching=true;
-  try{if(a._u!==p.url){a.src=p.url;a._u=p.url}}catch(e){}
+  try{var u=jsSrc(p);if(a._u!==u){a.src=u;a._u=u}}catch(e){}
   var pr=a.play();if(pr&&pr.catch)pr.catch(function(e){dbg('JS play roka gaya: '+(e&&e.name))});
   dbg('JS agla: '+(p.title||''));
   try{if('mediaSession' in navigator)navigator.mediaSession.playbackState='playing'}catch(e){}
   setTimeout(function(){jsSwitching=false},800);
   return true;
 }
+var jsBlobs={},jsBlobBusy={};
+function jsSrc(p){return jsBlobs[p.id]||p.url}
+function jsFetchBlob(p){
+  if(!p||!p.url||!p.id||jsBlobs[p.id]||jsBlobBusy[p.id])return;
+  jsBlobBusy[p.id]=1;
+  fetch(p.url).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){
+    if(b&&b.size>0){jsBlobs[p.id]=URL.createObjectURL(b);dbg('JS agla gaana download ho gaya: '+p.title)}
+  }).catch(function(){dbg('JS agla gaana pehle se download nahi ho paya')}).then(function(){delete jsBlobBusy[p.id]});
+}
 function jsPre(){
-  var a=jsAudio;
-  if(!a||!jsCur||!isFinite(a.duration)||a.duration-a.currentTime>25)return;
-  var nx=jsQueue[jsQueueIdx+1];
-  if(!nx||!nx.url||jsPreId===nx.id)return;
-  jsPreId=nx.id;
-  try{if(!jsPreA)jsPreA=new Audio();jsPreA.preload='auto';jsPreA.src=nx.url;jsPreA.load()}catch(e){}
+  if(!jsCur||jsPreId===jsCur.id)return;
+  jsPreId=jsCur.id;
+  var keepIds={};keepIds[jsCur.id]=1;
+  for(var k=1;k<=2;k++){var nx=jsQueue[jsQueueIdx+k];if(nx&&nx.id){keepIds[nx.id]=1;jsFetchBlob(nx)}}
+  Object.keys(jsBlobs).forEach(function(id){if(!keepIds[id]){try{URL.revokeObjectURL(jsBlobs[id])}catch(e){}delete jsBlobs[id]}});
 }
 function jsBestUrl(s){
   var dl=s.downloadUrl;
@@ -713,7 +722,7 @@ function jsPlayItem(p,title){
   yl.style.display='none';
   try{if(keep)keep.pause()}catch(e){}
   jsCur=p;var a=jsEl();
-  if(a._u!==p.url){a.src=p.url;a._u=p.url}
+  jsPreId=null;{var u2=jsSrc(p);if(a._u!==u2){a.src=u2;a._u=u2}}
   jsSwitching=true;setTimeout(function(){jsSwitching=false},800);
   a.play().catch(function(){toast('Play dabao')});
   jsSession(p);
@@ -800,18 +809,36 @@ function jsSearch(q){
       jsResults=r;jsRenderResults(q);
     }).catch(function(){jsSearching=false;toast('Search fail hui, internet check karo')});
 }
-/* gaana play na ho to usi naam se dusre source me dhoondh ke chala do */
+/* gaana load na ho: pehle dusre source me dhoondo; net na ho to gaane skip karne ki jagah ruk ke dobara try karo */
+function jsRetryOrSkip(p){
+  if(jsCur!==p||p._rt)return;
+  p.tries=(p.tries||0)+1;
+  if(p.tries<=8){
+    p._rt=1;dbg('JS net/load nahi, '+p.tries+'/8 dobara try 6 sec baad');
+    setTimeout(function(){
+      p._rt=0;
+      if(jsCur!==p||jsUserPaused)return;
+      var a=jsEl();a._u=null;jsKick(p);
+    },6000);
+    return;
+  }
+  toast('Gaana load nahi hua, agla try karo');p.tries=0;jsNext(true);
+}
+window.addEventListener('online',function(){
+  try{if(jsCur&&jsAudio&&jsAudio.error&&!jsUserPaused){jsCur._rt=0;jsAudio._u=null;dbg('JS net wapas aaya');jsKick(jsCur)}}catch(e){}
+});
 function jsAlt(p){
-  if(!p||p.alt){toast('Gaana load nahi hua, agla try karo');jsNext(true);return}
-  toast('Ye source nahi chala, dusra try kar rahe hain...');
+  if(!p)return;
+  if(p.alt||p._rt){jsRetryOrSkip(p);return}
   var q=(p.title+' '+String(p.artist||'').split(',')[0]).replace(/<[^>]*>/g,'').trim();
   jsFirst(JS_MAIN,q).catch(function(){return jsAll(JS_BACKUP,q)}).then(function(r){
     var n=null;
     (r||[]).forEach(function(x){if(!n&&x.url&&x.url!==p.url)n=x});
     if(!jsCur||jsCur!==p)return;
-    if(!n){toast('Gaana load nahi hua, agla try karo');jsNext(true);return}
+    if(!n){jsRetryOrSkip(p);return}
+    toast('Dusre source se chala rahe hain');
     n.alt=1;jsPlayItem(n,p.title);
-  }).catch(function(){if(jsCur===p){toast('Gaana load nahi hua, agla try karo');jsNext(true)}});
+  }).catch(function(){jsRetryOrSkip(p)});
 }
 function jsRenderResults(q){
   tab='search';
