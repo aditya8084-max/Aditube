@@ -366,7 +366,7 @@ document.addEventListener('visibilitychange',function(){
 
 function playItem(p,title){
   var pl=document.getElementById('player'),fr=document.getElementById('frame'),yl=document.getElementById('c-yt');
-  jsCur=null;try{jsEl().pause()}catch(e){}
+  jsCur=null;jsKeepOff();try{jsEl().pause()}catch(e){}
   if(p.sp){
     if(yt&&yt.destroy){try{yt.destroy()}catch(e){}yt=null}
     pending=null;cur=null;keepPlay();
@@ -401,7 +401,7 @@ function playItem(p,title){
 }
 function close_(){
   spCur=null;spCtl=null;
-  jsCur=null;try{if(jsAudio)jsAudio.pause()}catch(e){}
+  jsCur=null;jsKeepOff();try{if(jsAudio)jsAudio.pause()}catch(e){}
   if(yt&&yt.destroy){try{yt.destroy()}catch(e){}}
   yt=null;pending=null;cur=null;
   document.getElementById('frame').innerHTML='';
@@ -622,14 +622,23 @@ function spSession(){
 /* ===== JIOSAAVN: Bollywood/Hindi gaane search + play ===== */
 var JS_API='https://saavn.sumit.co/api';
 var jsAudio=null,jsCur=null,jsPlaying=false,jsResults=[],jsSearching=false;
-var jsQueue=[],jsQueueIdx=-1,jsSwitching=false,jsPreId=null,jsPreA=null;
+var jsQueue=[],jsQueueIdx=-1,jsSwitching=false,jsPreId=null,jsPreA=null,jsKeepA=null,jsUserPaused=false;
+/* gaane ke saath ek khamosh loop bhi chalta rehta hai: do gaano ke beech page 'audio band' nahi dikhta,
+   isliye screen off me Android page ko sulata nahi aur agla gaana chal jata hai */
+function jsKeepOn(){
+  try{
+    if(!jsKeepA){jsKeepA=new Audio(silentWav());jsKeepA.loop=true;jsKeepA.setAttribute('playsinline','')}
+    var pr=jsKeepA.play();if(pr&&pr.catch)pr.catch(function(){dbg('keep-alive start nahi hua')});
+  }catch(e){}
+}
+function jsKeepOff(){try{if(jsKeepA)jsKeepA.pause()}catch(e){}}
 function jsEl(){
   if(!jsAudio){
     jsAudio=new Audio();jsAudio.preload='auto';jsAudio.setAttribute('playsinline','');
-    jsAudio.addEventListener('play',function(){jsPlaying=true;if(jsCur){document.getElementById('c-pp').textContent='Pause';jsSession(jsCur);setState('playing')}});
-    jsAudio.addEventListener('pause',function(){if(jsSwitching||jsAudio.ended)return;jsPlaying=false;if(jsCur){document.getElementById('c-pp').textContent='Play';setState('paused')}});
-    jsAudio.addEventListener('ended',function(){jsNext(true)});
-    jsAudio.addEventListener('error',function(){if(jsCur){jsAlt(jsCur)}});
+    jsAudio.addEventListener('play',function(){jsPlaying=true;jsUserPaused=false;jsKeepOn();dbg('JS play');if(jsCur){document.getElementById('c-pp').textContent='Pause';jsSession(jsCur);setState('playing')}});
+    jsAudio.addEventListener('pause',function(){if(jsSwitching||jsAudio.ended)return;jsUserPaused=true;jsKeepOff();dbg('JS pause');jsPlaying=false;if(jsCur){document.getElementById('c-pp').textContent='Play';setState('paused')}});
+    jsAudio.addEventListener('ended',function(){dbg('JS gaana khatam, agla');jsNext(true)});
+    jsAudio.addEventListener('error',function(){dbg('JS audio error '+(jsAudio.error?jsAudio.error.code:''));if(jsCur){jsAlt(jsCur)}});
     jsAudio.addEventListener('timeupdate',function(){if(jsCur&&!seekDragging)updateSeekUI(jsAudio.currentTime,jsAudio.duration||0);jsPre()});
     jsAudio.addEventListener('loadedmetadata',function(){if(jsCur&&!seekDragging)updateSeekUI(jsAudio.currentTime,jsAudio.duration||0)});
   }
@@ -641,9 +650,10 @@ function jsKick(p){
   if(typeof gst==='function'&&gst())return false;
   var a=jsEl();jsSwitching=true;
   try{if(a._u!==p.url){a.src=p.url;a._u=p.url}}catch(e){}
-  var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});
+  var pr=a.play();if(pr&&pr.catch)pr.catch(function(e){dbg('JS play roka gaya: '+(e&&e.name))});
+  dbg('JS agla: '+(p.title||''));
   try{if('mediaSession' in navigator)navigator.mediaSession.playbackState='playing'}catch(e){}
-  setTimeout(function(){jsSwitching=false},2000);
+  setTimeout(function(){jsSwitching=false},800);
   return true;
 }
 function jsPre(){
@@ -704,7 +714,7 @@ function jsPlayItem(p,title){
   try{if(keep)keep.pause()}catch(e){}
   jsCur=p;var a=jsEl();
   if(a._u!==p.url){a.src=p.url;a._u=p.url}
-  jsSwitching=true;setTimeout(function(){jsSwitching=false},2000);
+  jsSwitching=true;setTimeout(function(){jsSwitching=false},800);
   a.play().catch(function(){toast('Play dabao')});
   jsSession(p);
 }
@@ -713,7 +723,7 @@ function jsNext(force){
   if(jsQueueIdx>=0&&jsQueueIdx<jsQueue.length-1){
     jsQueueIdx++;var nx=jsQueue[jsQueueIdx];jsKick(nx);add({js:nx},nx.title);return;
   }
-  if(jsAudio&&jsAudio.ended){jsPlaying=false;try{document.getElementById('c-pp').textContent='Play';setState('paused')}catch(e){}}
+  if(jsAudio&&jsAudio.ended){jsKeepOff();jsPlaying=false;try{document.getElementById('c-pp').textContent='Play';setState('paused')}catch(e){}}
   if(force)toast('List me aur gaana nahi hai');
 }
 function jsPrev(){
@@ -822,6 +832,12 @@ function jsRenderResults(q){
   });
   document.getElementById('jsClear').onclick=function(e){e.preventDefault();setTab('recent')};
 }
+/* watchdog: agar 'ended' event miss ho jaye to bhi agla gaana chalao */
+setInterval(function(){
+  try{
+    if(jsCur&&jsAudio&&jsAudio.ended&&!jsSwitching&&!jsUserPaused){dbg('JS watchdog: agla');jsNext(true)}
+  }catch(e){}
+},1500);
 /* ===== Seek bar (gaana aage-peeche khisakane ki line) ===== */
 var seekDragging=false;
 function fmtTime(s){if(!isFinite(s)||s<0)s=0;s=Math.floor(s);var m=Math.floor(s/60),ss=s%60;return m+':'+(ss<10?'0':'')+ss}
