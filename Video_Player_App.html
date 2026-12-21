@@ -2597,6 +2597,7 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
   function shelfHtml(l){return'<div class="ytshelf"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v11h3v9l7-12h-4l4-8Z"/></svg>Shorts</h2><div class="ytsh">'+l.map(scard).join("")+"</div></div>"}
   function render(src){
     feed.className=job.sh?"shg":"";
+    items.forEach(function(v){if(!v.live&&((v.dur>0&&v.dur<=180)||/#shorts?\b/i.test(v.title||"")))v.sh=true});
     var sh=items.filter(function(v){return v.sh}),main=items.filter(function(v){return!v.sh}),h="";
     if(src)$("ytSrc").textContent="Videos "+src+" se aaye hain";
     if(job.sh){
@@ -2606,7 +2607,7 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
       if(l.length>shown)h+='<button class="ytmore" id="ytMore">Aur dikhao</button>';
     }else{
       if(!items.length){feed.innerHTML='<div class="ytmsg"><b>Koi video nahi mila</b>Dusra naam try karo.</div>';return}
-      var shl=job.t==="trend"?shelf:sh,at=Math.min(3,main.length);
+      var sid={},shl=sh.concat(job.t==="trend"?shelf:[]).filter(function(v){if(sid[v.id])return false;sid[v.id]=1;return true}),at=Math.min(3,main.length);
       main.slice(0,shown).forEach(function(v,i){if(i===at&&shl.length>=3)h+=shelfHtml(shl);h+=card(v)});
       if(shl.length>=3&&main.slice(0,shown).length<=at)h+=shelfHtml(shl);
       if(main.length>shown)h+='<button class="ytmore" id="ytMore">Aur dikhao</button>';
