@@ -456,7 +456,7 @@ body.yton main{display:none}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v37</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath dekho aur suno"></button></header>
+<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v39</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath dekho aur suno"></button></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, gaane ka naam likho (Bollywood), ya cricket / movie likho" inputmode="url" autocomplete="off">
@@ -2685,23 +2685,24 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
   }
   /* Short wahi jo khada (vertical) ho: YouTube se video ka size poochte hain */
   function shapeAll(r){
-    var c=ld("adi_yt_shape2",{});
-    var jobs=r.items.map(function(v){
-      if(v.live||!(v.dur>0&&v.dur<=180))return null;
-      /* <=60s ya #shorts / isShort = Short. oEmbed sirf 61-180s wale ko Short bana sakta hai, kisi Short ko lambi video nahi banata */
-      var base=!!(v.sh||v.dur<=60||/#shorts?\b/i.test(v.title||""));
-      v.sh=base;
-      if(v.dur<=60)return null;
-      if(c[v.id]===1){v.sh=true;return null}
-      if(v.id in c)return null;
-      var ask=fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+v.id))
-        .then(function(x){return x.json()}).then(function(d){if(d.width&&d.height){var t=d.height>d.width;c[v.id]=t?1:0;if(t)v.sh=true}});
-      var wait=new Promise(function(ok){setTimeout(ok,3000)});
-      return Promise.race([ask.catch(function(){}),wait]);
+    var c=ld("adi_yt_shape3",{}),todo=[],n=0,end=Date.now()+8000;
+    r.items.forEach(function(v){
+      if(v.live||v.dur>180){v.sh=false;return}
+      /* oEmbed jawab na de tabhi ye andaza */
+      var guess=!!(v.sh&&/#shorts?\b/i.test(v.title||""));
+      v.sh=v.id in c?c[v.id]===1:guess;
+      if(!(v.id in c))todo.push(v);
     });
-    return Promise.all(jobs).then(function(){
-      var k=Object.keys(c);k.slice(0,Math.max(0,k.length-600)).forEach(function(x){delete c[x]});
-      sv("adi_yt_shape2",c);return r;
+    function work(){
+      if(n>=todo.length||Date.now()>end)return Promise.resolve();
+      var v=todo[n++];
+      return tmo("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+v.id),3000)
+        .then(function(d){if(d.width&&d.height){v.sh=d.height>d.width;c[v.id]=v.sh?1:0}}).catch(function(){}).then(work);
+    }
+    var w=[];for(var i=0;i<8;i++)w.push(work());
+    return Promise.all(w).then(function(){
+      var k=Object.keys(c);k.slice(0,Math.max(0,k.length-1500)).forEach(function(x){delete c[x]});
+      sv("adi_yt_shape3",c);return r;
     });
   }
   /* Shorts: jo aap dekhte ho usi jaise Hindi Shorts pehle, baaki "hindi shorts" ke */
@@ -2712,22 +2713,30 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
   function shortsFeed(){
     var hist=ld("adi_yt_watch",[]),watched={},pool=hist.slice(0,15),jobs=[];
     hist.forEach(function(x){watched[x.id]=1});
+    jobs=pool.splice(0,2).map(function(x){return{t:"search",q:x.q+" shorts",like:1}});
     while(pool.length&&jobs.length<4)jobs.push({t:"search",q:pool.splice(Math.random()*pool.length|0,1)[0].q+" shorts",like:1});
     if(jobs.length){jobs.push({t:"search",q:"trending shorts"})}
     else{jobs.push({t:"search",q:job.q||"hindi shorts"});jobs.push({t:"search",q:"#shorts viral"})}
+    var more=["hindi comedy","dance","status","funny","bhojpuri","haryanvi song","cricket","motivation","food","gaming"];
+    while(jobs.length<10&&more.length)jobs.push({t:"search",q:more.splice(Math.random()*more.length|0,1)[0]+" shorts"});
     return Promise.all(jobs.map(function(x){return fetchJob(x).then(function(r){return{r:r,like:!!x.like}}).catch(function(){return null})})).then(function(rs){
       var ids={},all=[],src="";
       rs.forEach(function(o){if(!o)return;src=o.r.src;o.r.items.forEach(function(v){if(ids[v.id])return;ids[v.id]=1;v.like=o.like;all.push(v)})});
       if(!all.length)throw 0;
-      all.forEach(function(v){v.rank=Math.random()-(v.like?0.7:0)+(watched[v.id]?1.5:0)});
+      var fresh=all.filter(function(v){return !watched[v.id]});if(fresh.length)all=fresh;
+      var old=ld("adi_yt_seen",{});
+      all.forEach(function(v){v.rank=(old[v.id]||0)+Math.random()-(v.like?0.7:0)});
       all.sort(function(a,b){return a.rank-b.rank});
+      all.slice(0,8).forEach(function(v){old[v.id]=(old[v.id]||0)+1});
+      var k=Object.keys(old);k.slice(0,Math.max(0,k.length-400)).forEach(function(x){delete old[x]});
+      sv("adi_yt_seen",old);
       return{items:all,src:src};
     });
   }
   function load(){
     var my=++reqId;shown=PAGE;skel();$("ytSrc").textContent="";
     $("ytHd").textContent=job.t==="trend"?"":(job.sh&&ld("adi_yt_watch",[]).length?"Aapke dekhne ke hisaab se Shorts":"\u201c"+job.q+"\u201d ke results");
-    loadedAt=Date.now();(job.sh?shortsFeed():homeJob(job)).then(shapeAll).then(function(r){if(my!==reqId)return;items=r.items;render(r.src);if(job.t==="trend"&&!shelf.length)fetchJob({t:"search",q:"hindi shorts"}).then(function(r2){shelf=r2.items.filter(function(v){return v.sh}).slice(0,14);if(my===reqId&&job.t==="trend")render()}).catch(function(){})}).catch(function(){if(my===reqId)fail()});
+    loadedAt=Date.now();(job.sh?shortsFeed():homeJob(job)).then(shapeAll).then(function(r){if(my!==reqId)return;items=job.sh?r.items.filter(function(v){return v.sh}):r.items;if(job.sh&&!items.length){fail();return}shown=job.sh?40:PAGE;render(r.src);if(job.t==="trend"&&!shelf.length)fetchJob({t:"search",q:"hindi shorts"}).then(function(r2){shelf=r2.items.filter(function(v){return v.sh}).slice(0,14);if(my===reqId&&job.t==="trend")render()}).catch(function(){})}).catch(function(){if(my===reqId)fail()});
   }
   function chips(){
     var c=$("ytChips");c.innerHTML="";
@@ -2743,7 +2752,7 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
     if(!(v&&v.sh)){play(id);return}
     var seen={},l=list.filter(function(x){if(seen[x.id]||!x.sh)return false;seen[x.id]=1;return true});
     var i=l.map(function(x){return x.id}).indexOf(id);
-    window.shortsOpen(l.slice(i).concat(l.slice(0,i)),function(){return fetchJob({t:"search",q:myShortQ()||((job.sh&&job.q?job.q:"hindi funny shorts")+" "+["new","viral","trending","comedy","status"][Math.random()*5|0])}).then(shapeAll).then(function(r){return r.items.filter(function(x){return x.sh})})});
+    window.shortsOpen(l.slice(i).concat(l.slice(0,i)),function(){return shortsFeed().then(shapeAll).then(function(r){return r.items.filter(function(x){return x.sh})})});
   }
   feed.addEventListener("click",function(e){var c=e.target.closest(".ytc");if(c&&c.dataset.id)openCard(c.dataset.id)});
   feed.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("ytc")){e.preventDefault();openCard(e.target.dataset.id)}});
@@ -2764,7 +2773,7 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
     $("tabYt").className="on";
     document.body.classList.add("yton");pane.classList.add("on");
     if(!inited){inited=true;chips();load()}
-    else if(job.t==="trend"&&Date.now()-loadedAt>30000){load();pane.scrollTop=0}
+    else if((job.t==="trend"||job.sh)&&Date.now()-loadedAt>30000){load();pane.scrollTop=0}
   }
   window.adiWatch=function(id,title){
     var q=String(title||"").split(/[|#(\[]| - /)[0].replace(/[^\p{L}\p{M}\p{N} ]/gu," ").replace(/\s+/g," ").trim().split(" ").slice(0,6).join(" ");
@@ -2791,7 +2800,7 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
   function cmd(f){var i=cur&&cur.querySelector('iframe');if(i)i.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:''}),'*')}
   function off(sl){var i=sl.querySelector('iframe');if(i)i.remove()}
   function on(sl){
-    if(cur===sl)return;if(cur)off(cur);cur=sl;paused=false;note(sl);
+    if(cur===sl)return;if(cur)off(cur);cur=sl;paused=false;setTimeout(function(){if(cur===sl)note(sl)},3000);
     var id=sl.dataset.id,f=document.createElement('iframe');
     f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
     f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
