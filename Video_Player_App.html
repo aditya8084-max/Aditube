@@ -402,6 +402,20 @@ body.yton main{display:none}
 .ytmsg b{display:block;color:var(--tx);font-size:16px;margin-bottom:6px}
 .ytmsg button,.ytmore{margin-top:14px;padding:11px 22px;border-radius:999px;background:var(--grad);color:#2a0b1a;font-weight:800;font-size:14px}
 .ytmore{grid-column:1/-1;justify-self:center;background:var(--s1);color:var(--tx);border:1px solid var(--line)}
+
+.ytshelf{grid-column:1/-1;padding:4px 0 8px}
+.ytshelf h2{display:flex;align-items:center;gap:8px;font-size:17px;margin:0 14px 10px}
+.ytshelf h2 svg{width:22px;height:22px;fill:#ff3b5c}
+.ytsh{display:flex;gap:10px;overflow-x:auto;padding:0 14px 6px;scrollbar-width:none}
+.ytsh::-webkit-scrollbar{display:none}
+.ytsh .yts{flex:none;width:150px}
+.yts{position:relative;aspect-ratio:9/16;border-radius:14px;overflow:hidden;background:var(--s2)}
+.yts img{width:100%;height:100%;object-fit:cover;display:block}
+.ytsl{position:absolute;left:0;right:0;bottom:0;padding:28px 10px 10px;background:linear-gradient(transparent,#000000d9)}
+.ytsl h3{font-family:inherit;font-size:13px;font-weight:700;line-height:1.3;margin:0;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ytsl p{font-size:11.5px;color:#ffffffc0;margin-top:3px}
+#ytFeed.shg{grid-template-columns:repeat(2,1fr);gap:10px;padding:10px 14px}
+@media (min-width:620px){#ytFeed.shg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
 #ytSrc{padding:0 14px;text-align:center;font-size:11.5px;color:var(--mut)}
 </style>
 </head>
@@ -409,7 +423,7 @@ body.yton main{display:none}
 <header><div class="logo"></div><h1>Aditube</h1><span class="ver">v33</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath dekho aur suno"></button></header>
 <main>
   <div class="bar">
-    <input id="url" placeholder="Link paste karo, gaane ka naam likho (Bollywood), ya youtube / spotify / instagram likho" inputmode="url" autocomplete="off">
+    <input id="url" placeholder="Link paste karo, gaane ka naam likho (Bollywood), ya cricket / movie likho" inputmode="url" autocomplete="off">
     <button class="pst" id="paste">Paste</button>
     <button class="go" id="play">Play</button>
   </div>
@@ -458,15 +472,8 @@ body.yton main{display:none}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5-5-5Zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9Z"/></svg>
       <input id="ytQ" type="search" placeholder="YouTube video dhoondo ya link paste karo" autocomplete="off" enterkeyhint="search">
       <button id="ytClr" aria-label="Saaf karo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg></button>
-      <button id="ytGear" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.9 7.9 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.9 7.9 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5L19.4 13ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"/></svg></button>
     </div>
     <div class="ytchips" id="ytChips" role="tablist"></div>
-  </div>
-  <div id="ytSet">
-    <b style="color:var(--tx)">Zyada bharosemand search ke liye (optional)</b><br>
-    Apna free YouTube Data API key yahan daalo. Bina key ke app Piped aur Invidious ke free servers se videos laata hai, jo kabhi kabhi band ho jaate hain.
-    <input id="ytKey" type="password" placeholder="YouTube API key" autocomplete="off">
-    <div class="row"><button id="ytKeySave">Save karo</button><button class="alt" id="ytKeyDel">Hata do</button></div>
   </div>
   <div id="ytHd"></div>
   <div id="ytFeed"></div>
@@ -593,12 +600,19 @@ window.onYouTubeIframeAPIReady=function(){
 };
 function startPlayer(p){
   var f=document.getElementById('frame');
-  f.innerHTML='<div id="ytp"></div>';
-  var vars={autoplay:1,playsinline:1,rel:0,modestbranding:1};
-  var cfg={host:'https://www.youtube-nocookie.com',width:'100%',height:'100%',playerVars:vars,events:{onReady:onYtReady,onStateChange:onYtState,onError:onYtErr}};
-  if(p.id)cfg.videoId=p.id;
-  if(p.list){vars.listType='playlist';vars.list=p.list}
-  try{yt=new YT.Player('ytp',cfg)}catch(e){yt=null;plainFrame(p)}
+  f.innerHTML='';
+  var ifr=document.createElement('iframe');
+  ifr.id='ytp';
+  /* popups band: video ke upar ke suggestion card dabane par m.youtube.com na khule */
+  ifr.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
+  ifr.setAttribute('allow','accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen');
+  ifr.setAttribute('allowfullscreen','');
+  ifr.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+  ifr.style.cssText='width:100%;height:100%;border:0;display:block';
+  var og='';try{if(location.protocol.indexOf('http')===0)og='&origin='+encodeURIComponent(location.origin)}catch(e){}
+  ifr.src=embedUrl(p)+'&enablejsapi=1'+og;
+  f.appendChild(ifr);
+  try{yt=new YT.Player(ifr,{events:{onReady:onYtReady,onStateChange:onYtState,onError:onYtErr}})}catch(e){yt=null;plainFrame(p)}
 }
 function plainFrame(p){
   document.getElementById('frame').innerHTML='<iframe src="'+embedUrl(p)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
@@ -749,8 +763,8 @@ document.getElementById('siteClose').onclick=function(){closeSite();if(history.s
 function go(){
   var inp=document.getElementById('url');
   var q=inp.value.trim().toLowerCase().replace(/\s+/g,'');
-  var homes={spotify:'https://open.spotify.com/',youtube:'https://m.youtube.com/',youtubemusic:'https://music.youtube.com/',ytmusic:'https://music.youtube.com/',instagram:'https://www.instagram.com/',insta:'https://www.instagram.com/',cricket:'https://v2.mwsguy.com/p/cricket-v2.html',sports:'https://v2.mwsguy.com/p/sports.html',vipcinema:'https://www.mwsguy.fun/p/vip-cinema-v3.html',movie:'https://www.mwsguy.fun/p/home.html',rail:'https://railjournal.in/Railradar.php',train:'https://railjournal.in/Railradar.php'};
-  if(homes[q]){inp.value='';inp.blur();var ext={spotify:1,youtube:1,youtubemusic:1,ytmusic:1,instagram:1,insta:1};if(ext[q]){window.open(homes[q],'_blank','noopener')}else{openSite(homes[q])}return}
+  var homes={cricket:'https://v2.mwsguy.com/p/cricket-v2.html',sports:'https://v2.mwsguy.com/p/sports.html',vipcinema:'https://www.mwsguy.fun/p/vip-cinema-v3.html',movie:'https://www.mwsguy.fun/p/home.html',rail:'https://railjournal.in/Railradar.php',train:'https://railjournal.in/Railradar.php'};
+  if(homes[q]){inp.value='';inp.blur();var ext={};if(ext[q]){window.open(homes[q],'_blank','noopener')}else{openSite(homes[q])}return}
   if(/^https?:\/\/\S+\.m3u8(\?\S*)?$/i.test(inp.value.trim())&&window.tvOpenUrl){var mu=inp.value.trim();inp.value='';inp.blur();window.tvOpenUrl(mu);return}
   var p=parse(inp.value);
   if(p){inp.value='';inp.blur();add(p);return}
@@ -2451,7 +2465,7 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
 (function(){
   var PIPED=["https://pipedapi.kavin.rocks","https://pipedapi.adminforge.de","https://api.piped.private.coffee"];
   var INV=["https://inv.nadeko.net","https://yewtu.be","https://invidious.nerdvpn.de"];
-  var CH=[{n:"Sab",t:1},{n:"Music",q:"latest hindi songs"},{n:"Gaming",q:"gaming india"},{n:"News",q:"hindi news live"},{n:"Podcasts",q:"hindi podcast"},{n:"UPSC",q:"UPSC strategy hindi"},{n:"SSC",q:"SSC CGL preparation"},{n:"JEE",q:"JEE preparation tips"},{n:"Comedy",q:"hindi comedy"},{n:"Movies",q:"hindi movie scenes"}];
+  var CH=[{n:"Sab",t:1},{n:"Shorts",q:"hindi shorts",sh:1},{n:"Music",q:"latest hindi songs"},{n:"Gaming",q:"gaming india"},{n:"News",q:"hindi news live"},{n:"Podcasts",q:"hindi podcast"},{n:"UPSC",q:"UPSC strategy hindi"},{n:"SSC",q:"SSC CGL preparation"},{n:"JEE",q:"JEE preparation tips"},{n:"Comedy",q:"hindi comedy"},{n:"Movies",q:"hindi movie scenes"}];
   var PAGE=18;
   function $(i){return document.getElementById(i)}
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]})}
@@ -2467,8 +2481,8 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
   function dur(x){x=Math.floor(x||0);var h=Math.floor(x/3600),m=Math.floor(x%3600/60),q=x%60;return(h?h+":"+(m<10?"0":""):"")+m+":"+(q<10?"0":"")+q}
 
   /* ---- data sources ---- */
-  function nP(d){var m=/[?&]v=([\w-]{11})/.exec(d.url||"");if(!m||d.isShort)return null;return{id:m[1],title:d.title,ch:d.uploaderName,av:d.uploaderAvatar,ok:d.uploaderVerified,views:d.views,ago:d.uploadedDate,dur:d.duration,live:d.duration===-1,th:d.thumbnail}}
-  function nI(d){if(!d.videoId||(d.type&&d.type!=="video"))return null;var th=d.videoThumbnails&&d.videoThumbnails[0]&&d.videoThumbnails[0].url;return{id:d.videoId,title:d.title,ch:d.author,views:d.viewCount,ago:d.publishedText,dur:d.lengthSeconds,live:!!d.liveNow,th:th}}
+  function nP(d){var m=/[?&]v=([\w-]{11})/.exec(d.url||"");if(!m)return null;return{id:m[1],sh:!!d.isShort||(d.duration>0&&d.duration<=60),title:d.title,ch:d.uploaderName,av:d.uploaderAvatar,ok:d.uploaderVerified,views:d.views,ago:d.uploadedDate,dur:d.duration,live:d.duration===-1,th:d.thumbnail}}
+  function nI(d){if(!d.videoId||(d.type&&d.type!=="video"))return null;var th=d.videoThumbnails&&d.videoThumbnails[0]&&d.videoThumbnails[0].url;return{id:d.videoId,sh:d.lengthSeconds>0&&d.lengthSeconds<=60,title:d.title,ch:d.author,views:d.viewCount,ago:d.publishedText,dur:d.lengthSeconds,live:!!d.liveNow,th:th}}
   function req(h,j){
     var enc=encodeURIComponent,u,f;
     if(h.k==="p"){u=j.t==="trend"?h.b+"/trending?region=IN":h.b+"/search?q="+enc(j.q)+"&filter=videos";f=function(d){return(Array.isArray(d)?d:(d&&d.items)||[]).map(nP)}}
@@ -2504,14 +2518,14 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
   }
   function viaKey(j,key){
     var API="https://www.googleapis.com/youtube/v3/",enc=encodeURIComponent;
-    function map(a){return a.map(function(v){var sn=v.snippet||{};return{id:v.id,title:sn.title,ch:sn.channelTitle,views:v.statistics?+v.statistics.viewCount:-1,ago:ago(sn.publishedAt),dur:iso(v.contentDetails&&v.contentDetails.duration),live:sn.liveBroadcastContent==="live",th:sn.thumbnails&&(sn.thumbnails.medium||sn.thumbnails.default||{}).url}}).filter(function(v){return v.id&&v.title})}
+    function map(a){return a.map(function(v){var sn=v.snippet||{};return{id:v.id,title:sn.title,ch:sn.channelTitle,views:v.statistics?+v.statistics.viewCount:-1,ago:ago(sn.publishedAt),dur:iso(v.contentDetails&&v.contentDetails.duration),live:sn.liveBroadcastContent==="live",th:sn.thumbnails&&(sn.thumbnails.medium||sn.thumbnails.default||{}).url}}).filter(function(v){return v.id&&v.title}).map(function(v){v.sh=v.dur>0&&v.dur<=60;return v})}
     var p=j.t==="trend"
       ?tmo(API+"videos?part=snippet,contentDetails,statistics&chart=mostPopular&regionCode=IN&maxResults=30&key="+key,8000).then(function(d){return map(d.items||[])})
       :tmo(API+"search?part=id&type=video&maxResults=30&regionCode=IN&q="+enc(j.q)+"&key="+key,8000).then(function(d){var ids=(d.items||[]).map(function(x){return x.id&&x.id.videoId}).filter(Boolean).join(",");if(!ids)return[];return tmo(API+"videos?part=snippet,contentDetails,statistics&id="+ids+"&key="+key,8000).then(function(d2){return map(d2.items||[])})});
     return p.then(function(o){if(!o.length)throw 0;return{t:Date.now(),items:o,src:"YouTube API"}});
   }
   function fetchJob(j){
-    var ck="adi_yt_c_"+(j.t==="trend"?"trend":j.q.toLowerCase()),c=ld(ck,null);
+    var ck="adi_yt_c2_"+(j.t==="trend"?"trend":j.q.toLowerCase()),c=ld(ck,null);
     if(c&&c.items&&Date.now()-c.t<1200000)return Promise.resolve(c);
     var key=ld("adi_yt_key",""),p=key?viaKey(j,key).catch(function(){return viaInst(j)}):viaInst(j);
     return p.then(function(r){sv(ck,r);return r});
@@ -2526,27 +2540,41 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
     var badge=v.live?'<span class="ytd live">LIVE</span>':(v.dur>0?'<span class="ytd">'+dur(v.dur)+"</span>":"");
     return'<article class="ytc" tabindex="0" role="button" data-id="'+esc(v.id)+'" aria-label="'+esc(v.title)+'"><div class="ytth"><img src="'+th+'" data-fb="'+esc(v.th||"")+'" alt="" loading="lazy">'+badge+'</div><div class="ytmeta"><div class="yta">'+av+'</div><div class="ytt"><h3>'+esc(v.title)+"</h3><p>"+meta+"</p></div></div></article>";
   }
+  var shelf=[];
+  function scard(v){return'<article class="ytc yts" tabindex="0" role="button" data-id="'+esc(v.id)+'" aria-label="'+esc(v.title)+'"><img src="https://i.ytimg.com/vi/'+esc(v.id)+'/hqdefault.jpg" data-fb="'+esc(v.th||"")+'" alt="" loading="lazy"><div class="ytsl"><h3>'+esc(v.title)+"</h3><p>"+cnt(v.views)+"</p></div></article>"}
+  function shelfHtml(l){return'<div class="ytshelf"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v11h3v9l7-12h-4l4-8Z"/></svg>Shorts</h2><div class="ytsh">'+l.map(scard).join("")+"</div></div>"}
   function render(src){
-    if(!items.length){feed.innerHTML='<div class="ytmsg"><b>Koi video nahi mila</b>Dusra naam try karo.</div>';return}
-    var h="";items.slice(0,shown).forEach(function(v){h+=card(v)});
-    if(items.length>shown)h+='<button class="ytmore" id="ytMore">Aur dikhao</button>';
-    feed.innerHTML=h;
+    feed.className=job.sh?"shg":"";
+    var sh=items.filter(function(v){return v.sh}),main=items.filter(function(v){return!v.sh}),h="";
     if(src)$("ytSrc").textContent="Videos "+src+" se aaye hain";
+    if(job.sh){
+      var l=sh.length?sh:items;
+      if(!l.length){feed.innerHTML='<div class="ytmsg"><b>Koi Short nahi mila</b>Thodi der baad try karo.</div>';return}
+      l.slice(0,shown).forEach(function(v){h+=scard(v)});
+      if(l.length>shown)h+='<button class="ytmore" id="ytMore">Aur dikhao</button>';
+    }else{
+      if(!items.length){feed.innerHTML='<div class="ytmsg"><b>Koi video nahi mila</b>Dusra naam try karo.</div>';return}
+      var shl=job.t==="trend"?shelf:sh,at=Math.min(3,main.length);
+      main.slice(0,shown).forEach(function(v,i){if(i===at&&shl.length>=3)h+=shelfHtml(shl);h+=card(v)});
+      if(shl.length>=3&&main.slice(0,shown).length<=at)h+=shelfHtml(shl);
+      if(main.length>shown)h+='<button class="ytmore" id="ytMore">Aur dikhao</button>';
+    }
+    feed.innerHTML=h;
     var m=$("ytMore");if(m)m.onclick=function(){shown+=PAGE;render()};
   }
   function fail(){
-    feed.innerHTML='<div class="ytmsg"><b>Videos load nahi hue</b>Internet check karo. Free servers kabhi kabhi band hote hain. Agar ye file kisi app ke andar khuli hai to use Chrome me kholo. Pakka chalne ke liye upar gear me apna free YouTube API key daal sakte ho.<br><button id="ytRetry">Dobara try karo</button></div>';
+    feed.innerHTML='<div class="ytmsg"><b>Videos load nahi hue</b>Internet check karo. Free servers kabhi kabhi band hote hain. Agar ye file kisi app ke andar khuli hai to use Chrome me kholo.<br><button id="ytRetry">Dobara try karo</button></div>';
     $("ytRetry").onclick=load;
   }
   function load(){
     var my=++reqId;shown=PAGE;skel();$("ytSrc").textContent="";
     $("ytHd").textContent=job.t==="trend"?"":"\u201c"+job.q+"\u201d ke results";
-    fetchJob(job).then(function(r){if(my!==reqId)return;items=r.items;render(r.src)}).catch(function(){if(my===reqId)fail()});
+    fetchJob(job).then(function(r){if(my!==reqId)return;items=r.items;render(r.src);if(job.t==="trend"&&!shelf.length)fetchJob({t:"search",q:"hindi shorts"}).then(function(r2){shelf=r2.items.filter(function(v){return v.sh}).slice(0,14);if(my===reqId&&job.t==="trend")render()}).catch(function(){})}).catch(function(){if(my===reqId)fail()});
   }
   function chips(){
     var c=$("ytChips");c.innerHTML="";
     CH.forEach(function(x,i){var b=document.createElement("button");b.textContent=x.n;b.setAttribute("role","tab");if(i===chipI)b.className="on";
-      b.onclick=function(){chipI=i;$("ytQ").value="";$("ytClr").style.display="none";job=x.t?{t:"trend"}:{t:"search",q:x.q};chips();load()};c.appendChild(b)});
+      b.onclick=function(){chipI=i;$("ytQ").value="";$("ytClr").style.display="none";job=x.t?{t:"trend"}:{t:"search",q:x.q,sh:x.sh};chips();load()};c.appendChild(b)});
   }
   function play(id){
     var p=(typeof parse==="function")?parse("https://www.youtube.com/watch?v="+id):null;
@@ -2564,9 +2592,6 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
   $("ytQ").addEventListener("keydown",function(e){if(e.key==="Enter")search()});
   $("ytQ").addEventListener("input",function(){$("ytClr").style.display=this.value?"grid":"none"});
   $("ytClr").onclick=function(){$("ytQ").value="";this.style.display="none";$("ytQ").focus()};
-  $("ytGear").onclick=function(){$("ytSet").classList.toggle("on");$("ytKey").value=ld("adi_yt_key","")?"\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022":""};
-  $("ytKeySave").onclick=function(){var k=$("ytKey").value.trim();if(k&&k.indexOf("\u2022")<0){sv("adi_yt_key",k);if(typeof toast==="function")toast("Key save ho gayi");$("ytSet").classList.remove("on");load()}};
-  $("ytKeyDel").onclick=function(){try{localStorage.removeItem("adi_yt_key")}catch(e){}$("ytKey").value="";if(typeof toast==="function")toast("Key hata di");$("ytSet").classList.remove("on")};
 
   function show(){
     if(window.tvHide)tvHide();
