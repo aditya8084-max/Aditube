@@ -319,7 +319,6 @@ body.rotlock{overflow:hidden}
 body.rotlock nav,body.rotlock #mini,body.rotlock #ltTap{display:none!important}
 #rotX{display:none;position:fixed;z-index:99;top:10px;left:50%;transform:translateX(-50%) rotate(90deg);align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:#0b0710cc;backdrop-filter:blur(10px);border:1px solid #ffffff30;color:#fff;font-weight:700;font-size:13px}
 body.rotlock #rotX{display:flex}
-#player.ytm .seekwrap{display:flex}
 .seekwrap{gap:12px}
 .seekwrap span{font-weight:700;color:var(--tx);opacity:.85;min-width:40px}
 #seek{height:8px;cursor:pointer;touch-action:none}
@@ -328,6 +327,30 @@ body.rotlock #rotX{display:flex}
 #seek::-moz-range-thumb{width:20px;height:20px;box-shadow:0 0 0 4px #ff5c8344,0 3px 10px #000a}
 #seek:disabled{cursor:default}
 @media (prefers-reduced-motion:reduce){#seek::-webkit-slider-thumb{transition:none}}
+
+/* ===== Live TV pro controls ===== */
+#tvScreen{cursor:pointer;touch-action:manipulation}
+#tvCtl{position:absolute;left:0;right:0;bottom:0;z-index:3;padding:26px 12px 8px;background:linear-gradient(transparent,#000000d9);opacity:0;pointer-events:none;transition:opacity .22s;cursor:default}
+#tvScreen.ui #tvCtl{opacity:1;pointer-events:auto}
+#tvScreen:not(.air) #tvCtl{display:none}
+.tvrow{display:flex;align-items:center;gap:8px}
+.tvrow+.tvrow{margin-top:2px}
+.tvrow .sp{flex:1}
+#tvTm{font-size:12px;font-weight:800;min-width:46px;text-align:right;font-variant-numeric:tabular-nums;color:#fff}
+#tvSeek{flex:1;appearance:none;-webkit-appearance:none;height:6px;border-radius:999px;background:#ffffff40;outline:none;cursor:pointer;touch-action:none;margin:10px 0}
+#tvSeek::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #ff5c8350,0 2px 8px #000a;transition:transform .15s}
+#tvSeek:active::-webkit-slider-thumb{transform:scale(1.25)}
+#tvSeek::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff;box-shadow:0 0 0 4px #ff5c8350}
+#tvSeek:disabled{cursor:default;opacity:.55}
+.tvcb{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:none;color:#fff;padding:0}
+.tvcb svg{width:22px;height:22px;fill:currentColor}
+.tvcb:disabled{opacity:.4}
+.tvcb:active{background:#ffffff25}
+.tvlv{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:#ffffff24;color:#ffffffb0;font-size:11.5px;font-weight:800;letter-spacing:.4px}
+.tvlv u{width:7px;height:7px;border-radius:50%;background:#9aa;display:block}
+.tvlv.on{color:#fff}
+.tvlv.on u{background:#ff3b5c;animation:pulse 1.8s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){#tvCtl,#tvSeek::-webkit-slider-thumb,.tvlv.on u{transition:none;animation:none}}
 </style>
 </head>
 <body>
@@ -344,8 +367,19 @@ body.rotlock #rotX{display:flex}
 <section id="tvPane" aria-label="Live TV">
   <div class="tvstick">
     <div id="tvScreen">
-      <video id="tvVideo" controls playsinline autoplay></video>
+      <video id="tvVideo" playsinline autoplay></video>
       <div id="tvOv"><div><div class="tvic"></div><b>Live TV</b>Neeche se koi channel chuno</div></div>
+      <div id="tvCtl">
+        <div class="tvrow"><input type="range" id="tvSeek" min="0" max="1000" value="1000" aria-label="Aage peeche karo"><span id="tvTm">LIVE</span></div>
+        <div class="tvrow">
+          <button class="tvcb" id="tvPP" aria-label="Play ya pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg></button>
+          <button class="tvcb" id="tvMute" aria-label="Awaaz band ya chalu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg></button>
+          <button class="tvlv on" id="tvLv" aria-label="Live par jao"><u></u>LIVE</button>
+          <span class="sp"></span>
+          <button class="tvcb" id="tvRot" aria-label="Rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg></button>
+          <button class="tvcb" id="tvFs" aria-label="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
+        </div>
+      </div>
     </div>
     <div id="tvNow">
       <div class="pim ini" id="tvPim">TV</div>
@@ -355,8 +389,6 @@ body.rotlock #rotX{display:flex}
         <button class="tvib" id="tvPrev" aria-label="Pichla channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
         <button class="tvib" id="tvNext" aria-label="Agla channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6z"/></svg></button>
         <button class="tvib" id="tvFav" aria-label="Favourite me jodo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.1C.7 8.8 2 5 5.6 4.2 8 3.7 10 5 12 7.5 14 5 16 3.7 18.4 4.2 22 5 23.3 8.8 22 11.9 19.5 16.4 12 21 12 21Z"/></svg></button>
-        <button class="tvib" id="tvRot" aria-label="Rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg></button>
-        <button class="tvib" id="tvFs" aria-label="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
       </div>
     </div>
   </div>
@@ -1311,6 +1343,7 @@ async function clock(){
 function ttl(){var e=$('ptitle');return(e&&e.textContent)||''}
 function snap(){
   try{
+    if(window.TVS&&TVS.on()){var tc=TVS.cur();return{k:'tv:'+TVS.key(),tv:tc,t:tc.name,p:TVS.playing(),pos:(Date.now()-TVS.t0())/1000}}
     if(jsCur){var a=jsEl();return{k:'js:'+jsCur.id,js:{id:jsCur.id,url:jsCur.url,title:jsCur.title,image:jsCur.image||'',artist:jsCur.artist||''},t:jsCur.title,p:!a.paused&&!a.ended,pos:a.currentTime||0}}
     if(cur&&yt&&yt.getPlayerState&&yt.getCurrentTime){
       var vd=yt.getVideoData&&yt.getVideoData(),vid=(vd&&vd.video_id)||cur.id,s=yt.getPlayerState();
@@ -1323,7 +1356,7 @@ function snap(){
 function hPub(chg,s){
   s=s||snap();if(!s)return;
   var o={k:s.k,t:s.t||'',p:!!s.p,pos:Math.round(s.pos*100)/100,at:srv(),q:chg?++LT.q:LT.q};
-  if(s.js)o.js=s.js;if(s.yt)o.yt=s.yt;
+  if(s.js)o.js=s.js;if(s.yt)o.yt=s.yt;if(s.tv)o.tv=s.tv;
   LT.last=o;
   fb('/music/'+LT.code+'/st','PUT',o).catch(function(){});
 }
@@ -1340,6 +1373,7 @@ function hTick(){
   else if(srv()-L.at>10000)hPub(false,s);
 }
 function hSoon(){setTimeout(hTick,150)}
+window.ltPoke=hSoon;
 function hookHost(){
   if(LT.hooked)return;LT.hooked=true;
   try{var a=jsEl();['play','pause','seeked','ended','loadedmetadata'].forEach(function(ev){a.addEventListener(ev,hSoon)})}catch(e){}
@@ -1401,6 +1435,8 @@ function gLoop(){
         if(Math.abs(yt.getCurrentTime()-t)>1.5&&now-LT.lastSeek>3000){yt.seekTo(t,true);LT.lastSeek=now}
       }
       LT.stuck=(st.p&&!pl)?LT.stuck+1:0;
+    }else if(st.k.indexOf('tv:')===0){
+      if(st.tv&&window.TVS)TVS.follow(st.tv,st.p);
     }
   }catch(e){}
   var tp=$('ltTap');
@@ -1491,6 +1527,7 @@ addEventListener('pagehide',function(){
 /* ---- guest se alag gaana/seek roko ---- */
 var O={add:add,play:playItem,js:jsPlayItem,jn:jsNext,jp:jsPrev,sn:spNext,sp:spPrev};
 function gst(){return LT.on&&!LT.isHost}
+window.ltGuest=gst;
 function blk(){toast('Aap @'+LT.host+' ke session me ho. Gaana wahi chalayega.')}
 add=function(){if(gst()){blk();return}return O.add.apply(this,arguments)};
 playItem=function(){if(gst()){blk();return}return O.play.apply(this,arguments)};
@@ -2145,8 +2182,9 @@ render();
     }
     tryNext();
   }
-  function play(c){
-    cur=c;sv("adi_tv_last",c);syncNow();
+  function play(c,force){
+    if(!force&&window.ltGuest&&ltGuest()){if(typeof toast==="function")toast("Aap dost ke session me ho. Channel host hi badlega.");return}
+    cur=c;t0=Date.now();want=true;$("tvScreen").classList.add("air");if(window.ltPoke)ltPoke();sv("adi_tv_last",c);syncNow();
     var my=++tok;
     destroy();pauseOthers();
     msg(esc(c.name)+" chal raha hai\u2026",true);
@@ -2154,7 +2192,7 @@ render();
     try{pane.scrollTo({top:0,behavior:"smooth"})}catch(e){pane.scrollTop=0}
     function fail(){
       if(my!==tok)return;
-      bad[c.url]=1;render();setLive(false);
+      bad[c.url]=1;want=false;render();setLive(false);if(window.ltPoke)ltPoke();
       if($("tvSkip").classList.contains("on")){msg(esc(c.name)+" nahi chal raha. Agla channel try ho raha hai\u2026",true);skipT=setTimeout(function(){step(1,true)},1800)}
       else msg("Ye stream band ya region-blocked ho sakti hai. Dusra channel chuno.",false,esc(c.name)+" nahi chal raha");
     }
@@ -2207,7 +2245,7 @@ render();
     pane.classList.remove("on");
     document.body.classList.remove("tvon");
     $("tabTv").className="";
-    tok++;destroy();if(window.rotOff)rotOff();
+    tok++;destroy();$("tvScreen").classList.remove("air","ui");if(window.rotOff)rotOff();
     try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
   }
   window.tvOpenUrl=function(u){
@@ -2245,6 +2283,59 @@ render();
   }
   $("tvGo").onclick=goUrl;
   $("tvUrl").addEventListener("keydown",function(e){if(e.key==="Enter")goUrl()});
+  /* ---- Live TV pro controls + Watch Together ---- */
+  var t0=t0||Date.now(),want=want||false;
+  var scr=$("tvScreen"),seek=$("tvSeek"),drag=false,hideT=null,lastF=0,ICO={
+    play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+    pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>',
+    vol:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>',
+    mut:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>'};
+  function ft(x){x=Math.max(0,Math.floor(x||0));var h=Math.floor(x/3600),m=Math.floor(x%3600/60),q=x%60;return(h?h+":"+(m<10?"0":""):"")+m+":"+(q<10?"0":"")+q}
+  function lock(){return !!(window.ltGuest&&ltGuest())}
+  function arm(){scr.classList.add("ui");clearTimeout(hideT);if(!video.paused)hideT=setTimeout(function(){if(!drag)scr.classList.remove("ui")},3200)}
+  function win(){var r=video.seekable,a=0,b=0;try{if(r&&r.length){a=r.start(0);b=r.end(r.length-1)}}catch(e){}return{s:a,e:b}}
+  function bg(p,b){return"linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/"+p+"% 100% no-repeat,linear-gradient(#ffffff66,#ffffff66) 0 0/"+Math.max(p,b)+"% 100% no-repeat,#ffffff40"}
+  function upd(){
+    if(!pane.classList.contains("on"))return;
+    var L=lock(),w=win(),span=w.e-w.s,isLive=!isFinite(video.duration)||!video.duration,cT=video.currentTime||0;
+    var pp=$("tvPP"),want_=video.paused?"play":"pause";
+    if(pp.dataset.s!==want_){pp.dataset.s=want_;pp.innerHTML=ICO[want_]}
+    var mu=$("tvMute"),mk=video.muted?"mut":"vol";if(mu.dataset.s!==mk){mu.dataset.s=mk;mu.innerHTML=ICO[mk]}
+    pp.disabled=L;
+    var ok=span>8;seek.disabled=L||!ok;
+    var behind=Math.max(0,w.e-cT),atLive=isLive&&(!ok||behind<6);
+    $("tvLv").classList.toggle("on",atLive);$("tvLv").style.display=isLive?"":"none";
+    if(!drag){
+      var p=ok?Math.min(100,Math.max(0,(cT-w.s)/span*100)):100,bf=0;
+      try{if(video.buffered.length&&ok)bf=Math.min(100,(video.buffered.end(video.buffered.length-1)-w.s)/span*100)}catch(e){}
+      seek.value=Math.round(p*10);seek.style.background=bg(p,bf);
+      $("tvTm").textContent=isLive?(atLive?"LIVE":"-"+ft(behind)):ft(cT)+" / "+ft(video.duration);
+    }
+  }
+  setInterval(upd,400);
+  seek.addEventListener("input",function(){drag=true;var w=win(),p=seek.value/10;seek.style.background=bg(p,p);$("tvTm").textContent=isFinite(video.duration)&&video.duration?ft(seek.value/1000*video.duration):"-"+ft(w.e-(w.s+seek.value/1000*(w.e-w.s)));arm()});
+  seek.addEventListener("change",function(){var w=win();if(lock()){drag=false;return}if(w.e-w.s>0)video.currentTime=w.s+seek.value/1000*(w.e-w.s);drag=false;arm()});
+  $("tvPP").onclick=function(){if(lock())return;if(video.paused){want=true;var r=video.play();if(r&&r.catch)r.catch(function(){})}else{want=false;video.pause()}arm()};
+  $("tvMute").onclick=function(){video.muted=!video.muted;arm()};
+  $("tvLv").onclick=function(){var w=win();if(w.e)video.currentTime=Math.max(w.s,w.e-1);var r=video.play();if(r&&r.catch)r.catch(function(){});arm()};
+  scr.addEventListener("click",function(e){if(e.target.closest("#tvCtl"))return;if(scr.classList.contains("ui")&&!video.paused){scr.classList.remove("ui");clearTimeout(hideT)}else arm()});
+  $("tvCtl").addEventListener("click",arm);
+  ["play","pause","playing"].forEach(function(ev){video.addEventListener(ev,function(){if(window.ltPoke)ltPoke();arm()})});
+  window.TVS={
+    on:function(){return pane.classList.contains("on")&&!!cur},
+    cur:function(){return{name:cur.name||"",url:cur.url||"",logo:cur.logo||"",group:cur.group||""}},
+    key:function(){var h=0,u=cur.url;for(var i=0;i<u.length;i++)h=(h*31+u.charCodeAt(i))|0;return String(h>>>0)},
+    t0:function(){return t0},
+    playing:function(){return !video.paused||(want&&video.readyState<2)},
+    follow:function(d,p){
+      var now=Date.now();
+      if(!cur||cur.url!==d.url){if(now-lastF>6000){lastF=now;show();play({name:d.name,url:d.url,logo:d.logo,group:d.group},true)}return}
+      if(!pane.classList.contains("on"))show();
+      if(video.readyState<2)return;
+      if(p&&video.paused){want=true;var r=video.play();if(r&&r.catch)r.catch(function(){msg("Host ke saath judne ke liye yahan tap karo.",false,"Play dabao");ov.style.pointerEvents="auto";ov.onclick=function(){ov.style.pointerEvents="none";video.play().catch(function(){})}})}
+      else if(!p&&!video.paused){want=false;video.pause()}
+    }
+  };
 })();
 </script>
 
@@ -2270,10 +2361,6 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
     var sk=g('seek'),ok=false;
     try{
       if(jsCur){var a=jsEl();seekBuf=a.duration&&a.buffered&&a.buffered.length?a.buffered.end(a.buffered.length-1)/a.duration*100:0}
-      else if(!spCur&&!pl.classList.contains('spm')&&yt&&yt.getDuration&&yt.getDuration()>0){
-        ok=true;seekBuf=(yt.getVideoLoadedFraction()||0)*100;
-        if(!seekDragging)updateSeekUI(yt.getCurrentTime(),yt.getDuration());
-      }
     }catch(e){}
     pl.classList.toggle('ytm',ok);
     if(!seekDragging)sk.style.background=seekBg(sk.value/10);
