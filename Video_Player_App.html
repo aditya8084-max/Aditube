@@ -144,7 +144,7 @@ nav button.on:before{background:#2a0b1a}
 #siteBar button{background:var(--s2);color:var(--tx);border-radius:999px;padding:9px 14px;font-size:14px;font-weight:600}
 #siteTitle{flex:1;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #siteFrame{flex:1 1 0;min-height:0;width:100%;-webkit-overflow-scrolling:touch;border:0;background:#0b0710;touch-action:auto}
-/* ===== Dosto ke saath suno ===== */
+/* ===== Dosto ke saath dekho aur suno ===== */
 .toast{z-index:60}
 .ltmini{flex:none;width:38px;height:38px;border-radius:50%;background:var(--s1);border:1px solid var(--line);color:var(--tx);font-size:17px;display:grid;place-items:center;position:relative;padding:0}
 .ltmini.on{border-color:var(--ac1);box-shadow:0 0 0 3px #ff5c8333}
@@ -314,6 +314,7 @@ body.tvon main{display:none}
 .rotb{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;background:var(--s1);border:1px solid var(--line);color:var(--tx);display:grid;place-items:center;padding:0}
 .rotb svg,#rotX svg{width:18px;height:18px;fill:currentColor}
 #player.spm .rotb{display:none}
+#player:not(.spm) .ctl{display:none}
 .rotfs{position:fixed!important;top:0!important;left:100%!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;aspect-ratio:auto!important;transform-origin:left top!important;transform:rotate(90deg)!important;z-index:95!important;background:#000!important;box-shadow:none!important}
 body.rotlock{overflow:hidden}
 body.rotlock nav,body.rotlock #mini,body.rotlock #ltTap{display:none!important}
@@ -354,7 +355,7 @@ body.rotlock #rotX{display:flex}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v33</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath suno"></button></header>
+<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v33</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath dekho aur suno"></button></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, gaane ka naam likho (Bollywood), ya youtube / spotify / instagram likho" inputmode="url" autocomplete="off">
@@ -1528,7 +1529,7 @@ addEventListener('pagehide',function(){
 var O={add:add,play:playItem,js:jsPlayItem,jn:jsNext,jp:jsPrev,sn:spNext,sp:spPrev};
 function gst(){return LT.on&&!LT.isHost}
 window.ltGuest=gst;
-function blk(){toast('Aap @'+LT.host+' ke session me ho. Gaana wahi chalayega.')}
+function blk(){toast('Aap @'+LT.host+' ke session me ho. Host jo chalayega wahi chalega.')}
 add=function(){if(gst()){blk();return}return O.add.apply(this,arguments)};
 playItem=function(){if(gst()){blk();return}return O.play.apply(this,arguments)};
 jsPlayItem=function(){if(gst()){blk();return}return O.js.apply(this,arguments)};
@@ -1553,12 +1554,12 @@ function ui(){
   if(b){
     b.className='ltbtn'+(LT.on?' on':'');
     if(!LT.on){
-      b.innerHTML='<span class="lti">'+IC_USERS+'</span><span class="ltt"><b>Dosto ke saath suno</b><small>Ek hi samay par, sab ke phone me</small></span><span class="ltc">'+IC_CHEV+'</span>';
+      b.innerHTML='<span class="lti">'+IC_USERS+'</span><span class="ltt"><b>Dosto ke saath dekho aur suno</b><small>Ek hi samay par, sab ke phone me</small></span><span class="ltc">'+IC_CHEV+'</span>';
     }else{
       var us=Object.keys(LT.members).filter(memOn);if(us.indexOf(ME)<0&&ME)us.unshift(ME);
       us.sort(function(a,c){return(c===LT.host)-(a===LT.host)});
       var av=us.slice(0,4).map(function(u){return'<i style="background:'+hue(u)+'">'+esc((nm(u)[0]||'?').toUpperCase())+'</i>'}).join('')+(us.length>4?'<i class="more">+'+(us.length-4)+'</i>':'');
-      b.innerHTML='<span class="ltav">'+av+'</span><span class="ltt"><b>'+(LT.isHost?'Aap host ho':esc(nm(LT.host))+' ke saath')+'</b><small>'+n+(n>1?' log sun rahe hain':' log')+' \u00B7 Code '+esc(LT.code)+'</small></span><span class="ltlive"><u></u>LIVE</span>';
+      b.innerHTML='<span class="ltav">'+av+'</span><span class="ltt"><b>'+(LT.isHost?'Aap host ho':esc(nm(LT.host))+' ke saath')+'</b><small>'+n+(n>1?' log saath me hain':' log')+' \u00B7 Code '+esc(LT.code)+'</small></span><span class="ltlive"><u></u>LIVE</span>';
     }
   }
   if(h){h.className='ltmini'+(LT.on?' on':'');h.innerHTML=IC_USERS+(LT.on&&n>1?'<b>'+n+'</b>':'')}
@@ -1567,7 +1568,7 @@ function ui(){
 }
 function build(){
   sheet=document.createElement('div');sheet.id='ltSheet';
-  sheet.innerHTML='<div class="ltp" role="dialog" aria-modal="true" aria-label="Dosto ke saath suno"><div class="lth"><h3>Dosto ke saath suno</h3><button class="ltx" id="ltClose" aria-label="Band karo">✕</button></div><div id="ltBody"></div></div>';
+  sheet.innerHTML='<div class="ltp" role="dialog" aria-modal="true" aria-label="Dosto ke saath dekho aur suno"><div class="lth"><h3>Dosto ke saath dekho aur suno</h3><button class="ltx" id="ltClose" aria-label="Band karo">✕</button></div><div id="ltBody"></div></div>';
   document.body.appendChild(sheet);
   sheet.addEventListener('click',onClick);
   sheet.addEventListener('input',function(e){if(e.target.id==='ltQ')drawList()});
@@ -1583,17 +1584,17 @@ async function loadDir(){
 }
 function frame(){
   var p=$('ltBody');if(!p)return;
-  if(!ME){p.innerHTML='<p class="ltmut">Saath me sunne ke liye pehle AdiHub me login karo, phir AdiHub se Aditube kholo.</p>';return}
+  if(!ME){p.innerHTML='<p class="ltmut">Saath me dekhne ya sunne ke liye pehle AdiHub me login karo, phir AdiHub se Aditube kholo.</p>';return}
   if(!LT.on){
-    p.innerHTML='<p class="ltmut">Ek hi samay par sab ke phone me same gaana baje. Aap host ho: play, pause, seek aur gaana badalna sab dosto ke phone me saath chalega. Invite dost ko AdiHub me notification ki tarah jaata hai.</p>'
+    p.innerHTML='<p class="ltmut">Ek hi samay par sab ke phone me wahi video, gaana ya Live TV channel chale. Aap host ho: play, pause, seek aur badalna sab dosto ke phone me saath chalega. Invite dost ko AdiHub me notification ki tarah jaata hai.</p>'
      +'<button class="ltcta" id="ltNew">🎧 Session shuru karo</button>'
      +'<p class="ltmut" style="margin-top:22px">Ya dost ka code daalo</p>'
      +'<div style="display:flex;gap:8px;align-items:stretch"><input class="ltin" id="ltCode" maxlength="12" placeholder="K7P3QX" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:.16em;text-align:center;font-weight:800"><button class="ltcta ltgh" id="ltJoin" style="width:auto;padding:0 24px;margin-top:10px">Judo</button></div>'
-     +'<p class="ltmut">Spotify gaane sync nahi hote. Bollywood search (JioSaavn) aur YouTube video sync hote hain.</p>';
+     +'<p class="ltmut">Spotify gaane sync nahi hote. JioSaavn gaane, YouTube video aur Live TV channel sync hote hain.</p>';
     return;
   }
   p.innerHTML='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:10px"><span class="ltcode">'+esc(LT.code)+'</span><button class="ltgh ltsm" id="ltCopy">Code copy</button></div>'
-   +'<p class="ltmut">'+(LT.isHost?'Aap host ho. Jo aap chalaoge wahi sab sunenge.':'@'+esc(LT.host)+' host hai. Gaana wahi control karega, aap pause kar sakte ho.')+'</p>'
+   +'<p class="ltmut">'+(LT.isHost?'Aap host ho. Jo aap chalaoge wahi sab dekhenge ya sunenge.':'@'+esc(LT.host)+' host hai. Wahi sab control karega, aap pause kar sakte ho.')+'</p>'
    +'<div class="ltmem" id="ltMem"></div>'
    +'<p class="ltmut" style="margin-top:20px">Dost ko invite karo</p>'
    +'<input class="ltin" id="ltQ" placeholder="Username search karo" autocomplete="off" autocapitalize="none">'
@@ -1626,7 +1627,7 @@ async function onClick(e){
   if(t.closest('#ltJoin')){var v=$('ltCode').value,ok2=await joinCode(v);if(ok2){frame();loadDir()}return}
   if(t.closest('#ltCopy')){try{await navigator.clipboard.writeText(LT.code);toast('Code copy ho gaya')}catch(x){toast('Code: '+LT.code)}return}
   if(t.closest('#ltLeave')){
-    if(!confirm(LT.isHost?'Session band karna hai? Sab ka gaana ruk jayega.':'Session chhodna hai?'))return;
+    if(!confirm(LT.isHost?'Session band karna hai? Sab ka video ya gaana ruk jayega.':'Session chhodna hai?'))return;
     await ltLeave(false);frame();return;
   }
   var r=t.closest('.ltrow');if(r&&r.dataset.u)invite(r.dataset.u);
@@ -1661,7 +1662,7 @@ function showCard(v){
     card.innerHTML='<b></b><small></small><div><button class="ltgh" id="ltNo">Mana</button><button id="ltYes" style="background:var(--grad);color:#2a0b1a">🎧 Judo</button></div>';
     document.body.appendChild(card);
   }
-  card.querySelector('b').textContent='@'+v.f+(v.direct?' ke session me judo':' aapko saath me gaane sunne bula raha hai');
+  card.querySelector('b').textContent='@'+v.f+(v.direct?' ke session me judo':' aapko saath me dekhne ya sunne bula raha hai');
   card.querySelector('small').textContent=v.t?('Abhi: '+v.t):'';
   card.classList.add('on');
   try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
@@ -1851,7 +1852,7 @@ function plLoadRemote(id){
 
 /* ----- playlist chalana: poori list queue me, ek ke baad ek ----- */
 function plPlay(songs,idx,shuf){
-  if(window.__lt&&__lt.on&&!__lt.isHost){toast('Aap kisi ke session me ho. Gaana wahi chalayega.');return}
+  if(window.__lt&&__lt.on&&!__lt.isHost){toast('Aap kisi ke session me ho. Host jo chalayega wahi chalega.');return}
   var first=songs[idx],q=songs.filter(function(s){return s&&s.url});
   if(!q.length){toast('Is playlist me chalne layak gaana nahi hai');return}
   if(shuf){
