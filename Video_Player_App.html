@@ -450,7 +450,7 @@ body.yton main{display:none}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v34</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath dekho aur suno"></button></header>
+<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v35</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath dekho aur suno"></button></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, gaane ka naam likho (Bollywood), ya cricket / movie likho" inputmode="url" autocomplete="off">
@@ -2624,6 +2624,15 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
   /* Home: trending + koi ek random topic, aur jo pehle dikh chuke wo neeche */
   var loadedAt=0,TOPICS=["new hindi songs","bollywood movie trailer","hindi comedy video","cricket highlights","new telugu songs","punjabi songs new","tech review hindi","motivation hindi","food vlog india","travel vlog hindi","gk facts hindi","bhojpuri new song","web series hindi","science facts hindi","standup comedy hindi"];
   function homeJob(j){
+    if(j.sh){
+      var qs=[j.q,j.q+" #shorts","funny #shorts hindi","status #shorts","comedy #shorts india"];
+      return Promise.all(qs.map(function(q){return fetchJob({t:"search",q:q}).catch(function(){return null})})).then(function(rs){
+        var ids={},all=[],src="";
+        rs.forEach(function(r){if(!r)return;src=r.src;r.items.forEach(function(v){if(!ids[v.id]){ids[v.id]=1;all.push(v)}})});
+        if(!all.length)throw 0;
+        return{items:all,src:src};
+      });
+    }
     if(j.t!=="trend")return fetchJob(j);
     var none=function(){return null};
     function pick(){return{t:"search",q:TOPICS[Math.random()*TOPICS.length|0]}}
@@ -2648,12 +2657,13 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
   function shapeAll(r){
     var c=ld("adi_yt_shape3",{});
     var jobs=r.items.map(function(v){
-      v.sh=false;
+      var t0=v.title||"",guess=!/official\s*(music\s*)?(video|song)|full\s*(song|video)/i.test(t0)&&!!(v.sh||(v.dur>0&&v.dur<=60)||(v.dur>0&&v.dur<=180&&/#shorts?\b/i.test(t0)));
+      v.sh=guess;
       if(v.live||!(v.dur>0&&v.dur<=180))return null;
-      if(v.id in c){v.sh=!!c[v.id];return null}
+      if(c[v.id]){v.sh=true;return null}
       return new Promise(function(ok){
         var im=new Image(),t=setTimeout(ok,3000);
-        im.onload=function(){clearTimeout(t);v.sh=im.naturalHeight>im.naturalWidth;c[v.id]=v.sh?1:0;ok()};
+        im.onload=function(){clearTimeout(t);if(im.naturalHeight>im.naturalWidth){v.sh=true;c[v.id]=1}ok()};
         im.onerror=function(){clearTimeout(t);ok()};
         im.src="https://i.ytimg.com/vi/"+v.id+"/oardefault.jpg";
       });
