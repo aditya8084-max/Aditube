@@ -417,6 +417,20 @@ body.yton main{display:none}
 #ytFeed.shg{grid-template-columns:repeat(2,1fr);gap:10px;padding:10px 14px}
 @media (min-width:620px){#ytFeed.shg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
 #ytSrc{padding:0 14px;text-align:center;font-size:11.5px;color:var(--mut)}
+/* Videos tab: screen se bahar failne wala fix */
+#ytPane{overflow-x:hidden;min-width:0}
+#ytFeed{grid-template-columns:minmax(0,1fr)}
+#ytFeed>*{min-width:0;max-width:100%}
+#ytFeed.shg{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:620px){#ytFeed{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}#ytFeed.shg{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}}
+.frame{position:relative}
+#sug{position:absolute;inset:0;z-index:2;background:#140b1cf2;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:8px 10px;overflow:hidden}
+#sug .sgh{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+#sug .sgh button{width:30px;height:30px;border-radius:50%;background:var(--s2);color:var(--tx)}
+#sug .sgr{display:flex;gap:10px;overflow-x:auto;font-size:12px}
+#sug .sgr button{flex:none;width:136px;padding:0;background:none;color:var(--tx);text-align:left;font-size:11.5px;line-height:1.3}
+#sug .sgr img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;display:block;margin-bottom:4px}
+#sug .sgr span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 </head>
 <body>
@@ -615,7 +629,7 @@ function startPlayer(p){
   try{yt=new YT.Player(ifr,{events:{onReady:onYtReady,onStateChange:onYtState,onError:onYtErr}})}catch(e){yt=null;plainFrame(p)}
 }
 function plainFrame(p){
-  document.getElementById('frame').innerHTML='<iframe src="'+embedUrl(p)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  document.getElementById('frame').innerHTML='<iframe sandbox="allow-scripts allow-same-origin allow-presentation" src="'+embedUrl(p)+'" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 }
 var fell=false;
 function onYtErr(e){
@@ -625,11 +639,34 @@ function onYtErr(e){
   if(!fell&&cur){fell=true;plainFrame(cur);ps.textContent='Simple mode me chal raha hai (error '+c+').';return}
   ps.textContent='Video load nahi hua (error '+c+'). YouTube app me kholo.';
 }
+/* apne suggestion: YouTube ke cards ko dhak dete hain, video isi app me chalta hai */
+function sugHide(){var o=document.getElementById('sug');if(o)o.remove()}
+function sugShow(){
+  if(!cur||!window.ytRelated)return;
+  sugHide();
+  var id=cur.id,o=document.createElement('div');o.id='sug';
+  o.innerHTML='<div class="sgh"><span>Aur videos</span><button aria-label="Band karo">&#10005;</button></div><div class="sgr">Load ho rahe hain...</div>';
+  document.getElementById('frame').appendChild(o);
+  o.querySelector('button').onclick=sugHide;
+  var row=o.querySelector('.sgr');
+  var q=document.getElementById('ptitle').textContent.split('|')[0].trim();
+  window.ytRelated(q).then(function(list){
+    row.textContent='';
+    list.filter(function(v){return v.id!==id&&!v.sh}).slice(0,10).forEach(function(v){
+      var b=document.createElement('button'),im=document.createElement('img'),t=document.createElement('span');
+      im.src='https://i.ytimg.com/vi/'+v.id+'/mqdefault.jpg';im.alt='';t.textContent=v.title;
+      b.appendChild(im);b.appendChild(t);
+      b.onclick=function(){var x=parse('https://www.youtube.com/watch?v='+v.id);if(x)add(x)};
+      row.appendChild(b);
+    });
+    if(!row.firstChild)row.textContent='Koi video nahi mila';
+  }).catch(function(){row.textContent='Videos load nahi hue'});
+}
 function onYtReady(){try{yt.playVideo()}catch(e){}}
 function onYtState(e){
   var st=e.data;
   document.getElementById('c-pp').textContent=st===1?'Pause':'Play';
-  if(st===1){userPaused=false;keepPlay();setState('playing')}
+  if(st===1){sugHide();userPaused=false;keepPlay();setState('playing')}
   else if(st===2){
     /* screen off / app background ki wajah se pause hua? to wapas play karo */
     var sys=!userPaused&&hiddenAt&&Date.now()-hiddenAt<1500&&Date.now()-lastUserAct>1500;
@@ -637,9 +674,9 @@ function onYtState(e){
       [0,300,900,2000].forEach(function(t){setTimeout(function(){
         if(!userPaused&&yt&&yt.getPlayerState&&yt.getPlayerState()!==1)try{yt.playVideo()}catch(x){}
       },t)});
-    }else{setState('paused')}
+    }else{setState('paused');sugShow()}
   }
-  else if(st===0){setState('paused')}
+  else if(st===0){setState('paused');if(!cur||!cur.list)sugShow()}
 }
 document.addEventListener('visibilitychange',function(){
   if(document.hidden){hiddenAt=Date.now()}
@@ -2600,6 +2637,7 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
     document.body.classList.add("yton");pane.classList.add("on");
     if(!inited){inited=true;chips();load()}
   }
+  window.ytRelated=function(q){return fetchJob({t:"search",q:q}).then(function(r){return r.items})};
   window.ytHide=function(){
     if(!pane.classList.contains("on"))return;
     pane.classList.remove("on");document.body.classList.remove("yton");$("tabYt").className="";
