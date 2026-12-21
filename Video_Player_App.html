@@ -2618,10 +2618,29 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
     feed.innerHTML='<div class="ytmsg"><b>Videos load nahi hue</b>Internet check karo. Free servers kabhi kabhi band hote hain. Agar ye file kisi app ke andar khuli hai to use Chrome me kholo.<br><button id="ytRetry">Dobara try karo</button></div>';
     $("ytRetry").onclick=load;
   }
+  /* Home: trending + koi ek random topic, aur jo pehle dikh chuke wo neeche */
+  var loadedAt=0,TOPICS=["new hindi songs","bollywood movie trailer","hindi comedy video","cricket highlights","new telugu songs","punjabi songs new","tech review hindi","motivation hindi","food vlog india","travel vlog hindi","gk facts hindi","bhojpuri new song","web series hindi","science facts hindi","standup comedy hindi"];
+  function homeJob(j){
+    if(j.t!=="trend")return fetchJob(j);
+    var none=function(){return null};
+    function pick(){return{t:"search",q:TOPICS[Math.random()*TOPICS.length|0]}}
+    return Promise.all([fetchJob(j).catch(none),fetchJob(pick()).catch(none),fetchJob(pick()).catch(none)]).then(function(rs){
+      var ids={},all=[],src="";
+      rs.forEach(function(r){if(!r)return;src=r.src;r.items.forEach(function(v){if(!ids[v.id]){ids[v.id]=1;all.push(v)}})});
+      if(!all.length)throw 0;
+      var seen=ld("adi_yt_seen",{});
+      all.forEach(function(v){v.rank=(seen[v.id]||0)+Math.random()});
+      all.sort(function(a,b){return a.rank-b.rank});
+      all.filter(function(v){return!v.sh}).slice(0,8).forEach(function(v){seen[v.id]=(seen[v.id]||0)+1});
+      var k=Object.keys(seen);k.slice(0,Math.max(0,k.length-400)).forEach(function(x){delete seen[x]});
+      sv("adi_yt_seen",seen);
+      return{items:all,src:src};
+    });
+  }
   function load(){
     var my=++reqId;shown=PAGE;skel();$("ytSrc").textContent="";
     $("ytHd").textContent=job.t==="trend"?"":"\u201c"+job.q+"\u201d ke results";
-    fetchJob(job).then(function(r){if(my!==reqId)return;items=r.items;render(r.src);if(job.t==="trend"&&!shelf.length)fetchJob({t:"search",q:"hindi shorts"}).then(function(r2){shelf=r2.items.filter(function(v){return v.sh}).slice(0,14);if(my===reqId&&job.t==="trend")render()}).catch(function(){})}).catch(function(){if(my===reqId)fail()});
+    loadedAt=Date.now();homeJob(job).then(function(r){if(my!==reqId)return;items=r.items;render(r.src);if(job.t==="trend"&&!shelf.length)fetchJob({t:"search",q:"hindi shorts"}).then(function(r2){shelf=r2.items.filter(function(v){return v.sh}).slice(0,14);if(my===reqId&&job.t==="trend")render()}).catch(function(){})}).catch(function(){if(my===reqId)fail()});
   }
   function chips(){
     var c=$("ytChips");c.innerHTML="";
@@ -2658,6 +2677,7 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
     $("tabYt").className="on";
     document.body.classList.add("yton");pane.classList.add("on");
     if(!inited){inited=true;chips();load()}
+    else if(job.t==="trend"&&Date.now()-loadedAt>30000){load();pane.scrollTop=0}
   }
   window.ytRelated=function(q){return fetchJob({t:"search",q:q}).then(function(r){return r.items})};
   window.ytHide=function(){
@@ -2681,7 +2701,8 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
     var id=sl.dataset.id,f=document.createElement('iframe');
     f.setAttribute('sandbox','allow-scripts allow-same-origin allow-presentation');
     f.allow='autoplay; encrypted-media';f.referrerPolicy='strict-origin-when-cross-origin';
-    f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&controls=0&rel=0&loop=1&playlist='+id+'&enablejsapi=1';
+    f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&playsinline=1&controls=0&rel=0&disablekb=1&fs=0&iv_load_policy=3&enablejsapi=1';
+    f.onload=function(){f.contentWindow.postMessage(JSON.stringify({event:'listening',id:id}),'*')};
     sl.insertBefore(f,sl.firstChild);
     var all=box.querySelectorAll('.shs');
     if(more&&!busy&&Array.prototype.indexOf.call(all,sl)>=all.length-3){busy=true;more().then(add).catch(function(){}).then(function(){busy=false})}
@@ -2698,6 +2719,12 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
   }
   function shut(){if(!box)return false;obs.disconnect();box.remove();box=cur=null;return true}
   window.shortsClose=shut;
+  window.addEventListener('message',function(e){
+    var i=cur&&cur.querySelector('iframe');if(!i||e.source!==i.contentWindow)return;
+    var d;try{d=JSON.parse(e.data)}catch(x){return}
+    var st=d.event==='onStateChange'?d.info:(d.info&&d.info.playerState);
+    if(st===0){i.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[0,true]}),'*');cmd('playVideo')}
+  });
   window.shortsOpen=function(list,next){
     shut();if(typeof close_==='function')close_();
     more=next;seen={};busy=false;
