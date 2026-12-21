@@ -436,9 +436,9 @@ body.yton main{display:none}
 #shv .shl{height:100%;width:100%;overflow-x:hidden;touch-action:pan-y;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
 #shv .sht{touch-action:pan-y}
 #shv .shs{overflow:hidden;width:100%;position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
-#shv iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#shv iframe{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc(100dvh*9/16));height:min(100%,calc(100vw*16/9));border:0;background:#000}
 #shv .sht{position:absolute;inset:0;z-index:1}
-#shv p{position:absolute;left:14px;right:14px;bottom:18px;z-index:2;margin:0;color:#fff;font-size:14px;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
+#shv p{display:none!important;position:absolute;left:14px;right:14px;bottom:18px;z-index:2;margin:0;color:#fff;font-size:14px;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none}
 #shv>button{position:absolute;left:12px;top:calc(env(safe-area-inset-top,0px) + 12px);width:42px;height:42px;border-radius:50%;background:#0009;color:#fff;font-size:20px}
 #morev{margin-top:20px;font-size:13px;color:var(--mut)}
 #morev h2{margin:0 0 10px}
@@ -447,10 +447,16 @@ body.yton main{display:none}
 /* lambi list se video box na dabe */
 #player{overflow-y:auto}
 #player>.top,#player>.frame,#player>.info{flex-shrink:0}
+/* ===== Shorts = 9:16 (khada), lambi video = 16:9 (chauda) ===== */
+#player.vert .frame{width:min(calc(100% - 32px),calc(68dvh*9/16));max-width:none;aspect-ratio:9/16;height:auto}
+#player.vert .rotb{display:none}
+@media (orientation:landscape) and (max-height:500px){
+  #player.vert .frame{width:calc((100dvh - 64px)*9/16);max-width:100%;height:calc(100dvh - 64px);aspect-ratio:9/16;margin:0 auto;border-radius:var(--radM)}
+}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v33</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath dekho aur suno"></button></header>
+<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v34</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath dekho aur suno"></button></header>
 <main>
   <div class="bar">
     <input id="url" placeholder="Link paste karo, gaane ka naam likho (Bollywood), ya cricket / movie likho" inputmode="url" autocomplete="off">
@@ -561,7 +567,7 @@ function parse(s){
   m=s.match(/youtu\.be\/([\w-]{11})/); if(m) id=m[1];
   m=s.match(/\/(?:shorts|embed|live|v)\/([\w-]{11})/); if(m) id=m[1];
   if(!id&&!list) return null;
-  return {id:id,list:list};
+  return {id:id,list:list,sh:/\/shorts\/[\w-]{11}/.test(s)?true:undefined};
 }
 function embedUrl(p){
   var q='?autoplay=1&playsinline=1&rel=0&modestbranding=1';
@@ -682,7 +688,7 @@ function onYtReady(){try{yt.playVideo()}catch(e){}}
 function onYtState(e){
   var st=e.data;
   document.getElementById('c-pp').textContent=st===1?'Pause':'Play';
-  if(st===1){sugHide();userPaused=false;keepPlay();setState('playing')}
+  if(st===1){if(!window.adiYtPlaying())return;sugHide();userPaused=false;keepPlay();setState('playing')}
   else if(st===2){
     /* screen off / app background ki wajah se pause hua? to wapas play karo */
     var sys=!userPaused&&hiddenAt&&Date.now()-hiddenAt<1500&&Date.now()-lastUserAct>1500;
@@ -702,8 +708,39 @@ document.addEventListener('visibilitychange',function(){
   }
 });
 
+/* ===== Shorts khade (9:16), lambi video chauda (16:9) ===== */
+function vertCache(){try{return JSON.parse(localStorage.getItem('adi_yt_shape')||'{}')}catch(e){return{}}}
+function vertAsk(id){
+  var c=vertCache();
+  if(id in c)return Promise.resolve(!!c[id]);
+  return fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent('https://www.youtube.com/watch?v='+id))
+    .then(function(r){return r.json()}).then(function(d){
+      if(!d||!d.width||!d.height)throw 0;
+      var v=d.height>d.width?1:0;
+      try{var c2=vertCache();c2[id]=v;localStorage.setItem('adi_yt_shape',JSON.stringify(c2))}catch(e){}
+      return !!v;
+    });
+}
+function vertSet(v){document.getElementById('player').classList.toggle('vert',!!v)}
+function applyVert(p){
+  if(!p||!p.id){vertSet(false);return}
+  var v=p.sh;
+  if(v==null){var c=vertCache();if(p.id in c)v=!!c[p.id]}
+  vertSet(v);
+  var id=p.id;
+  if(v==null){
+    vertAsk(id).then(function(t){
+      if(!cur||cur.id!==id)return;
+      vertSet(t);
+      var it=items.filter(function(i){return i.id===id})[0];if(it&&it.sh!==t){it.sh=t;save()}
+    }).catch(function(){});
+  }else{
+    var it2=items.filter(function(i){return i.id===id})[0];if(it2&&it2.sh!==!!v){it2.sh=!!v;save()}
+  }
+}
 function playItem(p,title){
   var pl=document.getElementById('player'),fr=document.getElementById('frame'),yl=document.getElementById('c-yt');
+  window.adiOnly('new');
   jsMiniOn=false;jsCur=null;jsKeepOff();try{jsEl().pause()}catch(e){}miniShow();
   if(p.sp){
     if(yt&&yt.destroy){try{yt.destroy()}catch(e){}yt=null}
@@ -714,7 +751,7 @@ function playItem(p,title){
     spEnded=false;
     if(spApi){spStart(p)}else{spPend=p;loadSpApi();setTimeout(function(){if(spPend){var q=spPend;spPend=null;spPlain(q)}},5000)}
     spCur=p.sp;spPlaying=false;spSession();
-    pl.classList.remove('jsm');pl.classList.add('spm','on');
+    pl.classList.remove('jsm','vert');pl.classList.add('spm','on');
     document.getElementById('ptitle').textContent=title||'Spotify';
     document.getElementById('psub').textContent='Poora gaana tabhi chalega jab is browser me Spotify login ho, warna 30 sec ka preview.';
     yl.href='https://open.spotify.com/'+p.sp.t+'/'+p.sp.i;yl.textContent='Spotify app me kholo';
@@ -728,6 +765,7 @@ function playItem(p,title){
   document.getElementById('psub').textContent=p.list&&!p.id?'Playlist':'';
   document.getElementById('player').classList.add('on');
   keepPlay();          /* user ke tap ke andar hi start karna zaroori hai */
+  applyVert(p);
   setMeta(title||'Video','');
   bindSession();
   if(yt&&yt.destroy){try{yt.destroy()}catch(e){}yt=null}
@@ -743,7 +781,7 @@ function close_(){
   if(yt&&yt.destroy){try{yt.destroy()}catch(e){}}
   yt=null;pending=null;cur=null;
   document.getElementById('frame').innerHTML='';
-  document.getElementById('player').classList.remove('on');
+  document.getElementById('player').classList.remove('on','vert');
   keepStop();setState('none');
   try{if('mediaSession' in navigator)navigator.mediaSession.metadata=null}catch(e){}
 }
@@ -751,8 +789,8 @@ function close_(){
 function add(p){
   var key=p.js?('js:'+p.js.id):p.sp?('sp:'+p.sp.t+':'+p.sp.i):(p.id||p.list);
   var ex=items.filter(function(i){return i.key===key})[0];
-  if(ex){items=items.filter(function(i){return i!==ex});items.unshift(ex);save();render();if(ex.js){jsPlayItem(ex.js,ex.title)}else{playItem(p,ex.title)};return}
-  var it={key:key,id:p.id,list:p.list,sp:p.sp,js:p.js,th:p.js?p.js.image:undefined,title:p.js?p.js.title:(p.sp?'Spotify':'Video'),fav:false};
+  if(ex){if(p.sh==null&&ex.sh!=null)p.sh=ex.sh;else if(p.sh&&!ex.sh)ex.sh=true;items=items.filter(function(i){return i!==ex});items.unshift(ex);save();render();if(ex.js){jsPlayItem(ex.js,ex.title)}else{playItem(p,ex.title)};return}
+  var it={key:key,id:p.id,list:p.list,sp:p.sp,js:p.js,sh:p.sh,th:p.js?p.js.image:undefined,title:p.js?p.js.title:(p.sp?'Spotify':'Video'),fav:false};
   items.unshift(it);save();render();
   if(p.js){jsPlayItem(p.js,it.title);return}
   playItem(p,it.title);
@@ -798,7 +836,7 @@ function render(){
 document.getElementById('view').addEventListener('click',function(e){
   var el=e.target.closest('[data-a]');if(!el)return;
   var it=items.filter(function(i){return i.key===el.dataset.k})[0];if(!it)return;
-  if(el.dataset.a==='open'){if(it.js){jsQueueFromLib(it.key);jsPlayItem(it.js,it.title)}else{playItem({id:it.id,list:it.list,sp:it.sp},it.title)}}
+  if(el.dataset.a==='open'){if(it.js){jsQueueFromLib(it.key);jsPlayItem(it.js,it.title)}else{playItem({id:it.id,list:it.list,sp:it.sp,sh:it.sh},it.title)}}
   if(el.dataset.a==='fav'){it.fav=!it.fav;save();render()}
   if(el.dataset.a==='del'){items=items.filter(function(i){return i!==it});save();render()}
 });
@@ -997,7 +1035,7 @@ function jsKeepOff(){try{if(jsKeepA)jsKeepA.pause()}catch(e){}}
 function jsEl(){
   if(!jsAudio){
     jsAudio=new Audio();jsAudio.preload='auto';jsAudio.setAttribute('playsinline','');
-    jsAudio.addEventListener('play',function(){jsPlaying=true;jsUserPaused=false;jsKeepOn();dbg('JS play');if(jsCur){document.getElementById('c-pp').textContent='Pause';jsSession(jsCur);setState('playing')}});
+    jsAudio.addEventListener('play',function(){window.adiOnly('js');jsPlaying=true;jsUserPaused=false;jsKeepOn();dbg('JS play');if(jsCur){document.getElementById('c-pp').textContent='Pause';jsSession(jsCur);setState('playing')}});
     jsAudio.addEventListener('pause',function(){if(jsSwitching||jsAudio.ended)return;jsUserPaused=true;jsKeepOff();dbg('JS pause');jsPlaying=false;if(jsCur){document.getElementById('c-pp').textContent='Play';setState('paused')}});
     jsAudio.addEventListener('play',miniSync);jsAudio.addEventListener('pause',miniSync);
     jsAudio.addEventListener('playing',function(){if(jsCur){jsCur.tries=0;jsCur._rt=0}});
@@ -1119,7 +1157,7 @@ function jsPlayItem(p,title){
   spCur=null;spCtl=null;pending=null;cur=null;
   fr.className='frame sp';fr.style.height='152px';
   fr.innerHTML='<div style="width:100%;height:100%;display:grid;place-items:center;background:var(--s2)">'+(p.image?'<img src="'+p.image+'" style="width:100%;height:100%;object-fit:cover">':'')+'</div>';
-  pl.classList.add('spm','jsm');
+  pl.classList.remove('vert');pl.classList.add('spm','jsm');
   if(jsAuto&&jsMiniOn){/* mini bar me ho to naya gaana full screen na khule */}else{pl.classList.add('on');jsMiniOn=false}
   document.getElementById('ptitle').textContent=title||p.title;
   document.getElementById('psub').textContent=p.artist||'';
@@ -2599,11 +2637,10 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
   function shelfHtml(l){return'<div class="ytshelf"><h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2v11h3v9l7-12h-4l4-8Z"/></svg>Shorts</h2><div class="ytsh">'+l.map(scard).join("")+"</div></div>"}
   function render(src){
     feed.className=job.sh?"shg":"";
-    items.forEach(function(v){if(!v.live&&((v.dur>0&&v.dur<=180)||/#shorts?\b/i.test(v.title||"")))v.sh=true});
     var sh=items.filter(function(v){return v.sh}),main=items.filter(function(v){return!v.sh}),h="";
     if(src)$("ytSrc").textContent="Videos "+src+" se aaye hain";
     if(job.sh){
-      var l=sh.length?sh:items;
+      var l=sh;
       if(!l.length){feed.innerHTML='<div class="ytmsg"><b>Koi Short nahi mila</b>Thodi der baad try karo.</div>';return}
       l.slice(0,shown).forEach(function(v){h+=scard(v)});
       if(l.length>shown)h+='<button class="ytmore" id="ytMore">Aur dikhao</button>';
@@ -2644,10 +2681,29 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
       return{items:all,src:src};
     });
   }
+  /* Short wahi jo khada (vertical) ho: YouTube se video ka size poochte hain */
+  function shapeAll(r){
+    var c=ld("adi_yt_shape",{});
+    var jobs=r.items.map(function(v){
+      if(v.live||!(v.dur>0&&v.dur<=180))return null;
+      function set(tall){v.sh=!!tall}
+      if(v.id in c){set(c[v.id]);return null}
+      var guess=v.sh||v.dur<=60||/#shorts?\b/i.test(v.title||"");
+      var ask=fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+v.id))
+        .then(function(x){return x.json()}).then(function(d){if(d.width&&d.height){c[v.id]=d.height>d.width?1:0;set(c[v.id])}else set(guess)});
+      var wait=new Promise(function(ok){setTimeout(ok,3000)});
+      set(guess);
+      return Promise.race([ask.catch(function(){}),wait]);
+    });
+    return Promise.all(jobs).then(function(){
+      var k=Object.keys(c);k.slice(0,Math.max(0,k.length-600)).forEach(function(x){delete c[x]});
+      sv("adi_yt_shape",c);return r;
+    });
+  }
   function load(){
     var my=++reqId;shown=PAGE;skel();$("ytSrc").textContent="";
     $("ytHd").textContent=job.t==="trend"?"":"\u201c"+job.q+"\u201d ke results";
-    loadedAt=Date.now();homeJob(job).then(function(r){if(my!==reqId)return;items=r.items;render(r.src);if(job.t==="trend"&&!shelf.length)fetchJob({t:"search",q:"hindi shorts"}).then(function(r2){shelf=r2.items.filter(function(v){return v.sh}).slice(0,14);if(my===reqId&&job.t==="trend")render()}).catch(function(){})}).catch(function(){if(my===reqId)fail()});
+    loadedAt=Date.now();homeJob(job).then(shapeAll).then(function(r){if(my!==reqId)return;items=r.items;render(r.src);if(job.t==="trend"&&!shelf.length)fetchJob({t:"search",q:"hindi shorts"}).then(function(r2){shelf=r2.items.filter(function(v){return v.sh}).slice(0,14);if(my===reqId&&job.t==="trend")render()}).catch(function(){})}).catch(function(){if(my===reqId)fail()});
   }
   function chips(){
     var c=$("ytChips");c.innerHTML="";
@@ -2660,10 +2716,10 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
   }
   function openCard(id){
     var list=items.concat(shelf),v=list.filter(function(x){return x.id===id})[0];
-    if(!job.sh&&!(v&&v.sh)){play(id);return}
-    var seen={},l=list.filter(function(x){if(seen[x.id]||!(x.sh||job.sh))return false;seen[x.id]=1;return true});
+    if(!(v&&v.sh)){play(id);return}
+    var seen={},l=list.filter(function(x){if(seen[x.id]||!x.sh)return false;seen[x.id]=1;return true});
     var i=l.map(function(x){return x.id}).indexOf(id);
-    window.shortsOpen(l.slice(i).concat(l.slice(0,i)),function(){return fetchJob({t:"search",q:(job.sh&&job.q?job.q:"hindi funny shorts")+" "+["new","viral","trending","comedy","status"][Math.random()*5|0]}).then(function(r){return r.items.filter(function(x){return x.sh})})});
+    window.shortsOpen(l.slice(i).concat(l.slice(0,i)),function(){return fetchJob({t:"search",q:(job.sh&&job.q?job.q:"hindi funny shorts")+" "+["new","viral","trending","comedy","status"][Math.random()*5|0]}).then(shapeAll).then(function(r){return r.items.filter(function(x){return x.sh})})});
   }
   feed.addEventListener("click",function(e){var c=e.target.closest(".ytc");if(c&&c.dataset.id)openCard(c.dataset.id)});
   feed.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("ytc")){e.preventDefault();openCard(e.target.dataset.id)}});
@@ -2740,7 +2796,7 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
     if(st===0){i.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[0,true]}),'*');cmd('playVideo')}
   });
   window.shortsOpen=function(list,next){
-    shut();if(typeof close_==='function')close_();
+    shut();window.adiOnly('new');if(typeof close_==='function')close_();
     more=next;seen={};busy=false;
     box=document.createElement('div');box.id='shv';
     box.innerHTML='<div class="shl"></div><button aria-label="Wapas">&#8592;</button>';
@@ -2776,6 +2832,26 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
       });
     }).catch(function(){if(key===last){last='';box.textContent='Suggestion load nahi hue'}});
   }).observe(t,{childList:true,characterData:true,subtree:true});
+})();
+</script>
+<script>
+/* ===== ek time par sirf ek awaaz: jo naya chale, baaki band ===== */
+(function(){
+  var tv=document.getElementById('tvVideo');
+  function stopYt(){userPaused=true;try{if(yt&&yt.pauseVideo)yt.pauseVideo()}catch(e){}}
+  window.adiOnly=function(who){
+    if(who!=='tv'){try{if(!tv.paused)tv.pause()}catch(e){}return}
+    if(window.shortsClose)window.shortsClose();
+    try{if(jsAudio&&!jsAudio.paused)jsAudio.pause()}catch(e){}
+    if(cur){stopYt();keepStop();setState('paused')}
+  };
+  /* YouTube der se load hokar Live TV ke upar na chale */
+  window.adiYtPlaying=function(){
+    if(!tv.paused&&!document.getElementById('player').classList.contains('on')){stopYt();return false}
+    window.adiOnly('yt');return true;
+  };
+  tv.addEventListener('play',function(){window.adiOnly('tv')});
+  tv.addEventListener('playing',function(){window.adiOnly('tv')});
 })();
 </script>
 </body>
