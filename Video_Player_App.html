@@ -309,6 +309,25 @@ body.tvon main{display:none}
 .tvmsg button{margin-top:14px;padding:11px 22px;border-radius:999px;background:var(--grad);color:#2a0b1a;font-weight:800;font-size:14px}
 .tvmore{grid-column:1/-1;padding:13px;border-radius:var(--radM);background:var(--s1);border:1px solid var(--line);color:var(--tx);font-weight:700;font-size:13.5px}
 @media (orientation:landscape) and (max-height:500px){#tvScreen{max-height:62vh;width:auto;height:62vh}}
+
+/* ===== Rotate + pro seek bar ===== */
+.rotb{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;background:var(--s1);border:1px solid var(--line);color:var(--tx);display:grid;place-items:center;padding:0}
+.rotb svg,#rotX svg{width:18px;height:18px;fill:currentColor}
+#player.spm .rotb{display:none}
+.rotfs{position:fixed!important;top:0!important;left:100%!important;width:100vh!important;width:100dvh!important;height:100vw!important;height:100dvw!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;aspect-ratio:auto!important;transform-origin:left top!important;transform:rotate(90deg)!important;z-index:95!important;background:#000!important;box-shadow:none!important}
+body.rotlock{overflow:hidden}
+body.rotlock nav,body.rotlock #mini,body.rotlock #ltTap{display:none!important}
+#rotX{display:none;position:fixed;z-index:99;top:10px;left:50%;transform:translateX(-50%) rotate(90deg);align-items:center;gap:7px;padding:9px 16px;border-radius:999px;background:#0b0710cc;backdrop-filter:blur(10px);border:1px solid #ffffff30;color:#fff;font-weight:700;font-size:13px}
+body.rotlock #rotX{display:flex}
+#player.ytm .seekwrap{display:flex}
+.seekwrap{gap:12px}
+.seekwrap span{font-weight:700;color:var(--tx);opacity:.85;min-width:40px}
+#seek{height:8px;cursor:pointer;touch-action:none}
+#seek::-webkit-slider-thumb{width:20px;height:20px;margin-top:-6px;transition:transform .15s;box-shadow:0 0 0 4px #ff5c8344,0 3px 10px #000a}
+#seek:active::-webkit-slider-thumb{transform:scale(1.25)}
+#seek::-moz-range-thumb{width:20px;height:20px;box-shadow:0 0 0 4px #ff5c8344,0 3px 10px #000a}
+#seek:disabled{cursor:default}
+@media (prefers-reduced-motion:reduce){#seek::-webkit-slider-thumb{transition:none}}
 </style>
 </head>
 <body>
@@ -336,6 +355,7 @@ body.tvon main{display:none}
         <button class="tvib" id="tvPrev" aria-label="Pichla channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
         <button class="tvib" id="tvNext" aria-label="Agla channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6z"/></svg></button>
         <button class="tvib" id="tvFav" aria-label="Favourite me jodo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.1C.7 8.8 2 5 5.6 4.2 8 3.7 10 5 12 7.5 14 5 16 3.7 18.4 4.2 22 5 23.3 8.8 22 11.9 19.5 16.4 12 21 12 21Z"/></svg></button>
+        <button class="tvib" id="tvRot" aria-label="Rotate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg></button>
         <button class="tvib" id="tvFs" aria-label="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg></button>
       </div>
     </div>
@@ -356,7 +376,7 @@ body.tvon main{display:none}
 </nav>
 
 <div id="player">
-  <div class="top"><button class="back" id="back" aria-label="Wapas">&#8592;</button><strong id="ptop">Now playing</strong></div>
+  <div class="top"><button class="back" id="back" aria-label="Wapas">&#8592;</button><strong id="ptop">Now playing</strong><button class="rotb" id="c-rot" aria-label="Video rotate karo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg></button></div>
   <div class="frame" id="frame"></div>
   <div class="info">
     <h3 id="ptitle"></h3><p id="psub"></p>
@@ -868,6 +888,7 @@ function adiBackStep(){
   try{
     var st=document.getElementById('site');
     if(st&&st.classList.contains('on')){closeSite();return true}
+    if(window.__rotEl){rotOff();return true}
     var tvp=document.getElementById('tvPane');
     if(tvp&&tvp.classList.contains('on')){setTab('recent');return true}
     var ls=document.getElementById('ltSheet');
@@ -1087,21 +1108,22 @@ function updateSeekUI(cur,dur){
   var v=dur>0?Math.round((cur/dur)*1000):0;
   sk.value=v;
   var pct=v/10;
-  sk.style.background='linear-gradient(to right,var(--ac1) '+pct+'%,var(--ac2) '+pct+'%,var(--line) '+pct+'%)';
+  sk.style.background=seekBg(pct);
 }
 (function(){
   var sk=document.getElementById('seek');
   sk.addEventListener('input',function(){
     seekDragging=true;
-    var dur=jsCur?(jsEl().duration||0):(spCur?spLast.dur/1000:0);
+    var dur=jsCur?(jsEl().duration||0):(spCur?spLast.dur/1000:(yt&&yt.getDuration?yt.getDuration():0));
     document.getElementById('curT').textContent=fmtTime((sk.value/1000)*dur);
     var pct=sk.value/10;
-    sk.style.background='linear-gradient(to right,var(--ac1) '+pct+'%,var(--ac2) '+pct+'%,var(--line) '+pct+'%)';
+    sk.style.background=seekBg(pct);
   });
   sk.addEventListener('change',function(){
     var frac=sk.value/1000;
     if(jsCur){var a=jsEl();if(a.duration)a.currentTime=frac*a.duration}
     else if(spCur){var t=frac*(spLast.dur/1000);try{spCtl.seek(t);spLast.pos=t*1000}catch(e){}}
+    else if(yt&&yt.getDuration&&yt.seekTo){var yd=yt.getDuration();if(yd>0)yt.seekTo(frac*yd,true)}
     seekDragging=false;
   });
 })();
@@ -2185,7 +2207,7 @@ render();
     pane.classList.remove("on");
     document.body.classList.remove("tvon");
     $("tabTv").className="";
-    tok++;destroy();
+    tok++;destroy();if(window.rotOff)rotOff();
     try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}
   }
   window.tvOpenUrl=function(u){
@@ -2223,6 +2245,39 @@ render();
   }
   $("tvGo").onclick=goUrl;
   $("tvUrl").addEventListener("keydown",function(e){if(e.key==="Enter")goUrl()});
+})();
+</script>
+
+<script>
+/* ===== Rotate + pro seek (YouTube video, JioSaavn, Live TV) ===== */
+var seekBuf=0;
+function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+'% 100% no-repeat,linear-gradient(#ffffff40,#ffffff40) 0 0/'+Math.max(p,seekBuf)+'% 100% no-repeat,var(--line)'}
+(function(){
+  var g=function(i){return document.getElementById(i)};
+  var x=document.createElement('button');x.id='rotX';x.setAttribute('aria-label','Seedha karo');
+  x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L8 6l4 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg>Seedha karo';
+  x.onclick=function(){window.rotOff()};document.body.appendChild(x);
+  window.rotOn=function(el){window.rotOff();el.classList.add('rotfs');document.body.classList.add('rotlock');window.__rotEl=el};
+  window.rotOff=function(){var el=window.__rotEl;if(!el)return;el.classList.remove('rotfs');document.body.classList.remove('rotlock');window.__rotEl=null};
+  function tgl(el){if(window.__rotEl===el)window.rotOff();else window.rotOn(el)}
+  g('c-rot').onclick=function(){tgl(g('frame'))};
+  g('tvRot').onclick=function(){tgl(g('tvScreen'))};
+  g('back').addEventListener('click',function(){window.rotOff()});
+  var mq=window.matchMedia('(orientation:landscape)'),cb=function(){if(mq.matches)window.rotOff()};
+  if(mq.addEventListener)mq.addEventListener('change',cb);else if(mq.addListener)mq.addListener(cb);
+  setInterval(function(){
+    var pl=g('player');if(!pl||!pl.classList.contains('on'))return;
+    var sk=g('seek'),ok=false;
+    try{
+      if(jsCur){var a=jsEl();seekBuf=a.duration&&a.buffered&&a.buffered.length?a.buffered.end(a.buffered.length-1)/a.duration*100:0}
+      else if(!spCur&&!pl.classList.contains('spm')&&yt&&yt.getDuration&&yt.getDuration()>0){
+        ok=true;seekBuf=(yt.getVideoLoadedFraction()||0)*100;
+        if(!seekDragging)updateSeekUI(yt.getCurrentTime(),yt.getDuration());
+      }
+    }catch(e){}
+    pl.classList.toggle('ytm',ok);
+    if(!seekDragging)sk.style.background=seekBg(sk.value/10);
+  },500);
 })();
 </script>
 </body>
