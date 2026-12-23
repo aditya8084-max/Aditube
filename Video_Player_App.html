@@ -450,10 +450,10 @@ body.yton main{display:none}
 </style>
 </head>
 <body>
-<header><div class="logo"></div><h1>Aditube</h1><span class="ver">v35</span><button class="ltmini" id="ltHome" aria-label="Dosto ke saath dekho aur suno"></button></header>
+<header><div class="logo"></div><h1>Aditube</h1><button class="ltmini" id="ltHome" aria-label="Dosto ke saath dekho aur suno"></button></header>
 <main>
-  <div class="bar">
-    <input id="url" placeholder="Link paste karo, gaane ka naam likho (Bollywood), ya cricket / movie likho" inputmode="url" autocomplete="off">
+  <div class="bar" style="display:none">
+    <input id="url" placeholder="Link paste karo, gaane ka naam likho (Bollywood), ya video link daalo" inputmode="url" autocomplete="off">
     <button class="pst" id="paste">Paste</button>
     <button class="go" id="play">Play</button>
   </div>
@@ -479,7 +479,7 @@ body.yton main{display:none}
     </div>
     <div id="tvNow">
       <div class="pim ini" id="tvPim">TV</div>
-      <div class="tt"><b id="tvName">Koi channel nahi chuna</b><span id="tvSub">India, news, sports aur bahut kuch</span></div>
+      <div class="tt"><b id="tvName">Koi channel nahi chuna</b><span id="tvSub">India, news, music aur bahut kuch</span></div>
       <span class="ltlive"><u></u>LIVE</span>
       <div class="tvbtns">
         <button class="tvib" id="tvPrev" aria-label="Pichla channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
@@ -491,7 +491,7 @@ body.yton main{display:none}
   <div class="tvhead"><h2>Live channels</h2><span id="tvCnt"></span></div>
   <div class="chips" id="tvTabs" role="tablist"></div>
   <div class="bar"><input id="tvQ" type="search" placeholder="Channel ka naam likho" autocomplete="off"></div>
-  <div class="bar tvlink"><input id="tvUrl" type="url" placeholder="Apna .m3u8 stream link paste karo" autocomplete="off" inputmode="url"><button class="go" id="tvGo">Play</button></div>
+  <div class="bar tvlink" style="display:none"><input id="tvUrl" type="url" placeholder="Apna .m3u8 stream link paste karo" autocomplete="off" inputmode="url"><button class="go" id="tvGo">Play</button></div>
   <div class="tvopt"><button class="tvtog on" id="tvSkip" aria-pressed="true"><i></i>Band channel skip karo</button></div>
   <div id="tvList"></div>
 </section>
@@ -510,10 +510,9 @@ body.yton main{display:none}
   <div id="ytSrc"></div>
 </section>
 <nav>
-  <button id="tabRecent" class="on">Recent</button>
-  <button id="tabDl">Download</button>
+  <button id="tabPl" class="on">Music</button>
+  <button id="tabRecent" style="display:none">Home</button>
   <button id="tabFav">Favourites</button>
-  <button id="tabPl">Playlists</button>
   <button id="tabYt">Videos</button>
   <button id="tabTv">Live TV</button>
 </nav>
@@ -523,14 +522,14 @@ body.yton main{display:none}
   <div class="frame" id="frame"></div>
   <div class="info">
     <h3 id="ptitle"></h3><p id="psub"></p>
-    <div class="chip"><i></i>Background play chalu hai</div>
+    
     <div class="seekwrap"><span id="curT">0:00</span><input type="range" id="seek" min="0" max="1000" value="0"><span class="r" id="durT">0:00</span></div>
     <div class="ctl"><button class="spb" id="s-prev">Pichhla</button><button id="c-back">&minus;10 sec</button><button class="pp" id="c-pp">Pause</button><button id="c-fwd">+10 sec</button><button id="c-sp" aria-label="Speed">1x</button><button class="spb" id="s-next">Agla</button></div>
     <button class="ltbtn" id="c-lt"></button>
     <div class="row2"><button class="sleepbtn" id="c-sleep">Sleep timer: Band</button><button class="sleepbtn" id="c-lyrics">Lyrics dikhao</button></div>
     <button class="plbtn" id="c-addpl">+ Playlist me jodo</button>
     <div id="lyricsBox"></div>
-    <a class="ytl" id="c-yt" target="_blank" rel="noopener">YouTube app me kholo (official download wahin hai)</a>
+    <a class="ytl" id="c-yt" target="_blank" rel="noopener">YouTube app me kholo</a>
     <a class="ytl" id="c-ys" target="_blank" rel="noopener" style="display:none">YouTube pe ye gaana dhundo</a>
     <a class="ytl" id="c-sl" href="https://accounts.spotify.com/login" target="_blank" rel="noopener" style="display:none">Spotify me login karo (phir yahan wapas aake gaana dubara chalao)</a>
     <pre id="dbg" style="display:none;margin-top:14px;font-size:11px;line-height:1.5;white-space:pre-wrap;color:var(--mut)"></pre>
@@ -539,7 +538,7 @@ body.yton main{display:none}
 <div class="toast" id="toast"></div>
 <div id="mini"><img class="mi" id="mi-img" alt=""><div class="mt" id="mi-open"><b id="mi-t"></b><span id="mi-a"></span></div><button id="mi-pp" aria-label="Play ya Pause">&#10074;&#10074;</button><button id="mi-nx" aria-label="Agla gaana"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M5 5l9 7-9 7V5zm10 0h3v14h-3V5z"/></svg></button><button id="mi-x" aria-label="Gaana band karo">&#10005;</button></div>
 
-<div id="site"><div id="siteBar"><div id="siteTitle"></div><button id="siteClose">✕ Band</button></div><iframe id="siteFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups allow-modals allow-downloads allow-orientation-lock allow-pointer-lock" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
+<div id="site"><div id="siteBar"><div id="siteTitle"></div><button id="siteClose">✕ Band</button></div><iframe id="siteFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-presentation allow-popups allow-modals allow-orientation-lock allow-pointer-lock" allow="fullscreen; autoplay; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe></div>
 <script>
 var logs=[],lastSt='';
 try{if(/[?&]debug/.test(location.search)){var _dg=document.getElementById('dbg');if(_dg)_dg.style.display='block'}}catch(e){}
@@ -723,7 +722,7 @@ function playItem(p,title){
     var ys=document.getElementById('c-ys');ys.style.display='block';ys.href='https://www.youtube.com/results?search_query='+encodeURIComponent(title&&title!=='Spotify'?title:'');
     return;
   }
-  document.getElementById('c-ys').style.display='none';document.getElementById('c-sl').style.display='none';spCur=null;spCtl=null;pl.classList.remove('spm','jsm');fr.className='frame';fr.style.height='';yl.textContent='YouTube app me kholo (official download wahin hai)';
+  document.getElementById('c-ys').style.display='none';document.getElementById('c-sl').style.display='none';spCur=null;spCtl=null;pl.classList.remove('spm','jsm');fr.className='frame';fr.style.height='';yl.textContent='YouTube app me kholo';
   cur=p;userPaused=false;document.getElementById('c-yt').href=p.id?'https://www.youtube.com/watch?v='+p.id+(p.list?'&list='+p.list:''):'https://www.youtube.com/playlist?list='+p.list;si=0;fell=false;document.getElementById('c-sp').textContent='1x';
   document.getElementById('ptitle').textContent=title||'Video';
   document.getElementById('psub').textContent=p.list&&!p.id?'Playlist':'';
@@ -775,12 +774,15 @@ function add(p){
   }
 }
 function render(){
+  if(tab==='search')return;
+  if(tab==='recent')tab='pl';
   if(tab==='pl'){if(plSt.mode!=='home')plRender();return}
   var v=document.getElementById('view');v.className='tab-'+tab;
+  if(tab==='recent'){v.innerHTML='<div class="empty"><div class="ei"></div>Upar gaane ka naam likho ya link paste karo.<br>Suni aur dekhi hui cheezein upar wale History button mein hain.</div>';return}
   var list=tab==='fav'?items.filter(function(i){return i.fav}):items;
   var h='<h2>'+(tab==='fav'?'Favourites':'Recent videos')+'</h2>';
   if(!list.length){
-    h+='<div class="empty"><div class="ei"></div>'+(tab==='fav'?'Abhi koi favourite nahi hai.<br>Video card par &#9825; dabao.':'Upar link paste karo aur Play dabao.<br>Dekhe hue videos yahan jama honge.')+'</div>';
+    h+='<div class="empty"><div class="ei"></div>'+(tab==='fav'?'Abhi koi favourite nahi hai.<br>History mein &#9825; dabao.':'')+'</div>';
     v.innerHTML=h;return;
   }
   h+='<div class="grid">';
@@ -817,7 +819,7 @@ document.getElementById('siteClose').onclick=function(){closeSite();if(history.s
 function go(){
   var inp=document.getElementById('url');
   var q=inp.value.trim().toLowerCase().replace(/\s+/g,'');
-  var homes={cricket:'https://v2.mwsguy.com/p/cricket-v2.html',sports:'https://v2.mwsguy.com/p/sports.html',vipcinema:'https://www.mwsguy.fun/p/vip-cinema-v3.html',movie:'https://www.mwsguy.fun/p/home.html',rail:'https://railjournal.in/Railradar.php',train:'https://railjournal.in/Railradar.php'};
+  var homes={rail:'https://railjournal.in/Railradar.php',train:'https://railjournal.in/Railradar.php'};
   if(homes[q]){inp.value='';inp.blur();var ext={};if(ext[q]){window.open(homes[q],'_blank','noopener')}else{openSite(homes[q])}return}
   if(/^https?:\/\/\S+\.m3u8(\?\S*)?$/i.test(inp.value.trim())&&window.tvOpenUrl){var mu=inp.value.trim();inp.value='';inp.blur();window.tvOpenUrl(mu);return}
   var p=parse(inp.value);
@@ -852,10 +854,9 @@ try{if(window.self!==window.top)document.documentElement.classList.add('emb')}ca
     try{history.back()}catch(e){}
   });
 })();
-function setTab(t){tab=t;document.getElementById('tabRecent').className=t==='recent'?'on':'';document.getElementById('tabFav').className=t==='fav'?'on':'';document.getElementById('tabPl').className=t==='pl'?'on':'';if(t==='pl'){plSt={mode:'home'};plRender();plTop()}else render()}
+function setTab(t){if(t==='recent')t='pl';tab=t;document.getElementById('tabRecent').className=t==='recent'?'on':'';document.getElementById('tabFav').className=t==='fav'?'on':'';document.getElementById('tabPl').className=t==='pl'?'on':'';if(t==='pl'){plSt={mode:'home'};plRender();plTop()}else render()}
 document.getElementById('tabRecent').onclick=function(){setTab('recent')};
 document.getElementById('tabFav').onclick=function(){setTab('fav')};
-document.getElementById('tabDl').onclick=function(){openSite('https://www.mwsguy.fun/p/vision.html?serch=Avengers:+Doomsday')};
 document.getElementById('c-back').onclick=function(){if(yt&&yt.seekTo)yt.seekTo(Math.max(0,yt.getCurrentTime()-10),true)};
 document.getElementById('c-fwd').onclick=function(){if(yt&&yt.seekTo)yt.seekTo(yt.getCurrentTime()+10,true)};
 document.getElementById('c-pp').onclick=function(){
@@ -1262,7 +1263,6 @@ function jsRenderResults(q){
   v.querySelectorAll('[data-jn]').forEach(function(el){
     el.onclick=function(){
       var n=+el.dataset.jn,s=jsResults[n];if(!s)return;
-      tab='recent';document.getElementById('tabRecent').className='on';
       jsQueue=jsResults.slice();jsQueueIdx=n;
       add({js:s},s.title);
     };
@@ -1875,6 +1875,8 @@ function plSearchParse(d){
   var o=r.filter(function(x){return x&&x.id}).map(function(x){
     return{id:String(x.id),name:plDec(x.name||x.title||'Playlist'),image:jsImg(x.image),count:+(x.songCount||x.song_count||0)||0};
   });
+  var good=o.filter(function(m){return !m.count||m.count>=10});
+  if(good.length)o=good;
   return o.length?o:null;
 }
 function plDetailParse(d){
@@ -1886,7 +1888,7 @@ function plDetailParse(d){
 }
 
 /* ----- screen: Playlists tab ----- */
-var PL_CHIPS=['Bollywood Hits','Arijit Singh','Romantic','Party','Punjabi','90s','Sad','Lofi','Workout','Devotional'];
+var PL_CHIPS=['Bollywood Hits','New Hindi','Arijit Singh','Romantic','90s Hindi','Punjabi','Party','Lofi','Sad','Bhakti','Workout'];
 function plCards(list,l){
   return list.map(function(m,n){
     return'<div class="plc" data-p="rem" data-l="'+l+'" data-i="'+n+'"><div class="pi">'+(m.image?'<img loading="lazy" src="'+plEsc(m.image)+'" alt="">':'')+'</div><div class="pn">'+plEsc(m.name)+'</div>'+(m.count?'<div class="ps">'+m.count+' gaane</div>':'')+'</div>';
@@ -1900,8 +1902,6 @@ function plFillRes(){
 }
 function plSearchGo(q){
   q=String(q||'').trim();if(!q){toast('Playlist ka naam likho');return}
-  var inp=document.getElementById('plQ');if(inp&&plSt.mode==='home'){inp.value=q}
-  plQtxt=q;
   var key='s:'+q.toLowerCase();
   plRes={q:q,loading:true,list:null,err:false};
   if(plCache[key]){plRes.list=plCache[key];plRes.loading=false;plFillRes();return}
@@ -1913,24 +1913,20 @@ function plSearchGo(q){
     if(plRes.q===q){plRes.loading=false;plRes.err=true;plFillRes()}
   });
 }
+function plFind(q){q=String(q||'').trim();if(!q){toast('Gaane ya singer ka naam likho');return}plQtxt=q;jsSearch(q)}
 function plHome(v){
-  var h='<h2>Meri playlists</h2><button class="plnew" data-p="new">+ Nayi playlist banao</button>';
-  if(!pls.length){
-    h+='<div class="empty" style="padding:26px 18px;margin-bottom:6px">Abhi koi playlist nahi hai.<br>Gaana chalate waqt &ldquo;+ Playlist me jodo&rdquo; dabao.</div>';
-  }else{
-    h+='<div class="pls">';
-    pls.forEach(function(p){
-      var im=p.songs[0]&&p.songs[0].image;
-      h+='<div class="pr" data-p="mine" data-id="'+p.id+'"><div class="pim">'+plImgBox(im)+'</div><div class="pt"><b>'+plEsc(p.name)+'</b><span>'+p.songs.length+' gaane</span></div></div>';
-    });
-    h+='</div>';
-  }
-  h+='<h2 style="margin-top:30px">Taiyaar playlists</h2><div class="bar"><input id="plQ" placeholder="Playlist dhoondo (Arijit, Romantic…)" autocomplete="off"><button class="go nogo" data-p="go">Dhoondo</button></div>';
-  h+='<div class="chips">'+PL_CHIPS.map(function(c){return'<button data-p="chip" data-q="'+plEsc(c)+'">'+plEsc(c)+'</button>'}).join('')+'</div><div id="plRes"></div>';
+  var h='<div class="bar" style="margin-top:8px"><input id="plQ" type="search" enterkeyhint="search" placeholder="Gaana, singer ya playlist" autocomplete="off"><button class="go nogo" data-p="go">Dhundo</button></div>';
+  h+='<div class="chips">'+PL_CHIPS.map(function(c){return'<button data-p="chip" data-q="'+plEsc(c)+'" aria-pressed="'+((plRes.q||PL_CHIPS[0])===c)+'">'+plEsc(c)+'</button>'}).join('')+'</div><div id="plRes"></div>';
+  h+='<h2 style="margin-top:30px">Meri playlists</h2><button class="plnew" data-p="new">+ Nayi playlist</button><div class="pls">';
+  pls.forEach(function(p){
+    var im=p.songs[0]&&p.songs[0].image;
+    h+='<div class="pr" data-p="mine" data-id="'+p.id+'"><div class="pim">'+plImgBox(im)+'</div><div class="pt"><b>'+plEsc(p.name)+'</b><span>'+p.songs.length+' gaane</span></div></div>';
+  });
+  h+='</div>';
   v.innerHTML=h;
   var q=document.getElementById('plQ');q.value=plQtxt;
   q.addEventListener('input',function(){plQtxt=q.value});
-  q.addEventListener('keydown',function(e){if(e.key==='Enter'){q.blur();plSearchGo(q.value)}});
+  q.addEventListener('keydown',function(e){if(e.key==='Enter'){q.blur();plFind(q.value)}});
   if(!plRes.q)plSearchGo('Bollywood Hits');else plFillRes();
 }
 
@@ -2084,8 +2080,8 @@ function plClick(e){
   var el=e.target.closest('[data-p]');if(!el)return;
   var a=el.dataset.p,i=+el.dataset.i,mine=plSt.mode==='mine';
   if(a==='new'){plSheet('new');return}
-  if(a==='go'){plSearchGo((document.getElementById('plQ')||{}).value);return}
-  if(a==='chip'){plSearchGo(el.dataset.q);return}
+  if(a==='go'){plFind((document.getElementById('plQ')||{}).value);return}
+  if(a==='chip'){el.parentNode.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===el)});plSearchGo(el.dataset.q);return}
   if(a==='mine'){plSt={mode:'mine',pid:el.dataset.id};plRender();plTop();return}
   if(a==='rem'){var l=el.dataset.l==='row'?plRowList:plRes.list;if(l&&l[i])plOpenRemote(l[i]);return}
   if(a==='back'){plSt={mode:'home'};plRender();plTop();return}
@@ -2186,10 +2182,8 @@ render();
     {id:"in",name:"India",url:BASE+"countries/in.m3u"},
     {id:"hin",name:"Hindi",url:BASE+"languages/hin.m3u"},
     {id:"news",name:"News",url:BASE+"categories/news.m3u"},
-    {id:"sports",name:"Sports",url:BASE+"categories/sports.m3u"},
     {id:"kids",name:"Kids",url:BASE+"categories/kids.m3u"},
     {id:"music",name:"Music",url:BASE+"categories/music.m3u"},
-    {id:"movies",name:"Movies",url:BASE+"categories/movies.m3u"},
     {id:"ent",name:"Entertainment",url:BASE+"categories/entertainment.m3u"}
   ];
   var HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.1C.7 8.8 2 5 5.6 4.2 8 3.7 10 5 12 7.5 14 5 16 3.7 18.4 4.2 22 5 23.3 8.8 22 11.9 19.5 16.4 12 21 12 21Z"/></svg>';
@@ -2198,7 +2192,7 @@ render();
   function ld(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
   function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
   var pane=$("tvPane"),video=$("tvVideo"),ov=$("tvOv"),listEl=$("tvList");
-  var favs=ld("adi_tv_favs",[]),cache={},tabId=ld("adi_tv_tab","in"),view=[],shown=PAGE,cur=null,hls=null,tok=0,skipT=null,bad={},inited=false,hlsState=0;
+  var favs=ld("adi_tv_favs",[]),cache={},tabId=(function(t){return t==="sports"||t==="movies"?"in":t})(ld("adi_tv_tab","in")),view=[],shown=PAGE,cur=null,hls=null,tok=0,skipT=null,bad={},inited=false,hlsState=0;
 
   function parse(text){
     var out=[],meta=null,lines=text.split(/\r?\n/);
@@ -2520,7 +2514,7 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
 (function(){
   var PIPED=["https://pipedapi.kavin.rocks","https://pipedapi.adminforge.de","https://api.piped.private.coffee"];
   var INV=["https://inv.nadeko.net","https://yewtu.be","https://invidious.nerdvpn.de"];
-  var CH=[{n:"Sab",t:1},{n:"Shorts",q:"hindi shorts",sh:1},{n:"Music",q:"latest hindi songs"},{n:"Gaming",q:"gaming india"},{n:"News",q:"hindi news live"},{n:"Podcasts",q:"hindi podcast"},{n:"UPSC",q:"UPSC strategy hindi"},{n:"SSC",q:"SSC CGL preparation"},{n:"JEE",q:"JEE preparation tips"},{n:"Comedy",q:"hindi comedy"},{n:"Movies",q:"hindi movie scenes"}];
+  var CH=[{n:"Sab",t:1},{n:"Shorts",q:"hindi shorts",sh:1},{n:"Music",q:"latest hindi songs"},{n:"Gaming",q:"gaming india"},{n:"News",q:"hindi news live"},{n:"Podcasts",q:"hindi podcast"},{n:"UPSC",q:"UPSC strategy hindi"},{n:"SSC",q:"SSC CGL preparation"},{n:"JEE",q:"JEE preparation tips"},{n:"Comedy",q:"hindi comedy"}];
   var PAGE=18;
   function $(i){return document.getElementById(i)}
   function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]})}
@@ -2622,7 +2616,7 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
     $("ytRetry").onclick=load;
   }
   /* Home: trending + koi ek random topic, aur jo pehle dikh chuke wo neeche */
-  var loadedAt=0,TOPICS=["new hindi songs","bollywood movie trailer","hindi comedy video","cricket highlights","new telugu songs","punjabi songs new","tech review hindi","motivation hindi","food vlog india","travel vlog hindi","gk facts hindi","bhojpuri new song","web series hindi","science facts hindi","standup comedy hindi"];
+  var loadedAt=0,TOPICS=["new hindi songs","hindi comedy video","new telugu songs","punjabi songs new","tech review hindi","motivation hindi","food vlog india","travel vlog hindi","gk facts hindi","bhojpuri new song","web series hindi","science facts hindi","standup comedy hindi"];
   function homeJob(j){
     if(j.sh){
       var qs=[j.q,j.q+" #shorts","funny #shorts hindi","status #shorts","comedy #shorts india"];
@@ -2825,6 +2819,161 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
   };
   tv.addEventListener('play',function(){window.adiOnly('tv')});
   tv.addEventListener('playing',function(){window.adiOnly('tv')});
+})();
+</script>
+<style>
+#hBtn{margin-left:8px}
+#hBtn svg{width:20px;height:20px;fill:currentColor}
+#hWrap{position:fixed;inset:0;z-index:40;visibility:hidden;transition:visibility .25s}
+#hWrap.on{visibility:visible}
+#hShade{position:absolute;inset:0;background:#0009;opacity:0;transition:opacity .25s}
+#hPane{position:absolute;top:0;bottom:0;right:0;width:min(88%,380px);display:flex;flex-direction:column;background:var(--s1);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .25s ease-out;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#hWrap.on #hShade{opacity:1}
+#hWrap.on #hPane{transform:none}
+.hTop{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px}
+.hTop h2{margin:0;font-size:20px}
+#hClose{width:36px;height:36px;border-radius:50%;background:var(--s2);color:var(--tx);border:1px solid var(--line)}
+#hQ{margin:0 16px;background:var(--s2);border:1px solid var(--line);border-radius:12px;color:var(--tx);font:inherit;font-size:15px;padding:11px 14px;outline:none}
+#hQ:focus{border-color:var(--ac1)}
+.hTabs{display:flex;gap:6px;padding:12px 16px}
+.hTabs button{flex:1;padding:8px;border-radius:999px;background:var(--s2);color:var(--mut);font-weight:700;font-size:13px}
+.hTabs button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
+#hList{flex:1;overflow-y:auto;padding:0 8px;overscroll-behavior:contain}
+#hList h3{margin:12px 8px 4px;font-size:13px;color:var(--mut)}
+.hRow{display:flex;align-items:center}
+.hOpen{flex:1;min-width:0;display:flex;gap:10px;align-items:center;text-align:left;background:none;color:var(--tx);padding:8px}
+.hOpen img,.hOpen i{width:64px;height:44px;border-radius:8px;object-fit:cover;background:var(--s2);flex:none}
+.hOpen span{min-width:0}
+.hOpen b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13.5px;line-height:1.35}
+.hOpen small{color:var(--mut);font-size:12px}
+.hDel{background:none;color:var(--mut);width:36px;height:36px;flex:none}
+.hNone{color:var(--mut);text-align:center;padding:36px 16px;font-size:14px}
+#hClear{margin:10px 16px 14px;padding:11px;border-radius:12px;background:none;border:1px solid var(--line);color:var(--mut);font-weight:700;font-size:13px}
+@media (prefers-reduced-motion:reduce){#hWrap,#hShade,#hPane{transition:none}}
+</style>
+<div id="hWrap">
+  <div id="hShade"></div>
+  <aside id="hPane" role="dialog" aria-modal="true" aria-label="History">
+    <div class="hTop"><h2>History</h2><button id="hClose" aria-label="Band karo">&#10005;</button></div>
+    <input id="hQ" type="search" placeholder="History mein dhundho" autocomplete="off">
+    <div class="hTabs"><button data-f="" aria-pressed="true">Sab</button><button data-f="suna" aria-pressed="false">Suna</button><button data-f="dekha" aria-pressed="false">Dekha</button></div>
+    <div id="hList"></div>
+    <button id="hClear">History saaf karo</button>
+  </aside>
+</div>
+<script>
+/* ===== Side History: sirf suni aur dekhi hui cheezein ===== */
+(function(){
+  var K='adi_hist',hist=[],filter='',armed=0,$=function(i){return document.getElementById(i)};
+  try{hist=JSON.parse(localStorage.getItem(K))}catch(e){}
+  if(!Array.isArray(hist)){
+    /* pehli baar: purani Recent list le aao */
+    hist=items.map(function(i){return{k:i.key,type:(i.js||i.sp)?'suna':'dekha',title:i.title,th:i.th||(i.id?'https://i.ytimg.com/vi/'+i.id+'/mqdefault.jpg':''),at:0,p:i.js?{js:i.js}:{id:i.id,list:i.list,sp:i.sp}}});
+  }
+  function store(){try{localStorage.setItem(K,JSON.stringify(hist))}catch(e){}}
+  function record(k,type,title,th,p){
+    if(!k)return;
+    var old=hist.filter(function(x){return x.k===k})[0];
+    if(old){if(!title||title==='Video'||title==='Spotify')title=old.title;th=th||old.th}
+    hist=hist.filter(function(x){return x.k!==k});
+    hist.unshift({k:k,type:type,title:title||'Video',th:th||'',at:Date.now(),p:p});
+    hist=hist.slice(0,200);store();
+    if($('hWrap').classList.contains('on'))draw();
+  }
+  function yth(id){return id?'https://i.ytimg.com/vi/'+id+'/mqdefault.jpg':''}
+  var oPlay=window.playItem;
+  window.playItem=function(p,title){
+    var k=p.sp?'sp:'+p.sp.t+':'+p.sp.i:(p.id||p.list);
+    record(k,p.sp?'suna':'dekha',title,p.sp?'':yth(p.id),{id:p.id,list:p.list,sp:p.sp});
+    return oPlay.apply(this,arguments);
+  };
+  var oJs=window.jsPlayItem;
+  window.jsPlayItem=function(p,title){
+    if(p&&p.url)record('js:'+p.id,'suna',title||p.title,p.image,{js:p});
+    return oJs.apply(this,arguments);
+  };
+  var oWatch=window.adiWatch;
+  window.adiWatch=function(id,title){
+    record(id,'dekha',title,yth(id),{id:id});
+    if(oWatch)return oWatch.apply(this,arguments);
+  };
+  function day(t){
+    if(!t)return'Pehle';
+    var a=new Date();a.setHours(0,0,0,0);
+    if(t>=a.getTime())return'Aaj';
+    a.setDate(a.getDate()-1);
+    return t>=a.getTime()?'Kal':'Pehle';
+  }
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt)e.textContent=txt;return e}
+  function draw(){
+    var q=$('hQ').value.trim().toLowerCase(),box=$('hList'),last='';
+    var list=hist.filter(function(x){return(!filter||x.type===filter)&&String(x.title).toLowerCase().indexOf(q)>-1});
+    box.textContent='';$('hClear').hidden=!hist.length;
+    if(!list.length){box.appendChild(el('div','hNone',hist.length?'History mein aisa kuch nahi mila.':'Abhi history khaali hai. Kuch sunoge ya dekhoge to yahan dikhega.'));return}
+    list.forEach(function(x){
+      var d=day(x.at);if(d!==last){box.appendChild(el('h3','',d));last=d}
+      var row=el('div','hRow'),o=el('button','hOpen'),im=el(x.th?'img':'i'),tx=el('span'),del=el('button','hDel','✕');
+      if(x.th){im.src=x.th;im.alt=''}
+      var title=el('b');title.innerHTML='';title.textContent=x.title;
+      tx.appendChild(title);tx.appendChild(el('small','',x.type==='suna'?'Suna':'Dekha'));
+      o.appendChild(im);o.appendChild(tx);
+      o.onclick=function(){close();if(x.p.js)jsQueue=[];add(x.p)};
+      del.setAttribute('aria-label','History se hatao');
+      del.onclick=function(){hist=hist.filter(function(y){return y!==x});store();draw()};
+      var it=items.filter(function(i){return i.key===x.k})[0],on=!!(it&&it.fav),fav=el('button','hDel',on?'♥':'♡');
+      fav.setAttribute('aria-label','Favourite');fav.setAttribute('aria-pressed',on);if(on)fav.style.color='var(--ac1)';
+      fav.onclick=function(){
+        if(it)it.fav=!it.fav;
+        else items.push({key:x.k,id:x.p.id,list:x.p.list,sp:x.p.sp,js:x.p.js,th:x.th,title:x.title,fav:true});
+        save();if(tab==='fav')render();draw();
+      };
+      row.appendChild(o);row.appendChild(fav);row.appendChild(del);box.appendChild(row);
+    });
+  }
+  function open(){$('hQ').value='';disarm();draw();$('hWrap').classList.add('on')}
+  function close(){$('hWrap').classList.remove('on');$('hQ').blur()}
+  function disarm(){armed=0;$('hClear').textContent='History saaf karo'}
+  var b=el('button','ltmini');b.id='hBtn';b.setAttribute('aria-label','History');
+  b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>';
+  document.querySelector('header').appendChild(b);
+  b.onclick=open;$('hClose').onclick=close;$('hShade').onclick=close;$('hQ').oninput=draw;
+  document.querySelectorAll('.hTabs button').forEach(function(t){t.onclick=function(){
+    filter=t.dataset.f;
+    document.querySelectorAll('.hTabs button').forEach(function(o){o.setAttribute('aria-pressed',o===t)});draw();
+  }});
+  $('hClear').onclick=function(){
+    if(!armed){armed=1;this.textContent='Pakka? Dobara dabao';return}
+    hist=[];store();disarm();draw();
+  };
+  var oBack=window.adiBackStep;
+  window.adiBackStep=function(){if($('hWrap').classList.contains('on')){close();return true}return oBack.apply(this,arguments)};
+  store();
+})();
+</script>
+<style>#ltHome{margin-left:auto}.chips button[aria-pressed=true]{background:var(--tx);color:var(--bg)}</style>
+<script>window.setTab('pl');</script>
+<style>
+#frame:fullscreen,#tvScreen:fullscreen{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;border-radius:0!important;aspect-ratio:auto!important;background:#000}
+</style>
+<script>
+/* ===== asli landscape: phone ki screen hi ghoomti hai, sirf video nahi ===== */
+(function(){
+  var so=window.screen&&screen.orientation,css=window.rotOn;
+  function lock(){try{return so&&so.lock?so.lock('landscape'):Promise.reject()}catch(e){return Promise.reject(e)}}
+  /* YouTube ke apne fullscreen button aur Live TV par bhi yahi lage */
+  function changed(){
+    if(document.fullscreenElement){window.rotOff();lock().catch(function(){})}
+    else{try{so&&so.unlock()}catch(e){}}
+  }
+  document.addEventListener('fullscreenchange',changed);
+  window.rotOn=function(el){
+    if(document.fullscreenElement){document.exitFullscreen().catch(function(){});return}
+    if(!el.requestFullscreen||!so||!so.lock){css(el);return}
+    el.requestFullscreen({navigationUI:'hide'}).then(lock).catch(function(){
+      var done=document.fullscreenElement?document.exitFullscreen():Promise.resolve();
+      done.then(function(){css(el)},function(){css(el)});
+    });
+  };
 })();
 </script>
 </body>
