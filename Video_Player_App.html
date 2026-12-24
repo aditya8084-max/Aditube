@@ -639,7 +639,7 @@ function startPlayer(p){
   ifr.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
   ifr.style.cssText='width:100%;height:100%;border:0;display:block';
   var og='';try{if(location.protocol.indexOf('http')===0)og='&origin='+encodeURIComponent(location.origin)}catch(e){}
-  ifr.src=embedUrl(p)+'&enablejsapi=1'+(window.vpNative?'&controls=1&fs=1':'&controls=0&fs=0&disablekb=1&iv_load_policy=3')+(window.vpStart?'&start='+window.vpStart:'')+og;window.vpStart=0;
+  ifr.src=embedUrl(p)+'&enablejsapi=1&controls=1&fs=1'+og;
   f.appendChild(ifr);
   try{yt=new YT.Player(ifr,{events:{onReady:onYtReady,onStateChange:onYtState,onError:onYtErr}})}catch(e){yt=null;plainFrame(p)}
 }
@@ -3000,57 +3000,8 @@ function tell(){parent.postMessage({t:'adi-player',open:p.classList.contains('on
 var mo=new MutationObserver(tell);[p,tv].forEach(function(e){if(e)mo.observe(e,{attributes:true,attributeFilter:['class']})});tell()})();
 </script>
 <style>
-/* ===== YouTube jaisa video player: fullscreen controls + mini player ===== */
+/* ===== YouTube ka apna player + mini player ===== */
 @media (orientation:portrait){#player:not(.spm) .frame{width:100%;max-width:760px;margin:0 auto;border-radius:0}}
-#vc{position:absolute;inset:0;z-index:1;color:#fff;-webkit-user-select:none;user-select:none}
-#vcTap{position:absolute;inset:0;touch-action:none;
-  /* neeche-daayein khidki khuli: ad ka "Skip" button dab sake */
-  clip-path:polygon(0 0,100% 0,100% 68%,64% 68%,64% 94%,100% 94%,100% 100%,0 100%)}
-#vcUi{position:absolute;inset:0;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s,visibility .22s;background:linear-gradient(#000000b3,#0000001f 30%,#0000001f 62%,#000000cc)}
-#vc.show #vcUi{opacity:1;visibility:visible}
-#vc.show #vcTap{clip-path:none}
-#vcUi button{pointer-events:auto;background:none;color:#fff;padding:0;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;flex:none}
-#vcUi button:active{background:#ffffff2e}
-#vcUi button:disabled,#vcSeek:disabled{opacity:.35}
-#vcUi svg,#vmo svg{width:22px;height:22px;fill:currentColor}
-.vcTop{position:absolute;left:4px;right:4px;top:4px;display:flex;align-items:center;gap:4px}
-#vcTitle{flex:1;min-width:0;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#vcUi #vcSp,#vcUi #vcCc{font-size:12.5px;font-weight:800}
-#vcCc.on{color:var(--ac2)}
-.vcMid{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);display:flex;justify-content:center;align-items:center;gap:34px}
-#vcUi .vcMid button{width:44px;height:44px;background:#00000073}
-#vcUi .vcMid #vcPP{width:60px;height:60px}
-#vcUi .vcMid #vcPP svg{width:32px;height:32px}
-.vcBot{position:absolute;left:12px;right:4px;bottom:2px}
-.vcRow{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
-#vcSeek{display:block;width:calc(100% - 8px);appearance:none;-webkit-appearance:none;height:4px;margin:0 0 8px;border-radius:9px;background:#ffffff4d;pointer-events:auto;touch-action:none}
-#vcSeek::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--ac1)}
-#vcSeek::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:var(--ac1)}
-#vcUi #vcSet{font-size:22px}
-.vcR{display:flex;align-items:center;gap:6px}
-#vcUi #vcFit{width:auto;padding:0 12px;height:30px;border-radius:99px;background:#ffffff26;font-size:12px;font-weight:800}
-#vcMenu{display:none;position:absolute;inset:0;z-index:2;overflow:auto;padding:8px 14px;background:#140b1cf5;font-size:13px}
-#vc.menu #vcMenu{display:block}
-#frame:fullscreen #vcMenu,#frame.rotfs #vcMenu{left:auto;width:min(360px,100%);padding:18px}
-#vcMenu .mh{display:flex;justify-content:space-between;align-items:center}
-#vcMenu small{color:var(--mut)}
-#vcMenu .mr{display:flex;gap:6px;margin:4px 0 8px}
-#vcMenu button{flex:1;padding:8px 2px;border-radius:10px;background:var(--s2);color:#fff;font-size:12.5px;font-weight:700}
-#vcMenu button.on{background:var(--grad);color:#2a0b1a}
-#vcMenu .mh button{flex:none;width:32px;height:32px;padding:0}
-#vc.lock #vcUi{display:none}
-#vc.lock #vcTap{clip-path:none}
-#vcUnlock{display:none;position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 20px;border-radius:99px;background:#000000b3;color:#fff;font-weight:800}
-#vc.lock.peek #vcUnlock{display:block}
-#vcBack{width:100%;margin-bottom:12px;padding:12px;border-radius:var(--radM);background:var(--s1);border:1px solid var(--line);color:var(--tx);font-weight:700}
-#frame iframe{transition:transform .2s}
-#vcJump{position:absolute;top:50%;transform:translateY(-50%);padding:14px 18px;border-radius:999px;background:#000000a6;font-size:13px;font-weight:800;pointer-events:none;display:none}
-#frame:fullscreen .vcTop,#frame.rotfs .vcTop{left:16px;right:16px;top:12px}
-#frame:fullscreen .vcBot,#frame.rotfs .vcBot{left:28px;right:20px;bottom:14px}
-#frame:fullscreen .vcMid,#frame.rotfs .vcMid{gap:64px}
-#frame:fullscreen iframe,#frame.rotfs iframe{width:100%;height:100%}
-body:has(#frame.rotfs #vc) #rotX{display:none}
-
 #vmo{display:none}
 #player.vmini{display:block;inset:auto;right:10px;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:min(60vw,320px);aspect-ratio:16/9;padding:0;overflow:hidden;background:#000;border-radius:14px;z-index:6;box-shadow:0 16px 36px -10px #000,0 0 0 1px #ffffff26;animation:vmIn .22s ease-out}
 @keyframes vmIn{from{transform:translateY(30px) scale(1.15);opacity:0}}
@@ -3061,6 +3012,9 @@ body:has(#frame.rotfs #vc) #rotX{display:none}
 #vmPP{left:6px}#vmX{right:6px}
 #vmo u{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--grad)}
 @media (prefers-reduced-motion:reduce){#player.vmini{animation:none}#vcUi{transition:none}}
+#frame iframe{transition:transform .2s}
+#vcFit{display:none;position:absolute;left:14px;top:14px;z-index:3;padding:8px 16px;border-radius:99px;background:#000000a6;color:#fff;font-size:13px;font-weight:800}
+#frame.rotfs #vcFit,#frame:fullscreen #vcFit{display:block}
 </style>
 <script>
 (function(){
@@ -3074,143 +3028,42 @@ body:has(#frame.rotfs #vc) #rotX{display:none}
   function put(el,n){if(el.dataset.i!==n){el.dataset.i=n;el.innerHTML=ic(n)}}
   var pl=$('player'),fr=$('frame');
 
-  var vc=document.createElement('div');vc.id='vc';
-  vc.innerHTML='<div id="vcTap"></div><div id="vcUi">'
-   +'<div class="vcTop"><span style="flex:1"></span><button id="vcMin" aria-label="Chhota karo">'+ic('down')+'</button><button id="vcCc" aria-label="Subtitles" aria-pressed="false">CC</button><button id="vcSet" aria-label="Settings">\u2699</button></div>'
-   +'<div class="vcMid"><button id="vcB" aria-label="10 second peeche">'+ic('back')+'</button><button id="vcPP" aria-label="Play ya pause"></button><button id="vcF" aria-label="10 second aage">'+ic('fwd')+'</button></div>'
-   +'<div class="vcBot"><div class="vcRow"><span id="vcT">0:00 / 0:00</span><span class="vcR"><button id="vcFit">Zoom</button><button id="vcFs" aria-label="Fullscreen"></button></span></div><input type="range" id="vcSeek" min="0" max="1000" value="0" aria-label="Aage peeche karo"></div>'
-   +'</div><div id="vcJump"></div>'
-   +'<div id="vcMenu"><div class="mh"><b>Settings</b><button id="vmClose" aria-label="Band karo">\u2715</button></div><small>Speed</small><div class="mr">'+[.5,.75,1,1.25,1.5,2].map(function(v){return '<button data-r="'+v+'">'+v+'x</button>'}).join('')+'</div><div class="mr"><button id="vmLoop">Loop: Band</button><button id="vmLock">Screen lock</button></div><div class="mr"><button id="vmYt">Quality / Audio language</button></div></div>'
-   +'<button id="vcUnlock">\uD83D\uDD13 Kholo</button>';
-  var q=function(id){return vc.querySelector('#'+id)};
-
   var vmo=document.createElement('div');vmo.id='vmo';
   vmo.innerHTML='<button id="vmPP" aria-label="Play ya pause"></button><button id="vmX" aria-label="Video band karo">'+ic('x')+'</button><u></u>';
   pl.appendChild(vmo);
 
   function state(){try{return yt.getPlayerState()}catch(e){return -1}}
   function guest(){return !!(window.ltGuest&&ltGuest())}
-  function isFull(){return document.fullscreenElement===fr||window.__rotEl===fr}
   function toggle(){
     if(!yt||!yt.playVideo)return;lastUserAct=Date.now();
     if(state()===1){userPaused=true;keepStop();yt.pauseVideo()}else{userPaused=false;keepPlay();yt.playVideo()}
   }
-  function jump(d){
-    if(guest()){toast('Sirf host aage-peeche kar sakta hai');return}
-    try{yt.seekTo(Math.max(0,yt.getCurrentTime()+d),true)}catch(e){return}
-    var j=q('vcJump');j.textContent=(d>0?'+':'\u2212')+Math.abs(d)+' sec';j.style.display='block';j.style.left=d>0?'auto':'8%';j.style.right=d>0?'8%':'auto';
-    clearTimeout(jump.h);jump.h=setTimeout(function(){j.style.display='none'},600);
-  }
-  var hideT=0,drag=false;
-  function show(){vc.classList.add('show');paint();clearTimeout(hideT);hideT=setTimeout(function(){if(!drag&&state()===1)vc.classList.remove('show')},3000)}
-  function hide(){clearTimeout(hideT);vc.classList.remove('show')}
-  function full(){var f=isFull();$('c-rot').click();if(!f)show()}
   function paint(){
     if(!yt||!yt.getCurrentTime)return;
-    var s=state(),playing=s===1||s===3,c=0,d=0,b=0;
-    try{c=yt.getCurrentTime()||0;d=yt.getDuration()||0;b=(yt.getVideoLoadedFraction()||0)*100}catch(e){}
-    put(q('vcPP'),playing?'pause':'play');put($('vmPP'),playing?'pause':'play');put(q('vcFs'),isFull()?'exit':'full');
-    vc.querySelectorAll('[data-r]').forEach(function(b){b.classList.toggle('on',+b.dataset.r===rate)});q('vcFit').style.display=isFull()?'':'none';if(!isFull()){vc.classList.remove('lock');if(zoom)setZoom(false)}else if(zoom)setZoom(true);
-    var g=guest();['vcB','vcF','vcSeek'].forEach(function(i){q(i).disabled=g});
-    var pc=d?c/d*100:0;vmo.querySelector('u').style.width=pc+'%';
-    if(!drag){
-      q('vcSeek').value=Math.round(pc*10);
-      q('vcSeek').style.background='linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+pc+'% 100% no-repeat,linear-gradient(#ffffff73,#ffffff73) 0 0/'+Math.max(pc,b)+'% 100% no-repeat,#ffffff40';
-      q('vcT').textContent=fmtTime(c)+' / '+fmtTime(d);
-    }
+    var s=state(),c=0,d=0;try{c=yt.getCurrentTime()||0;d=yt.getDuration()||0}catch(e){}
+    put($('vmPP'),s===1||s===3?'pause':'play');vmo.querySelector('u').style.width=(d?c/d*100:0)+'%';
   }
-  setInterval(function(){if(vc.isConnected&&cur)paint()},400);
-
-  q('vcPP').onclick=function(){toggle();show()};
-  q('vcB').onclick=function(){jump(-10);show()};
-  q('vcF').onclick=function(){jump(10);show()};
-  var rate=1,loop=false,zoom=false;
-  function setRate(v){try{yt.setPlaybackRate(v)}catch(e){}}
-  function menu(on){vc.classList.toggle('menu',on);if(on){clearTimeout(hideT);vc.classList.remove('show')}else show()}
+  setInterval(function(){if(cur&&pl.classList.contains('vmini'))paint()},400);
+  /* rotate wale fullscreen me video ko screen par bharne ka button */
+  var zoom=false,fit=document.createElement('button');fit.id='vcFit';fit.textContent='Zoom';
   function setZoom(on){
     zoom=on;var f=fr.querySelector('iframe'),r=fr.clientWidth/(fr.clientHeight||1),k=16/9;
-    if(f)f.style.transform=on?'scale('+Math.max(r/k,k/r)+')':'';q('vcFit').textContent=on?'Fit':'Zoom';
+    if(f)f.style.transform=on?'scale('+Math.max(r/k,k/r)+')':'';fit.textContent=on?'Fit':'Zoom';
   }
-  q('vcSet').onclick=function(){menu(true);paint()};
-  q('vmClose').onclick=function(){menu(false)};
-  vc.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){
-    if(guest()){toast('Sirf host speed badal sakta hai');return}
-    rate=+b.dataset.r;setRate(rate);menu(false);
-  }});
-  q('vmLoop').onclick=function(){loop=!loop;this.textContent='Loop: '+(loop?'Chalu':'Band');this.classList.toggle('on',loop);menu(false)};
-  q('vmLock').onclick=function(){
-    menu(false);if(!isFull())full();hide();vc.classList.add('lock');toast('Screen lock. Kholne ke liye tap karo.');
-  };
-  q('vcUnlock').onclick=function(){vc.classList.remove('lock','peek');show()};
-  q('vcFit').onclick=function(){setZoom(!zoom);show()};
-  /* quality aur audio sirf YouTube ki apni settings se badalte hain */
-  var back=document.createElement('button');back.id='vcBack';back.textContent='\u2190 Aditube controls wapas lao';
-  function reload(native){
-    var t=0,vid=cur.id;try{t=Math.floor(yt.getCurrentTime()||0);vid=yt.getVideoData().video_id||vid}catch(e){}
-    if(document.fullscreenElement)document.exitFullscreen().catch(function(){});if(window.rotOff)rotOff();
-    try{yt.destroy()}catch(e){}yt=null;
-    window.vpNative=native?{t:t}:null;window.vpStart=t;
-    vc.remove();back.remove();menu(false);hide();pl.classList.remove('vcy');startPlayer({id:vid,list:cur.list});
-  }
-  q('vmYt').onclick=function(){reload(true);toast('Video par \u2699 dabakar Quality ya Audio track chuno')};
-  back.onclick=function(){reload(false)};
-  var cc=false;
-  q('vcCc').onclick=function(){
-    cc=!cc;try{if(cc){yt.loadModule('captions');yt.setOption('captions','reload',true)}else yt.unloadModule('captions')}catch(e){}
-    this.classList.toggle('on',cc);this.setAttribute('aria-pressed',cc);show();
-  };
-  q('vcFs').onclick=full;
-  q('vcMin').onclick=function(){playerMinimize()};
-  q('vcSeek').addEventListener('input',function(){drag=true;var d=yt.getDuration()||0;q('vcT').textContent=fmtTime(this.value/1000*d)+' / '+fmtTime(d);show()});
-  q('vcSeek').addEventListener('change',function(){if(!guest())yt.seekTo(this.value/1000*(yt.getDuration()||0),true);drag=false;show()});
-
-  /* tap: controls dikhao/chhupao. double tap: 10 sec. swipe neeche: chhota, swipe upar: fullscreen */
-  var tap=q('vcTap'),sx=0,sy=0,last=0,lastSide=0,oneT=0;
-  /* CSS se ghumaya hua fullscreen ho to ungli ki disha bhi ghumao */
-  function pt(e){return window.__rotEl===fr?{x:e.clientY,y:innerWidth-e.clientX,w:innerHeight}:{x:e.clientX-fr.getBoundingClientRect().left,y:e.clientY,w:fr.clientWidth}}
-  var holdT=0,held=false,pts={},pinch=0,skip=false;
-  function release(){clearTimeout(holdT);if(held){held=false;setRate(rate);q('vcJump').style.display='none'}}
-  function gap(){var a=Object.keys(pts).map(function(k){return pts[k]});return a.length===2?Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y):0}
-  tap.addEventListener('pointerdown',function(e){
-    var p=pt(e);sx=p.x;sy=p.y;pts[e.pointerId]={x:e.clientX,y:e.clientY};
-    if(gap()){release();pinch=gap();skip=true;return}
-    skip=false;
-    holdT=setTimeout(function(){
-      if(state()!==1||guest()||vc.classList.contains('lock'))return;held=true;hide();setRate(2);
-      var j=q('vcJump');j.textContent='2x \u25B6\u25B6';j.style.display='block';j.style.left=j.style.right='auto';j.style.left='42%';
-    },550);
-  });
-  tap.addEventListener('pointermove',function(e){
-    if(!pts[e.pointerId])return;pts[e.pointerId]={x:e.clientX,y:e.clientY};
-    var p=pt(e);if(Math.hypot(p.x-sx,p.y-sy)>14)clearTimeout(holdT);
-    if(pinch&&gap()&&isFull()&&Math.abs(gap()-pinch)>40){setZoom(gap()>pinch);pinch=gap()}
-  });
-  tap.addEventListener('pointercancel',function(e){delete pts[e.pointerId];pinch=0;release()});
-  tap.addEventListener('pointerup',function(e){
-    var p=pt(e),dx=p.x-sx,dy=p.y-sy,wasHeld=held;delete pts[e.pointerId];release();
-    if(wasHeld)return;if(skip){if(!Object.keys(pts).length){skip=false;pinch=0}return}
-    if(vc.classList.contains('lock')){vc.classList.add('peek');clearTimeout(oneT);oneT=setTimeout(function(){vc.classList.remove('peek')},2500);return}
-    if(Math.abs(dy)>50&&Math.abs(dy)>Math.abs(dx)){
-      if(dy>0){if(isFull())full();else playerMinimize()}else if(!isFull())full();
-      return;
-    }
-    var side=p.x<p.w*.4?-1:p.x>p.w*.6?1:0,now=Date.now();
-    if(side&&side===lastSide&&now-last<320){clearTimeout(oneT);last=now;jump(10*side);return}
-    last=now;lastSide=side;clearTimeout(oneT);
-    oneT=setTimeout(function(){if(vc.classList.contains('show'))hide();else show()},side?320:0);
-  });
-
+  fit.onclick=function(){setZoom(!zoom)};
+  function left(){setTimeout(function(){if(document.fullscreenElement!==fr&&window.__rotEl!==fr)setZoom(false)},100)}
+  document.addEventListener('fullscreenchange',left);$('rotX').addEventListener('click',left);
   /* ---- mini player ---- */
   function unplace(){pl.style.left=pl.style.top=pl.style.right=pl.style.bottom=''}
   function mini(){
     if(window.rotOff)rotOff();if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
-    hide();sugHide();unplace();pl.classList.remove('on');pl.classList.add('vmini');paint();
+    sugHide();unplace();pl.classList.remove('on');pl.classList.add('vmini');paint();
   }
-  function expand(){unplace();pl.classList.remove('vmini');pl.classList.add('on');show()}
+  function expand(){unplace();pl.classList.remove('vmini');pl.classList.add('on')}
   var oMin=window.playerMinimize;
   window.playerMinimize=function(){if(cur&&!jsCur&&!spCur){mini();return}return oMin()};
   $('back').onclick=function(){window.playerMinimize()};
-  window.vpReset=function(){pl.classList.remove('vmini','vcy');unplace();hide();if(vc.parentNode)vc.remove();back.remove();window.vpNative=null;window.vpStart=0;cc=false;zoom=false;rate=1;vc.classList.remove('lock','menu','peek');q('vcFit').textContent='Zoom';q('vcCc').classList.remove('on')};
+  window.vpReset=function(){pl.classList.remove('vmini');unplace();setZoom(false);fit.remove()};
   $('vmPP').onclick=function(){toggle();setTimeout(paint,150)};
   $('vmX').onclick=function(){var g=guest();close_();if(g){var l=window.__lt;if(l&&l.on)toast('Video band kiya. Session chhodne ke liye upar wala button dabao.')}};
   var m=null;
@@ -3233,19 +3086,12 @@ body:has(#frame.rotfs #vc) #rotX{display:none}
   var tv=$('tvVideo');tv.addEventListener('play',function(){if(pl.classList.contains('vmini'))close_()});
 
   var oReady=window.onYtReady;
-  window.onYtReady=function(){
-    oReady.apply(this,arguments);
-    if(!cur)return;
-    if(window.vpNative){document.querySelector('#player .info').prepend(back);return}
-    pl.classList.add('vcy');fr.appendChild(vc);if(rate!==1)setRate(rate);
-    if(!pl.classList.contains('vmini'))show();
-  };
+  window.onYtReady=function(){oReady.apply(this,arguments);if(cur)fr.appendChild(fit)};
   var oState=window.onYtState;
   window.onYtState=function(e){
-    if(e.data===0&&loop&&vc.isConnected){try{yt.seekTo(0,true);yt.playVideo()}catch(x){}return}
     var r=oState.apply(this,arguments);
-    if(e.data===2){clearTimeout(window.__sugT);if(vc.isConnected&&!pl.classList.contains('vmini'))show()}
-    else if(e.data===1&&vc.classList.contains('show'))show();
+    /* pause par apna panel na aaye, warna YouTube ki settings dhak jaati hain */
+    if(e.data===2){clearTimeout(window.__sugT);sugHide()}
     paint();return r;
   };
 })();
