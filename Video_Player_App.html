@@ -3079,7 +3079,10 @@ var mo=new MutationObserver(tell);[p,tv].forEach(function(e){if(e)mo.observe(e,{
     pl.style.left=Math.max(6,Math.min(innerWidth-m.w-6,m.l+dx))+'px';
     pl.style.top=Math.max(6,Math.min(innerHeight-m.h-6,m.t+dy))+'px';
   });
-  vmo.addEventListener('pointerup',function(){if(m&&!m.moved)expand();m=null});
+  var dragged=false;
+  vmo.addEventListener('pointerup',function(){dragged=!!(m&&m.moved);m=null});
+  /* click par bada karo: pointerup par karne se wahi tap neeche wale "Aur videos" par lag jaata tha */
+  vmo.addEventListener('click',function(e){if(!e.target.closest('button')&&!dragged)expand();dragged=false});
   vmo.addEventListener('pointercancel',function(){m=null});
   window.addEventListener('resize',unplace);
   /* Live TV chale to chhota video band */
