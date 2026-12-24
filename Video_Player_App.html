@@ -529,7 +529,7 @@ body.yton main{display:none}
     <div class="row2"><button class="sleepbtn" id="c-sleep">Sleep timer: Band</button><button class="sleepbtn" id="c-lyrics">Lyrics dikhao</button></div>
     <button class="plbtn" id="c-addpl">+ Playlist me jodo</button>
     <div id="lyricsBox"></div>
-    <a class="ytl" id="c-yt" target="_blank" rel="noopener">YouTube app me kholo</a>
+    <a class="ytl" id="c-yt" target="_blank" rel="noopener" style="display:none"></a>
     <a class="ytl" id="c-ys" target="_blank" rel="noopener" style="display:none">YouTube pe ye gaana dhundo</a>
     <a class="ytl" id="c-sl" href="https://accounts.spotify.com/login" target="_blank" rel="noopener" style="display:none">Spotify me login karo (phir yahan wapas aake gaana dubara chalao)</a>
     <pre id="dbg" style="display:none;margin-top:14px;font-size:11px;line-height:1.5;white-space:pre-wrap;color:var(--mut)"></pre>
@@ -650,9 +650,9 @@ var fell=false;
 function onYtErr(e){
   var c=e.data,ps=document.getElementById('psub');
   var m={2:'Link galat hai',100:'Video private hai ya hata diya gaya hai',101:'Owner ne yahan chalane ki ijazat nahi di',150:'Owner ne yahan chalane ki ijazat nahi di'}[c];
-  if(m){ps.textContent=m+'. Neeche se YouTube app me kholo.';toast(m);return}
+  if(m){ps.textContent=m+'. Koi doosra video chuno.';toast(m);return}
   if(!fell&&cur){fell=true;plainFrame(cur);ps.textContent='Simple mode me chal raha hai (error '+c+').';return}
-  ps.textContent='Video load nahi hua (error '+c+'). YouTube app me kholo.';
+  ps.textContent='Video load nahi hua (error '+c+'). Koi doosra video chuno.';
 }
 /* apne suggestion: YouTube ke cards ko dhak dete hain, video isi app me chalta hai */
 function sugHide(){var o=document.getElementById('sug');if(o)o.remove()}
@@ -681,6 +681,7 @@ function onYtReady(){try{yt.playVideo()}catch(e){}}
 function onYtState(e){
   var st=e.data;
   document.getElementById('c-pp').textContent=st===1?'Pause':'Play';
+  if(st!==2)clearTimeout(window.__sugT);
   if(st===1){if(!window.adiYtPlaying())return;sugHide();userPaused=false;keepPlay();setState('playing')}
   else if(st===2){
     /* screen off / app background ki wajah se pause hua? to wapas play karo */
@@ -689,7 +690,10 @@ function onYtState(e){
       [0,300,900,2000].forEach(function(t){setTimeout(function(){
         if(!userPaused&&yt&&yt.getPlayerState&&yt.getPlayerState()!==1)try{yt.playVideo()}catch(x){}
       },t)});
-    }else{setState('paused');sugShow()}
+    }else{setState('paused');sugHide();
+      /* skip ke waqt pause pal bhar ka hota hai; 1.5 sec baad bhi ruka ho tabhi panel */
+      clearTimeout(window.__sugT);var cid=cur&&cur.id;
+      window.__sugT=setTimeout(function(){try{if(cur&&cur.id===cid&&yt&&yt.getPlayerState()===2)sugShow()}catch(x){}},1500);}
   }
   else if(st===0){setState('paused');if(!cur||!cur.list)sugShow()}
 }
@@ -717,13 +721,13 @@ function playItem(p,title){
     pl.classList.remove('jsm');pl.classList.add('spm','on');
     document.getElementById('ptitle').textContent=title||'Spotify';
     document.getElementById('psub').textContent='Poora gaana tabhi chalega jab is browser me Spotify login ho, warna 30 sec ka preview.';
-    yl.href='https://open.spotify.com/'+p.sp.t+'/'+p.sp.i;yl.textContent='Spotify app me kholo';
+    yl.href='https://open.spotify.com/'+p.sp.t+'/'+p.sp.i;yl.textContent='Spotify app me kholo';yl.style.display='';
     document.getElementById('c-sl').style.display='block';
-    var ys=document.getElementById('c-ys');ys.style.display='block';ys.href='https://www.youtube.com/results?search_query='+encodeURIComponent(title&&title!=='Spotify'?title:'');
+    
     return;
   }
-  document.getElementById('c-ys').style.display='none';document.getElementById('c-sl').style.display='none';spCur=null;spCtl=null;pl.classList.remove('spm','jsm');fr.className='frame';fr.style.height='';yl.textContent='YouTube app me kholo';
-  cur=p;userPaused=false;document.getElementById('c-yt').href=p.id?'https://www.youtube.com/watch?v='+p.id+(p.list?'&list='+p.list:''):'https://www.youtube.com/playlist?list='+p.list;si=0;fell=false;document.getElementById('c-sp').textContent='1x';
+  document.getElementById('c-ys').style.display='none';document.getElementById('c-sl').style.display='none';spCur=null;spCtl=null;pl.classList.remove('spm','jsm');fr.className='frame';fr.style.height='';yl.style.display='none';
+  cur=p;userPaused=false;document.getElementById('c-yt').removeAttribute('href');si=0;fell=false;document.getElementById('c-sp').textContent='1x';
   document.getElementById('ptitle').textContent=title||'Video';
   document.getElementById('psub').textContent=p.list&&!p.id?'Playlist':'';
   document.getElementById('player').classList.add('on');
@@ -2628,7 +2632,8 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
   var loadedAt=0,TOPICS=["new hindi songs","hindi comedy video","new telugu songs","punjabi songs new","tech review hindi","motivation hindi","food vlog india","travel vlog hindi","gk facts hindi","bhojpuri new song","web series hindi","science facts hindi","standup comedy hindi"];
   function homeJob(j){
     if(j.sh){
-      var qs=[j.q,j.q+" #shorts","funny #shorts hindi","status #shorts","comedy #shorts india"];
+      var past=ld("adi_yt_watch",[]).slice(0,3).map(function(x){return x.q+" #shorts"});
+      var qs=(j.q==="hindi shorts"||!j.q?past:[]).concat([j.q,j.q+" #shorts","funny #shorts hindi","status #shorts","comedy #shorts india"]);
       return Promise.all(qs.map(function(q){return fetchJob({t:"search",q:q}).catch(function(){return null})})).then(function(rs){
         var ids={},all=[],src="";
         rs.forEach(function(r){if(!r)return;src=r.src;r.items.forEach(function(v){if(!ids[v.id]){ids[v.id]=1;all.push(v)}})});
@@ -2639,16 +2644,16 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
     if(j.t!=="trend")return fetchJob(j);
     var none=function(){return null};
     function pick(){return{t:"search",q:TOPICS[Math.random()*TOPICS.length|0]}}
-    var hist=ld("adi_yt_watch",[]),watched={},pool=hist.slice(0,12),mine=[];
+    var hist=ld("adi_yt_watch",[]),watched={},pool=hist.slice(2,20),mine=hist.slice(0,2).map(function(x){return{t:"search",q:x.q}});
     hist.forEach(function(x){watched[x.id]=1});
-    while(pool.length&&mine.length<3)mine.push({t:"search",q:pool.splice(Math.random()*pool.length|0,1)[0].q});
-    var jobs=mine.length?mine.concat([j,pick()]):[j,pick(),pick()];
+    while(pool.length&&mine.length<5)mine.push({t:"search",q:pool.splice(Math.random()*pool.length|0,1)[0].q});
+    var jobs=mine.length?mine.concat([j]):[j,pick(),pick()];
     return Promise.all(jobs.map(function(x){return fetchJob(x).catch(none)})).then(function(rs){
       var ids={},all=[],src="";
       rs.forEach(function(r,n){if(!r)return;src=r.src;r.items.forEach(function(v){if(!ids[v.id]&&!watched[v.id]){ids[v.id]=1;v.like=n<mine.length;all.push(v)}})});
       if(!all.length)throw 0;
       var seen=ld("adi_yt_seen",{});
-      all.forEach(function(v){v.rank=(seen[v.id]||0)+Math.random()-(v.like?0.7:0)});
+      all.forEach(function(v){v.rank=(seen[v.id]||0)+Math.random()-(v.like?1.5:0)});
       all.sort(function(a,b){return a.rank-b.rank});
       all.filter(function(v){return!v.sh}).slice(0,8).forEach(function(v){seen[v.id]=(seen[v.id]||0)+1});
       var k=Object.keys(seen);k.slice(0,Math.max(0,k.length-400)).forEach(function(x){delete seen[x]});
@@ -2984,6 +2989,13 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
     });
   };
 })();
+</script>
+<script>
+/* player khula ho to AdiHub apna back button chhupa de (do back button na dikhein) */
+(function(){var p=document.getElementById('player');if(!p||parent===window)return;
+var tv=document.getElementById('tvPane');
+function tell(){parent.postMessage({t:'adi-player',open:p.classList.contains('on')||!!(tv&&tv.classList.contains('on'))},'*')}
+var mo=new MutationObserver(tell);[p,tv].forEach(function(e){if(e)mo.observe(e,{attributes:true,attributeFilter:['class']})});tell()})();
 </script>
 </body>
 </html>
