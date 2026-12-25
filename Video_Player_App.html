@@ -3099,5 +3099,148 @@ var mo=new MutationObserver(tell);[p,tv].forEach(function(e){if(e)mo.observe(e,{
   };
 })();
 </script>
+<style>
+/* ===== Naya Music home ===== */
+:root{--bg:#0c0818;--s1:#17112a;--s2:#231a3d;--line:#33285a;--ac:#ff3d81;--ac1:#ff3d81;--ac2:#ffc02e;--mut:#b3a8d1}
+.zhero{margin:6px 0 4px;padding:26px 20px 20px;border-radius:28px;background:radial-gradient(120% 130% at 100% 0,#ffc02e 0 22%,#ff3d81 48%,#4b1d8f 100%);box-shadow:0 22px 44px -24px #ff3d81}
+.zhero h2{font-size:34px;line-height:1.05;margin:0 0 6px;color:#fff;font-weight:800}
+.zhero p{margin:0 0 16px;color:#fff;font-size:13.5px}
+.zhero button{background:#fff;color:#2a0b3a;font-weight:800;padding:12px 22px;border-radius:999px}
+.zlang,.zrow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 0 6px}
+.zlang{margin:18px 0 4px}
+.zlang button{flex:none;padding:9px 18px;border-radius:999px;background:var(--s2);color:var(--tx);font-weight:700}
+.zlang button[aria-pressed=true]{background:var(--tx);color:var(--bg)}
+.zh{display:flex;justify-content:space-between;align-items:center;margin:24px 0 12px}
+.zh h2{margin:0;font-size:21px}
+.zh button{background:var(--s2);color:var(--tx);border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:700}
+.zs{flex:none;width:92px;background:none;color:var(--tx);padding:0;font-size:12px;font-weight:700;line-height:1.3}
+.zs i{display:grid;place-items:center;width:88px;height:88px;margin:0 auto 8px;border-radius:50%;border:3px solid transparent;background:linear-gradient(#2c1f52,#2c1f52) padding-box,linear-gradient(135deg,#ffc02e,#ff3d81,#7a4dff) border-box;font:800 26px 'Baloo 2',sans-serif;font-style:normal;background-size:cover;position:relative;overflow:hidden}
+.zs img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.zs[aria-pressed=true] i:after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;background:#ff3d81cc;color:#fff}
+.zmix{width:100%;margin-top:10px;padding:14px;border-radius:999px;background:var(--grad);color:#2a0b1a;font-weight:800}
+.ztiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.ztiles button{height:92px;border-radius:18px;text-align:left;padding:12px 14px;color:#fff;font:800 17px/1.15 'Baloo 2',sans-serif;position:relative;overflow:hidden;display:flex;align-items:flex-end;text-shadow:0 1px 6px #0007}
+.ztiles button:after{content:'♫';position:absolute;right:-6px;top:-14px;font-size:66px;opacity:.28;transform:rotate(16deg)}
+.zhero button:active,.zs:active,.ztiles button:active{transform:scale(.96)}
+.plc .pi{border-radius:18px;box-shadow:0 14px 26px -16px #000}
+</style>
+<script>
+(function(){
+var LANG={
+Bhojpuri:{s:['Pawan Singh','Khesari Lal Yadav','Shilpi Raj','Neelkamal Singh','Ritesh Pandey','Arvind Akela Kallu','Pramod Premi Yadav','Ankush Raja','Antra Singh Priyanka','Shivani Singh','Gunjan Singh','Manoj Tiwari','Dinesh Lal Yadav','Priyanka Singh','Sharda Sinha','Samar Singh','Gunjan Raj','Alka Jha','Vijay Chauhan','Deepak Dildar','Sunil Chhaila Bihari','Kalpana Patowary','Indu Sonali','Mohan Rathore','Akshara Singh'],
+t:['Bhojpuri Hits','New Bhojpuri Song','Bhojpuri Romantic','Bhojpuri DJ Remix','Bhojpuri Party','Bhojpuri Sad Song','Bhojpuri Holi','Chhath Puja Geet','Bhojpuri Bhakti','Bol Bam Kanwar Geet','Bhojpuri Devi Geet','Bhojpuri Vivah Geet','Bhojpuri Lokgeet','Bhojpuri Old is Gold','Bhojpuri Birha']},
+Hindi:{s:['Arijit Singh','Yo Yo Honey Singh','Badshah','Shreya Ghoshal','Kishore Kumar','Lata Mangeshkar','Kumar Sanu','Jubin Nautiyal','Neha Kakkar','Sonu Nigam','Udit Narayan','Atif Aslam','Armaan Malik','Darshan Raval','Vishal Mishra','Sachet Tandon','KK','Mohit Chauhan','Sunidhi Chauhan','Alka Yagnik','Mohammed Rafi','Mukesh','Asha Bhosle','Neeti Mohan','Raftaar','Tony Kakkar','B Praak'],
+t:['Bollywood Hits','New Hindi','Hindi Romantic','90s Hindi','Old Hindi Classics','Hindi Sad','Hindi Party','Lofi Hindi','Hindi Bhakti','Road Trip Hindi']},
+Punjabi:{s:['Diljit Dosanjh','Yo Yo Honey Singh','Sidhu Moose Wala','Karan Aujla','AP Dhillon','B Praak','Guru Randhawa','Ammy Virk','Shubh','Hardy Sandhu','Jass Manak','Harnoor','Gurnam Bhullar','Parmish Verma','Jassie Gill','Mankirt Aulakh','Babbu Maan','Gurdas Maan'],
+t:['Punjabi Hits','New Punjabi','Punjabi Romantic','Bhangra','Punjabi Sad','Punjabi Party']}};
+var COL=['#ff3d81,#7a1f8f','#ff8a1f,#c92a2a','#12b886,#0b5f73','#4c6ef5,#3b1d8f','#e8590c,#862e9c','#0ca678,#2b8a3e'];
+var lang='Bhojpuri',pick=[],sel=false,pics={};
+try{pics=JSON.parse(localStorage.getItem('adt_pics2'))||{}}catch(e){}
+var E=plEsc;
+var all=false,WT={'Badshah':'Badshah (rapper)','KK':'KK (singer)','Mukesh':'Mukesh (singer)','Shubh':'Shubh (singer)','Raftaar':'Raftaar (rapper)'};
+function singers(){return LANG[lang].s.slice(0,all||sel?99:9).map(function(n){
+  var ini=n.split(' ').map(function(w){return w[0]}).slice(0,2).join('');
+  return '<button class="zs" data-z="s" data-n="'+E(n)+'" aria-pressed="'+(pick.indexOf(n)>-1)+'"><i>'+ini+(pics[n]?'<img loading="lazy" alt="" src="'+E(pics[n])+'" onerror="this.remove()">':'')+'</i>'+E(n)+'</button>'}).join('')}
+function setPic(n,u){
+  pics[n]=u;try{localStorage.setItem('adt_pics2',JSON.stringify(pics))}catch(e){}
+  var b=document.querySelector('.zs[data-n="'+n+'"] i');
+  if(b&&!b.querySelector('img')){var im=new Image();im.alt='';im.onerror=function(){im.remove()};im.src=u;b.appendChild(im)}
+}
+function deezer(n){
+  var f='zdz'+Math.random().toString(36).slice(2),t=document.createElement('script');
+  window[f]=function(d){t.remove();var r=d&&d.data&&d.data[0];
+    if(r&&r.name.toLowerCase().indexOf(n.split(' ')[0].toLowerCase())>-1&&r.picture_big&&r.picture_big.indexOf('/artist//')<0)setPic(n,r.picture_big)};
+  t.src='https://api.deezer.com/search/artist?limit=1&output=jsonp&callback='+f+'&q='+encodeURIComponent(n);
+  t.onerror=function(){t.remove()};document.head.appendChild(t);
+}
+function photos(){
+  var need=LANG[lang].s.filter(function(n){return !pics[n]});if(!need.length)return;
+  jsFetchJson('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=300&pilimit=50&titles='+encodeURIComponent(need.map(function(n){return WT[n]||n}).join('|')),9000).then(function(d){
+    var q=d.query,back={};(q.redirects||[]).forEach(function(r){back[r.to]=r.from});
+    Object.keys(q.pages).forEach(function(k){var x=q.pages[k],t=back[x.title]||x.title,n=Object.keys(WT).filter(function(k){return WT[k]===t})[0]||t;if(x.thumbnail&&need.indexOf(n)>-1)setPic(n,x.thumbnail.source)});
+  }).catch(function(){}).then(function(){need.forEach(function(n){if(!pics[n])deezer(n)})});
+}
+window.plHome=function(v){
+  var L=LANG[lang];
+  if(!plRes.q||L.t.indexOf(plRes.q)<0&&!plQtxt)plRes={q:L.t[0],loading:false,list:plCache['s:'+L.t[0].toLowerCase()]||null,err:false};
+  var h='<div class="bar" style="margin-top:4px"><input id="plQ" type="search" enterkeyhint="search" placeholder="Gaana, singer ya playlist" autocomplete="off"><button class="go nogo" data-p="go">Dhundo</button></div>';
+  h+='<div class="zhero"><h2>'+(lang==='Bhojpuri'?'Bhojpuri dhamaka':lang+' ke gaane')+'</h2><p>Apna singer chuno aur suno.</p><button data-z="hero">▶ '+E(L.s[0])+' chalao</button></div>';
+  h+='<div class="zlang">'+Object.keys(LANG).map(function(k){return '<button data-z="l" data-n="'+k+'" aria-pressed="'+(k===lang)+'">'+k+'</button>'}).join('')+'</div>';
+  h+='<div class="zh"><h2>Singer</h2><button data-z="sel">'+(sel?'Ho gaya':'Mix banao')+'</button></div><div class="zrow">'+singers()+'</div>';
+  if(!sel)h+='<button class="zmix" style="margin-top:14px;background:var(--s2);color:var(--tx)" data-z="all">'+(all?'Kam dikhao':'Sabhi '+L.s.length+' singer dekho')+'</button>';
+  if(sel&&pick.length)h+='<button class="zmix" data-z="mix">▶ Mix chalao ('+pick.length+' singer)</button>';
+  if(sel&&!pick.length)h+='<p class="zhint">Jin singers ko sunna hai, un par tap karo (6 tak).</p>';
+  h+='<div class="zh"><h2>Mood aur mauka</h2></div><div class="ztiles">'+L.t.map(function(t,i){return '<button data-z="t" data-n="'+E(t)+'" style="background:linear-gradient(135deg,'+COL[i%COL.length]+')">'+E(t)+'</button>'}).join('')+'</div>';
+  h+='<div class="zh" id="zres"><h2>'+E(plRes.q)+' playlists</h2></div><div id="plRes"></div>';
+  h+='<div class="zh"><h2>Meri playlists</h2></div><button class="plnew" data-p="new">+ Nayi playlist</button><div class="pls">';
+  pls.forEach(function(p){h+='<div class="pr" data-p="mine" data-id="'+p.id+'"><div class="pim">'+plImgBox(p.songs[0]&&p.songs[0].image)+'</div><div class="pt"><b>'+E(p.name)+'</b><span>'+p.songs.length+' gaane</span></div></div>'});
+  v.innerHTML=h+'</div>';
+  var q=document.getElementById('plQ');q.value=plQtxt;
+  q.oninput=function(){plQtxt=q.value};
+  q.onkeydown=function(e){if(e.key==='Enter'){q.blur();plFind(q.value)}};
+  if(plRes.list)plFillRes();else plSearchGo(plRes.q);
+  photos();
+};
+function openSingers(names){plOpenRemote({id:'a:'+names.join('|'),name:names.length>1?'Mera singer mix':names[0],image:pics[names[0]]||''})}
+var oLoad=window.plLoadRemote;
+window.plLoadRemote=function(id){
+  if(id.indexOf('a:')!==0)return oLoad(id);
+  if(plCache['d:'+id])return plApplyRemote(id,plCache['d:'+id]);
+  var names=id.slice(2).split('|');
+  Promise.all(names.map(function(n){
+    return plApi('/search/songs?query='+encodeURIComponent(n)+'&limit=40',plDetailParse,5000).then(function(r){return r.songs})
+    .catch(function(){return jsAll(JS_BACKUP,n).then(function(l){l.forEach(function(x){x.title=plDec(x.title);x.artist=plDec(x.artist)});return l})})
+    .then(function(l){var m=l.filter(function(x){return String(x.artist).toLowerCase().indexOf(n.toLowerCase())>-1});return m.length>4?m:l})
+    .catch(function(){return[]});
+  })).then(function(all){
+    var out=[],seen={};
+    for(var i=0;i<40;i++)all.forEach(function(a){var s=a[i];if(s&&!seen[s.id]){seen[s.id]=1;out.push(s)}});
+    if(out.length){var r={songs:out};plCache['d:'+id]=r;plApplyRemote(id,r)}
+    else if(plSt.mode==='remote'&&plSt.id===id){plSt.songs=[];plSt.err=true;plRender()}
+  });
+};
+var oFill=window.plFillRes;
+window.plFillRes=function(){
+  oFill();
+  var e=document.getElementById('plRes');
+  if(e&&!plRes.loading&&plRes.q&&(plRes.err||!plRes.list||!plRes.list.length))e.innerHTML='<button class="zmix" data-z="q" data-n="'+E(plRes.q)+'">▶ '+E(plRes.q)+' ke gaane chalao</button>';
+};
+document.getElementById('view').addEventListener('click',function(e){
+  var b=e.target.closest('[data-z]');if(!b)return;
+  var a=b.dataset.z,n=b.dataset.n,v=document.getElementById('view');
+  if(a==='hero')return openSingers([LANG[lang].s[0]]);
+  if(a==='s'){
+    if(!sel)return openSingers([n]);
+    var i=pick.indexOf(n);if(i>-1)pick.splice(i,1);else if(pick.length<6)pick.push(n);else return toast('Ek mix me 6 singer tak');
+  }
+  if(a==='q')return openSingers([n]);
+  if(a==='mix')return pick.length?openSingers(pick.slice()):toast('Pehle singer chuno');
+  if(a==='all')all=!all;
+  if(a==='sel'){sel=!sel;pick=[]}
+  if(a==='l'){lang=n;all=false;pick=[];plQtxt='';plRes={q:'',list:null}}
+  var m=document.querySelector('main'),y=m.scrollTop,row=v.querySelector('.zrow'),x=a==='l'?0:row.scrollLeft;
+  if(a==='t'){plSearchGo(n);v.querySelector('#zres h2').textContent=n+' playlists';document.getElementById('zres').scrollIntoView({behavior:'smooth'});return}
+  plHome(v);v.querySelector('.zrow').scrollLeft=x;m.scrollTop=y;
+});
+if(tab==='pl'&&plSt.mode==='home'){plRes={q:'',list:null};plRender()}
+})();
+</script>
+<style>
+.zhero{background:linear-gradient(150deg,#3b1c6e,#1b1233 70%);border:1px solid #ffffff14;box-shadow:none;border-radius:20px;padding:20px}
+.zhero h2{font-size:26px}
+.zlang{background:var(--s1);border-radius:14px;padding:4px;gap:4px}
+.zlang button{flex:1;border-radius:11px;background:none;color:var(--mut)}
+.zrow{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;overflow:visible}
+.zs{width:auto}
+.zs i{width:96px;height:96px;border:1px solid #ffffff1f;background:linear-gradient(160deg,#3a2a66,#1d1536);color:#d9ceff}
+.zs[aria-pressed=true] i{border:3px solid var(--ac)}
+.zh button{background:none;border:1px solid var(--ac);color:var(--tx);padding:8px 16px}
+.zmix{display:flex;justify-content:center;background:var(--tx);color:var(--bg);border-radius:14px}
+.zrow+.zmix:not([data-z=all]){position:sticky;bottom:0;z-index:3;box-shadow:0 10px 30px #000a}
+.zhint{color:var(--mut);font-size:13px;text-align:center}
+.ztiles{grid-template-columns:1fr 1fr;gap:8px}
+.ztiles button{height:60px;border-radius:10px;align-items:center;font-size:14.5px;padding:8px 12px;text-shadow:none}
+.ztiles button:after{display:none}
+</style>
 </body>
 </html>
