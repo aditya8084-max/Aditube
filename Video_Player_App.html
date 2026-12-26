@@ -3370,45 +3370,32 @@ nav button.on{background:#ffbf1f;color:#100d2b}nav button.on:before{background:#
 </style>
 <script>
 (function(){
-var cur='in',data=null,state='',full=false,busy=false,last=0;
-var URLS=['https://raw.githubusercontent.com/aditya8084-max/Aditube/HEAD/trending.json','trending.json'];
+var TABS={in:['India','India Superhits Top 50'],gl:['Global','Global Trending']};
+var cur='in',data={},full=false;
+/* JioSaavn par trending playlist dhoondo; gaane seedha wahi se bajte hain */
 function load(){
-  if(state==='load'||(data&&Date.now()-last<9e5))return draw();
-  state='load';draw();
-  (function go(n){
-    return jsFetchJson(URLS[n]+'?t='+Date.now(),9000).then(function(d){if(!d.in&&!d.gl)throw 0;return d})
-    .catch(function(e){if(n+1<URLS.length)return go(n+1);throw e});
-  })(0).then(function(d){data=d;last=Date.now();state='';draw()}).catch(function(){state='err';draw()});
+  var k=cur,d=data[k];
+  if(d&&(d.wait||(d.songs&&Date.now()-d.at<9e5)))return draw();
+  data[k]={wait:1};draw();
+  plApi('/search/playlists?query='+encodeURIComponent(TABS[k][1])+'&limit=10',plSearchParse).then(function(l){
+    var m=l.filter(function(x){return /trending/i.test(x.name)})[0]||l[0];
+    return plApi('/playlists?id='+encodeURIComponent(m.id)+'&limit=50',plDetailParse,14000).then(function(r){
+      data[k]={songs:r.songs,name:m.name,at:Date.now()};draw();
+    });
+  }).catch(function(){data[k]={err:1};draw()});
 }
 function draw(){
   var box=document.getElementById('trBox');if(!box)return;
-  var l=data&&data[cur];
-  var h='<div class="trh zh"><h2>Trending</h2>'+(l?'<button data-tr="all">▶ Chalao</button>':'')+'</div><div class="trt">'+[['in','India'],['gl','Global']].map(function(k){return'<button data-tr="tab" data-k="'+k[0]+'" class="'+(cur===k[0]?'on':'')+'">'+k[1]+'</button>'}).join('')+'</div>';
-  if(!l)h+='<p class="trn">'+(state==='load'?'Chart aa raha hai…':'Chart abhi nahi mila. GitHub par trending.yml ek baar chalao, phir tab dabao.')+'</p>';
+  var d=data[cur]||{},l=d.songs;
+  var h='<div class="trh zh"><h2>Trending</h2>'+(l?'<button data-tr="all">▶ Chalao</button>':'')+'</div><div class="trt" style="overflow-x:auto">'+Object.keys(TABS).map(function(k){return'<button data-tr="tab" data-k="'+k+'" class="'+(cur===k?'on':'')+'">'+TABS[k][0]+'</button>'}).join('')+'</div>';
+  if(!l)h+='<p class="trn">'+(d.wait?'JioSaavn se list aa rahi hai…':'List load nahi hui. Tab dobara dabao.')+'</p>';
   else{
-    l.slice(0,full?30:5).forEach(function(x,i){
-      var m=!x.m?'':x.m==='new'?'<small>NEW</small>':x.m>0?'<small>▲'+(+x.m)+'</small>':'<small class="d">▼'+(-x.m)+'</small>';
-      h+='<button class="trr" data-tr="p" data-i="'+i+'"><em>'+(i+1)+'</em><img loading="lazy" alt="" src="'+plEsc(x.i)+'"><div><b>'+plEsc(x.t)+'</b><span>'+plEsc(x.a)+'</span></div>'+m+'</button>';
+    l.slice(0,full?50:5).forEach(function(x,i){
+      h+='<button class="trr" data-tr="p" data-i="'+i+'"><em>'+(i+1)+'</em><img loading="lazy" alt="" src="'+plEsc(x.image)+'"><div><b>'+plEsc(plDec(x.title))+'</b><span>'+plEsc(plDec(x.artist||''))+'</span></div></button>';
     });
-    h+='<button class="trmore" data-tr="more">'+(full?'Kam dikhao':'Poori list')+'</button><p class="trn">'+(cur==='in'?'Apple iTunes India chart':'Deezer global chart')+' · Update: '+new Date(data.updated).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+'</p>';
+    h+='<button class="trmore" data-tr="more">'+(full?'Kam dikhao':'Poori list')+'</button><p class="trn">JioSaavn playlist: '+plEsc(d.name)+'</p>';
   }
   box.innerHTML=h;
-}
-function low(s){return plDec(s||'').toLowerCase()}
-function find(x){
-  var t=x.t.split(/[(\[]/)[0].trim(),a=x.a.split(/[,&]/)[0].trim();
-  return plApi('/search/songs?query='+encodeURIComponent(t+' '+a)+'&limit=15',plDetailParse,6000).then(function(r){
-    return r.songs.filter(function(s){return low(s.title).indexOf(t.toLowerCase())>-1&&low(s.artist).indexOf(a.toLowerCase())>-1&&!/karaoke|cover|tribute/i.test(s.title+' '+s.artist)})[0]||null;
-  }).catch(function(){return null});
-}
-function play(i){
-  if(busy)return;busy=true;toast('Gaana dhoondh rahe hain…');
-  Promise.all(data[cur].slice(i,i+10).map(find)).then(function(r){
-    busy=false;var q=r.filter(Boolean);
-    if(!q.length)return toast('Yeh gaana nahi mila');
-    if(!r[0])toast('Yeh gaana nahi mila, agla chala rahe hain');
-    plPlay(q,0);
-  });
 }
 var old=window.plHome;
 window.plHome=function(v){
@@ -3419,7 +3406,7 @@ document.getElementById('view').addEventListener('click',function(e){
   var b=e.target.closest('[data-tr]');if(!b)return;var a=b.dataset.tr;
   if(a==='tab'){cur=b.dataset.k;full=false;load()}
   else if(a==='more'){full=!full;draw()}
-  else play(a==='all'?0:+b.dataset.i);
+  else plPlay(data[cur].songs,a==='all'?0:+b.dataset.i);
 });
 if(tab==='pl'&&plSt.mode==='home')plRender();
 })();
