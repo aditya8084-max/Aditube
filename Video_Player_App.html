@@ -990,7 +990,7 @@ function spSession(){
   document.getElementById('s-next').onclick=function(){if(jsCur){jsNext(true);return}spNext(true)};
 })();
 /* ===== JIOSAAVN: Bollywood/Hindi gaane search + play ===== */
-var JS_API='https://saavn.sumit.co/api';
+var JS_API='https://aditube-api.aditya9955783735.workers.dev/api';
 var jsAudio=null,jsCur=null,jsPlaying=false,jsResults=[],jsSearching=false;
 var jsQueue=[],jsQueueIdx=-1,jsSwitching=false,jsPreId=null,jsPreA=null,jsKeepA=null,jsUserPaused=false;
 /* gaane ke saath ek khamosh loop bhi chalta rehta hai: do gaano ke beech page 'audio band' nahi dikhta,
@@ -1194,6 +1194,7 @@ function jsItunesList(d){
 }
 function jsEnc(q){return encodeURIComponent(q)}
 var JS_MAIN=[
+  {k:'saavn',p:jsSaavnList,u:function(q){return JS_API+'/search/songs?query='+jsEnc(q)+'&limit=20'}},
   {k:'saavn',p:jsSaavnList,u:function(q){return 'https://saavn.sumit.co/api/search/songs?query='+jsEnc(q)+'&limit=20'}},
   {k:'saavn',p:jsSaavnList,u:function(q){return 'https://saavn.dev/api/search/songs?query='+jsEnc(q)+'&limit=20'}},
   {k:'saavn',p:jsSaavnList,u:function(q){return 'https://api.allorigins.win/raw?url='+jsEnc('https://saavn.sumit.co/api/search/songs?query='+jsEnc(q)+'&limit=20')}},
@@ -1873,7 +1874,7 @@ function plImgBox(img){return img?'<img loading="lazy" src="'+plEsc(img)+'" alt=
 
 /* API: JioSaavn ke saare mirrors ek saath, jo pehle jawab de wahi jeete */
 function plApi(path,parse,ms){
-  var bases=['https://saavn.sumit.co/api','https://saavn.dev/api'],urls=[];
+  var bases=[JS_API,'https://saavn.sumit.co/api','https://saavn.dev/api'],urls=[];
   bases.forEach(function(b){urls.push(b+path)});
   bases.forEach(function(b){urls.push('https://api.allorigins.win/raw?url='+encodeURIComponent(b+path))});
   urls.push('https://corsproxy.io/?url='+encodeURIComponent(bases[0]+path));
