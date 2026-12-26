@@ -1201,8 +1201,7 @@ var JS_MAIN=[
   {k:'saavn',p:jsSaavnList,u:function(q){return 'https://corsproxy.io/?url='+jsEnc('https://saavn.sumit.co/api/search/songs?query='+jsEnc(q)+'&limit=20')}}
 ];
 var JS_BACKUP=[
-  {k:'audius',p:jsAudiusList,u:function(q){return 'https://api.audius.co/v1/tracks/search?query='+jsEnc(q)+'&limit=15&app_name=Aditube'}},
-  {k:'itunes',p:jsItunesList,u:function(q){return 'https://itunes.apple.com/search?term='+jsEnc(q)+'&media=music&entity=song&country=IN&limit=20'}}
+  {k:'audius',p:jsAudiusList,u:function(q){return 'https://api.audius.co/v1/tracks/search?query='+jsEnc(q)+'&limit=15&app_name=Aditube'}}
 ];
 /* list ke sab source ek saath chalte hain, jis me pehle gaane mile wahi jeetta hai */
 function jsFirst(list,q){
@@ -3132,12 +3131,19 @@ t:['Bhojpuri Hits','New Bhojpuri Song','Bhojpuri Romantic','Bhojpuri DJ Remix','
 Hindi:{s:['Arijit Singh','Yo Yo Honey Singh','Badshah','Shreya Ghoshal','Kishore Kumar','Lata Mangeshkar','Kumar Sanu','Jubin Nautiyal','Neha Kakkar','Sonu Nigam','Udit Narayan','Atif Aslam','Armaan Malik','Darshan Raval','Vishal Mishra','Sachet Tandon','KK','Mohit Chauhan','Sunidhi Chauhan','Alka Yagnik','Mohammed Rafi','Mukesh','Asha Bhosle','Neeti Mohan','Raftaar','Tony Kakkar','B Praak'],
 t:['Bollywood Hits','New Hindi','Hindi Romantic','90s Hindi','Old Hindi Classics','Hindi Sad','Hindi Party','Lofi Hindi','Hindi Bhakti','Road Trip Hindi']},
 Punjabi:{s:['Diljit Dosanjh','Yo Yo Honey Singh','Sidhu Moose Wala','Karan Aujla','AP Dhillon','B Praak','Guru Randhawa','Ammy Virk','Shubh','Hardy Sandhu','Jass Manak','Harnoor','Gurnam Bhullar','Parmish Verma','Jassie Gill','Mankirt Aulakh','Babbu Maan','Gurdas Maan'],
-t:['Punjabi Hits','New Punjabi','Punjabi Romantic','Bhangra','Punjabi Sad','Punjabi Party']}};
+t:['Punjabi Hits','New Punjabi','Punjabi Romantic','Bhangra','Punjabi Sad','Punjabi Party']},
+English:{s:['Taylor Swift','Ed Sheeran','The Weeknd','Justin Bieber','Billie Eilish','Dua Lipa','Eminem','Drake','Ariana Grande','Bruno Mars','Coldplay','Imagine Dragons','Alan Walker','Shawn Mendes','Charlie Puth','Selena Gomez','Maroon 5','One Direction'],
+t:['English Hits','New English Songs','English Romantic','English Pop','English Sad Songs','English Party','English Hip Hop','English Lofi','Workout English','90s English']},
+Phonk:{s:['Kordhell','DVRST','INTERWORLD','MoonDeity','KSLV Noh','Ghostface Playa','Freddie Dredd','Hensonn','Playaphonk','LXST CXNTURY','Pharmacist','SXMPRA'],
+t:['Phonk','Drift Phonk','Brazilian Phonk','Gym Phonk','Aggressive Phonk','Phonk Remix','Slowed Phonk','Night Drive Phonk']},
+BGM:{s:['Anirudh Ravichander','Thaman S','A.R. Rahman','Devi Sri Prasad','Ravi Basrur','Harris Jayaraj','Yuvan Shankar Raja','Santhosh Narayanan','Sam C.S.','G.V. Prakash Kumar','Hans Zimmer','M.M. Keeravani'],
+t:['Movie BGM','South BGM','Mass BGM','Attitude BGM','Love BGM','Sad BGM','Ringtone BGM','Instrumental','Flute Instrumental','Piano Instrumental']}};
+var HEAD={Bhojpuri:'Bhojpuri dhamaka',English:'English gaane',Phonk:'Phonk zone',BGM:'BGM aur instrumental'};
 var COL=['#ff3d81,#7a1f8f','#ff8a1f,#c92a2a','#12b886,#0b5f73','#4c6ef5,#3b1d8f','#e8590c,#862e9c','#0ca678,#2b8a3e'];
 var lang='Bhojpuri',pick=[],sel=false,pics={};
 try{pics=JSON.parse(localStorage.getItem('adt_pics2'))||{}}catch(e){}
 var E=plEsc;
-var all=false,WT={'Badshah':'Badshah (rapper)','KK':'KK (singer)','Mukesh':'Mukesh (singer)','Shubh':'Shubh (singer)','Raftaar':'Raftaar (rapper)'};
+var all=false,WT={'Badshah':'Badshah (rapper)','KK':'KK (singer)','Mukesh':'Mukesh (singer)','Shubh':'Shubh (singer)','Raftaar':'Raftaar (rapper)','Drake':'Drake (musician)','Thaman S':'Thaman S','INTERWORLD':'Interworld (phonk producer)','Pharmacist':'Pharmacist (phonk producer)','Hensonn':'Hensonn (phonk producer)'};
 function singers(){return LANG[lang].s.slice(0,all||sel?99:9).map(function(n){
   var ini=n.split(' ').map(function(w){return w[0]}).slice(0,2).join('');
   return '<button class="zs" data-z="s" data-n="'+E(n)+'" aria-pressed="'+(pick.indexOf(n)>-1)+'"><i>'+ini+(pics[n]?'<img loading="lazy" alt="" src="'+E(pics[n])+'" onerror="this.remove()">':'')+'</i>'+E(n)+'</button>'}).join('')}
@@ -3164,10 +3170,10 @@ window.plHome=function(v){
   var L=LANG[lang];
   if(!plRes.q||L.t.indexOf(plRes.q)<0&&!plQtxt)plRes={q:L.t[0],loading:false,list:plCache['s:'+L.t[0].toLowerCase()]||null,err:false};
   var h='<div class="bar" style="margin-top:4px"><input id="plQ" type="search" enterkeyhint="search" placeholder="Gaana, singer ya playlist" autocomplete="off"><button class="go nogo" data-p="go">Dhundo</button></div>';
-  h+='<div class="zhero"><h2>'+(lang==='Bhojpuri'?'Bhojpuri dhamaka':lang+' ke gaane')+'</h2><p>Apna singer chuno aur suno.</p><button data-z="hero">▶ '+E(L.s[0])+' chalao</button></div>';
+  h+='<div class="zhero"><h2>'+(HEAD[lang]||lang+' ke gaane')+'</h2><p>Apna '+(lang==='BGM'?'composer':lang==='Phonk'?'artist':'singer')+' chuno aur suno.</p><button data-z="hero">▶ '+E(L.s[0])+' chalao</button></div>';
   h+='<div class="zlang">'+Object.keys(LANG).map(function(k){return '<button data-z="l" data-n="'+k+'" aria-pressed="'+(k===lang)+'">'+k+'</button>'}).join('')+'</div>';
-  h+='<div class="zh"><h2>Singer</h2><button data-z="sel">'+(sel?'Ho gaya':'Mix banao')+'</button></div><div class="zrow">'+singers()+'</div>';
-  if(!sel)h+='<button class="zmix" style="margin-top:14px;background:var(--s2);color:var(--tx)" data-z="all">'+(all?'Kam dikhao':'Sabhi '+L.s.length+' singer dekho')+'</button>';
+  h+='<div class="zh"><h2>'+(lang==='BGM'?'Composer':lang==='Phonk'?'Artist':'Singer')+'</h2><button data-z="sel">'+(sel?'Ho gaya':'Mix banao')+'</button></div><div class="zrow">'+singers()+'</div>';
+  if(!sel)h+='<button class="zmix" style="margin-top:14px;background:var(--s2);color:var(--tx)" data-z="all">'+(all?'Kam dikhao':'Sabhi '+L.s.length+' dekho')+'</button>';
   if(sel&&pick.length)h+='<button class="zmix" data-z="mix">▶ Mix chalao ('+pick.length+' singer)</button>';
   if(sel&&!pick.length)h+='<p class="zhint">Jin singers ko sunna hai, un par tap karo (6 tak).</p>';
   h+='<div class="zh"><h2>Mood aur mauka</h2></div><div class="ztiles">'+L.t.map(function(t,i){return '<button data-z="t" data-n="'+E(t)+'" style="background:linear-gradient(135deg,'+COL[i%COL.length]+')">'+E(t)+'</button>'}).join('')+'</div>';
@@ -3175,6 +3181,8 @@ window.plHome=function(v){
   h+='<div class="zh"><h2>Meri playlists</h2></div><button class="plnew" data-p="new">+ Nayi playlist</button><div class="pls">';
   pls.forEach(function(p){h+='<div class="pr" data-p="mine" data-id="'+p.id+'"><div class="pim">'+plImgBox(p.songs[0]&&p.songs[0].image)+'</div><div class="pt"><b>'+E(p.name)+'</b><span>'+p.songs.length+' gaane</span></div></div>'});
   v.innerHTML=h+'</div>';
+  var zl=v.querySelector('.zlang'),on=zl.querySelector('[aria-pressed=true]');
+  zl.scrollLeft=on.offsetLeft-zl.offsetLeft-(zl.clientWidth-on.offsetWidth)/2;
   var q=document.getElementById('plQ');q.value=plQtxt;
   q.oninput=function(){plQtxt=q.value};
   q.onkeydown=function(e){if(e.key==='Enter'){q.blur();plFind(q.value)}};
@@ -3229,7 +3237,7 @@ if(tab==='pl'&&plSt.mode==='home'){plRes={q:'',list:null};plRender()}
 .zhero{background:linear-gradient(150deg,#3b1c6e,#1b1233 70%);border:1px solid #ffffff14;box-shadow:none;border-radius:20px;padding:20px}
 .zhero h2{font-size:26px}
 .zlang{background:var(--s1);border-radius:14px;padding:4px;gap:4px}
-.zlang button{flex:1;border-radius:11px;background:none;color:var(--mut)}
+.zlang button{flex:1 0 auto;border-radius:11px;background:none;color:var(--mut)}
 .zrow{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 8px;overflow:visible}
 .zs{width:auto}
 .zs i{width:96px;height:96px;border:1px solid #ffffff1f;background:linear-gradient(160deg,#3a2a66,#1d1536);color:#d9ceff}
@@ -3241,6 +3249,112 @@ if(tab==='pl'&&plSt.mode==='home'){plRes={q:'',list:null};plRender()}
 .ztiles{grid-template-columns:1fr 1fr;gap:8px}
 .ztiles button{height:60px;border-radius:10px;align-items:center;font-size:14.5px;padding:8px 12px;text-shadow:none}
 .ztiles button:after{display:none}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&display=swap">
+<style>
+:root{--bg:#06182a;--s1:#0d2740;--s2:#123453;--line:#1f4a6d;--tx:#fff6ea;--mut:#9dbbd2;--ac:#ff6b4a;--ac1:#ff6b4a;--ac2:#ffd166;--ok:#3ce0c4}
+body{background:radial-gradient(700px 420px at 100% 0,#0f6e6e55,transparent 65%),radial-gradient(600px 400px at 0 30%,#ff6b4a22,transparent 60%),var(--bg)}
+h1,.zh h2{font-family:'Unbounded','Baloo 2',sans-serif;letter-spacing:-.02em}
+h1{font-size:20px}.zh h2{font-size:16px}
+nav{background:#0d2740ee;border-color:var(--line);box-shadow:0 16px 40px -12px #000c}
+.go,nav button.on,#tvTabs button.on{color:#06182a}nav button.on:before{background:#06182a}
+#mini{background:#123453f2;border:1px solid #3ce0c455}
+.zs i{background:linear-gradient(160deg,#17507a,#0b2540);color:#fff;border-radius:28px 28px 28px 6px}
+.zlang button[aria-pressed=true]{background:var(--ok);color:#06182a}
+.ztiles button{border-radius:18px 6px}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@500;700;800&display=swap">
+<style>
+/* ===== Truck art theme ===== */
+:root{--bg:#15104a;--s1:#211a66;--s2:#2d2484;--line:#4a3fb0;--tx:#fff7df;--mut:#c4bdf2;--ac:#ff2e7e;--ac1:#ff2e7e;--ac2:#ffbf1f;--ok:#19d18a}
+body{font-family:'Mukta','Manrope',sans-serif;background:radial-gradient(circle,#ffffff0d 2px,transparent 3px) 0 0/26px 26px,var(--bg)}
+body:before{content:'';position:fixed;top:0;left:0;right:0;height:calc(6px + env(safe-area-inset-top,0px));z-index:40;pointer-events:none;background:repeating-linear-gradient(90deg,#ff2e7e 0 24px,#ffbf1f 24px 48px,#19d18a 48px 72px)}
+h1,.zh h2,.zhero h2,#view h2{font-family:'Rozha One','Baloo 2',serif;font-weight:400;letter-spacing:0}
+h1{font-size:30px;color:#ffbf1f;text-shadow:3px 3px 0 #ff2e7e}
+.logo{border-radius:50%;border:3px solid #fff7df;box-shadow:0 0 0 3px #19d18a}
+.bar{background:#fff7df;border:3px solid #ffbf1f;border-radius:16px;box-shadow:5px 5px 0 #ff2e7e}
+.bar input{color:#15104a}.bar input::placeholder{color:#6b63a8}.bar:before{background:#15104a}
+.go{background:#15104a;color:#ffbf1f;border-radius:11px;box-shadow:none}.go:before{background:#ffbf1f}
+.zhero{background:repeating-conic-gradient(from 0deg at 85% 50%,#ff2e7e 0 9deg,#e51f6c 9deg 18deg);border:5px solid #ffbf1f;outline:3px dashed #fff7df;outline-offset:-11px;border-radius:22px;padding:28px 24px;box-shadow:7px 7px 0 #19d18a;margin:20px 6px 14px 0}
+.zhero h2{font-size:36px;color:#fff7df;text-shadow:3px 3px 0 #15104a}
+.zhero button{background:#ffbf1f;color:#15104a;border:3px solid #15104a;box-shadow:4px 4px 0 #15104a}
+.zlang{background:none;padding:6px 2px;gap:10px}
+.zlang button{background:var(--s1);border:2px solid var(--line);color:var(--tx);border-radius:10px}
+.zlang button[aria-pressed=true]{background:#ffbf1f;color:#15104a;border-color:#fff7df;box-shadow:4px 4px 0 #ff2e7e}
+.zh h2{font-size:25px;color:#ffbf1f}
+.zh button{border:2px solid #19d18a;border-radius:10px}
+.zs i{border-radius:50%;border:4px solid #ffbf1f;outline:3px dotted #ff2e7e;outline-offset:3px;background:#2d2484;color:#fff7df}
+.zs[aria-pressed=true] i{border:4px solid #19d18a}
+.zs{font-size:13px}
+.ztiles{gap:14px 12px}
+.ztiles button{border:3px solid #fff7df;border-radius:14px;box-shadow:5px 5px 0 #0a0730;font-family:'Rozha One',serif;font-weight:400;font-size:17px;height:68px}
+.zmix{background:#19d18a;color:#15104a;border-radius:12px;box-shadow:4px 4px 0 #0a0730}
+nav{background:#ffbf1f;border:3px solid #fff7df;border-radius:20px;box-shadow:0 0 0 3px #ff2e7e,0 14px 30px #0009}
+nav button{color:#15104a;border-radius:13px}nav button:before{background:#15104a}
+nav button.on{background:#15104a;color:#ffbf1f}nav button.on:before{background:#ffbf1f}
+#mini{background:#ff2e7e;border:3px solid #fff7df;border-radius:18px}
+#mini .mt b,#mini .mt span{color:#fff}
+#mini .mi{border-radius:50%;border:2px solid #ffbf1f}
+</style>
+<style>
+/* truck art: Videos aur Live TV */
+h1{text-shadow:2px 2px 0 #0a0730}
+.ytsrch{background:#fff7df;border:3px solid #ffbf1f;border-radius:16px;box-shadow:5px 5px 0 #ff2e7e;height:52px;color:#15104a;margin-right:5px}
+.ytsrch input{color:#15104a}.ytsrch input::placeholder{color:#6b63a8}.ytsrch button{color:#15104a}
+.ytchips button{border:2px solid var(--line);border-radius:10px}
+.ytchips button.on,#tvTabs button.on{background:#ffbf1f;color:#15104a;border:2px solid #fff7df;box-shadow:3px 3px 0 #ff2e7e}
+.ytchips,#tvTabs{padding-bottom:12px}
+#tvTabs button{border-radius:10px;border:2px solid var(--line)}
+#tvScreen{border:5px solid #ffbf1f;border-radius:22px;box-shadow:0 0 0 3px #ff2e7e,7px 7px 0 3px #19d18a}
+#tvOv{background:repeating-conic-gradient(from 0deg at 50% 40%,#211a66 0 10deg,#2a2178 10deg 20deg)}
+#tvNow{margin-top:20px}
+#tvNow .pim{background:#19d18a;color:#15104a;border:3px solid #fff7df;border-radius:50%}
+#tvNow .tt b,.tvhead h2,.ytmsg b,.tvmsg b{font-family:'Rozha One',serif;font-weight:400}
+.tvhead h2{color:#ffbf1f;font-size:24px}
+.tvib{border:2px solid #ffbf1f;border-radius:12px}
+.tvtog{border-radius:12px}
+.ytmsg,.tvmsg{background:var(--s1);border:3px dashed #ffbf1f;border-radius:20px;padding:26px 18px;margin:18px 4px;box-shadow:6px 6px 0 #0a0730}
+.ytmsg b,.tvmsg b{display:block;font-size:22px;color:#ffbf1f;margin-bottom:8px}
+.ytmsg button,.tvmsg button{background:#19d18a;color:#15104a;border:3px solid #fff7df;border-radius:12px;box-shadow:4px 4px 0 #ff2e7e;font-weight:800;padding:12px 22px;margin-top:14px}
+#tvList .pr{border:2px solid var(--line);border-radius:14px}
+#ytFeed img{border-radius:14px}
+</style>
+<style>
+/* ===== refined: kam shor, ek pehchaan (vinyl) ===== */
+:root{--bg:#100d2b;--s1:#1a1640;--s2:#241f55;--line:#322c6b;--mut:#aaa4d6}
+body{background:radial-gradient(800px 420px at 100% -5%,#ff2e7e24,transparent 65%),var(--bg)}
+body:before{height:calc(3px + env(safe-area-inset-top,0px))}
+h1{font-size:27px;text-shadow:none}
+.logo{border:2px solid #ffbf1f;box-shadow:none}
+.bar,.ytsrch{background:var(--s1);border:1px solid var(--line);border-radius:14px;box-shadow:none;color:var(--tx);margin-right:0}
+.bar:focus-within,.ytsrch:focus-within{border-color:#ffbf1f}
+.bar input,.ytsrch input{color:var(--tx)}.bar input::placeholder,.ytsrch input::placeholder{color:var(--mut)}
+.bar:before{background:var(--mut)}.ytsrch button{color:var(--tx)}
+.go{background:#ffbf1f;color:#100d2b}.go:before{background:#100d2b}
+.zhero{position:relative;overflow:hidden;background:linear-gradient(120deg,#ff2e7e,#7b1fa2 75%);border:0;outline:0;box-shadow:0 18px 36px -22px #ff2e7e;margin:18px 0 10px;border-radius:22px;padding:24px 20px;min-height:176px}
+.zhero:after{content:'';position:absolute;right:-52px;top:50%;width:168px;height:168px;margin-top:-84px;border-radius:50%;background:radial-gradient(circle,#100d2b 0 4px,#ffbf1f 5px 30px,transparent 31px),conic-gradient(#0000 0 40deg,#ffffff30 70deg,#0000 100deg 220deg,#ffffff30 250deg,#0000 280deg),repeating-radial-gradient(circle,#0b0920 0 3px,#201c40 4px 5px);animation:zspin 6s linear infinite;box-shadow:0 8px 24px #0008}
+@keyframes zspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.zhero:after{animation:none}}
+.zhero>*{position:relative;z-index:1;max-width:68%}
+.zhero h2{font-size:28px;text-shadow:none}
+.zhero button{border:0;box-shadow:none}
+.zlang button{border:1px solid var(--line);border-radius:999px}
+.zlang button[aria-pressed=true]{border-color:#ffbf1f;box-shadow:none}
+.zh h2,.tvhead h2{font-size:22px;color:var(--tx)}
+.zh button{border:1px solid var(--line);border-radius:999px}
+.zs i{border:2px solid #ffbf1f;outline:1px solid #ff2e7e;outline-offset:3px}
+.ztiles button,.zmix{border:0;box-shadow:none;border-radius:14px}
+.ztiles button{border-bottom:3px solid #00000045}
+nav{background:#1a1640f2;border:1px solid var(--line);box-shadow:0 16px 36px -10px #000c;backdrop-filter:blur(14px)}
+nav button{color:var(--mut)}nav button:before{background:var(--mut)}
+nav button.on{background:#ffbf1f;color:#100d2b}nav button.on:before{background:#100d2b}
+#mini{background:#241f55f5;border:1px solid #ff2e7e80}
+.ytchips button,#tvTabs button{border:1px solid var(--line);border-radius:999px}
+.ytchips button.on,#tvTabs button.on{border-color:#ffbf1f;box-shadow:none}
+#tvScreen{border:1px solid var(--line);box-shadow:0 18px 36px -20px #ff2e7e}
+.tvib{border:1px solid var(--line);border-radius:50%}
+.ytmsg,.tvmsg{border:1px solid var(--line);box-shadow:none}
+.ytmsg button,.tvmsg button{background:#ffbf1f;color:#100d2b;border:0;box-shadow:none}
 </style>
 </body>
 </html>
