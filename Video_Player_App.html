@@ -3491,5 +3491,9 @@ function sync(){var play=b.textContent.trim()==='Play';b.classList.toggle('ispla
 new MutationObserver(sync).observe(b,{childList:true,characterData:true,subtree:true});sync();
 })();
 </script>
+<style>
+/* poori screen: peeche ka kuch na jhalke */
+#player.lyfull #lyricsBox{-webkit-mask-image:none;mask-image:none;background:radial-gradient(520px 420px at 50% 45%,#ff2e7e38,transparent 70%) #0b0920;opacity:1}
+</style>
 </body>
 </html>
