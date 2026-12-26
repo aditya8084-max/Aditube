@@ -979,7 +979,7 @@ function spSession(){
       if(jsCur){
         if(id==='c-back')jsEl().currentTime=Math.max(0,jsEl().currentTime-10);
         else if(id==='c-fwd')jsEl().currentTime=jsEl().currentTime+10;
-        else{if(jsPlaying)jsEl().pause();else jsEl().play()}
+        else{var au=jsEl();if(!au.paused){jsUserPaused=true;au.pause()}else{jsUserPaused=false;au.play()}}
         return;
       }
       if(!spCur)return old[id].call(this);
@@ -3409,6 +3409,86 @@ document.getElementById('view').addEventListener('click',function(e){
   else plPlay(data[cur].songs,a==='all'?0:+b.dataset.i);
 });
 if(tab==='pl'&&plSt.mode==='home')plRender();
+})();
+</script>
+<style>
+/* ===== Vinyl player ===== */
+#player.jsm:not(.vmini){background:radial-gradient(520px 380px at 50% 20%,#ff2e7e33,transparent 70%),#100d2b}
+#player.jsm:not(.vmini) #ptop{font:400 20px 'Rozha One',serif;color:#ffbf1f}
+#player.jsm:not(.vmini) .frame{width:min(76vw,310px);margin:12px auto 6px;border-radius:50%!important;padding:30px;position:relative;background:repeating-radial-gradient(circle,#0a0820 0 3px,#221d48 4px 5px);box-shadow:0 0 0 2px #ffbf1f,0 26px 50px -18px #ff2e7e99}
+#player.jsm:not(.vmini) .frame>*{border-radius:50%!important;overflow:hidden;width:100%;height:100%;object-fit:cover;animation:zdisc 12s linear infinite;animation-play-state:paused}
+#player.jsm.spin:not(.vmini) .frame>*{animation-play-state:running}
+#player.jsm:not(.vmini) .frame:after{content:'';position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px;border-radius:50%;background:radial-gradient(circle,#100d2b 0 6px,#ffbf1f 7px)}
+@keyframes zdisc{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#player.jsm .frame>*{animation:none!important}}
+#player.jsm .info{text-align:center}
+#player.jsm #ptitle{font:400 27px/1.25 'Rozha One',serif;color:#fff7df;margin-bottom:4px}
+#player.jsm #psub{color:#ff8fba}
+#player.jsm #seek{accent-color:#ffbf1f}
+#player.jsm .ctl{background:#1a1640;border:1px solid #322c6b;border-radius:999px;padding:10px 8px;justify-content:space-between;align-items:center}
+#player.jsm .ctl button{background:none;border:0}
+#player.jsm .ctl .pp{background:#ffbf1f;border-radius:50%;box-shadow:0 0 0 5px #ffbf1f33;color:#100d2b}
+#player.jsm .ctl .pp svg{fill:#100d2b}
+#player.jsm .ltbtn{background:#1a1640;border:1px solid #ff2e7e;color:#fff7df;box-shadow:none;border-radius:18px}
+#player.jsm .ltbtn b,#player.jsm .ltbtn small,#player.jsm .ltbtn .ltc{color:#fff7df}
+#player.jsm .sleepbtn,#player.jsm .plbtn{background:#1a1640;border:1px solid #322c6b;border-radius:999px}
+#player.jsm .plbtn{border-color:#ffbf1f;color:#ffbf1f}
+</style>
+<script>
+setInterval(function(){var p=document.getElementById('player');if(p)p.classList.toggle('spin',!!(window.jsAudio&&!jsAudio.paused))},600);
+</script>
+<style>
+/* ===== Karaoke lyrics ===== */
+#player #lyricsBox{height:420px;border:1px solid #ffbf1f55;border-radius:26px;background:radial-gradient(420px 260px at 50% 45%,#ff2e7e38,transparent 70%),#0b0920;font-family:'Rozha One','Baloo 2',serif;text-align:center;padding:0 16px}
+#player .lypad{height:190px}
+#player .ly-l{font-weight:400;font-size:21px;transform-origin:center;opacity:.28;padding:11px 8px;color:#c4bdf2}
+#player .ly-l.on{opacity:1;color:#ffbf1f;font-size:28px;transform:none;text-shadow:0 0 26px #ff2e7ecc}
+#player .ly-l.on:after{content:'';display:block;width:42px;height:3px;border-radius:3px;background:#ff2e7e;margin:10px auto 0}
+#player .ly-l.on+.ly-l{opacity:.65}
+#player .ly-p{font-family:'Mukta',sans-serif;font-size:17px}
+#lyBig{display:none;margin:12px auto 0;background:none;border:1px solid #ffbf1f;color:#ffbf1f;border-radius:999px;padding:8px 18px;font-weight:700}
+#player.lyfull #lyricsBox{position:fixed;inset:0;height:auto;margin:0;border:0;border-radius:0;z-index:60}
+#player.lyfull #lyBig{position:fixed;z-index:61;top:calc(14px + env(safe-area-inset-top,0px));right:14px;margin:0;background:#1a1640}
+</style>
+<style>
+#lyHead{display:none;align-items:center;gap:12px;margin-top:16px;padding:14px 14px 12px 18px;background:#1a1640;border:1px solid #ffbf1f55;border-bottom:0;border-radius:26px 26px 0 0;text-align:left}
+#lyHead div{flex:1;min-width:0}
+#lyHead b{display:block;font:400 19px 'Rozha One',serif;color:#ffbf1f}
+#lyHead span{display:block;font-size:12.5px;color:#c4bdf2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lyHead button{width:44px;height:44px;flex:none;padding:0;border-radius:50%;background:#ffbf1f;color:#100d2b;display:grid;place-items:center}
+#lyHead svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#player #lyHead+#lyricsBox{margin-top:0;border-radius:0 0 26px 26px;border-top-color:#ffffff14}
+#player.lyfull #lyHead{position:fixed;left:0;right:0;top:0;z-index:61;margin:0;border:0;border-radius:0;padding-top:calc(14px + env(safe-area-inset-top,0px));background:#100d2b}
+#player.lyfull #lyricsBox{top:calc(76px + env(safe-area-inset-top,0px));border-radius:0;border:0}
+</style>
+<script>
+(function(){
+var p=document.getElementById('player'),box=document.getElementById('lyricsBox'),title=document.getElementById('ptitle');
+var OPEN='<svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>',CLOSE='<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+var h=document.createElement('div');h.id='lyHead';h.innerHTML='<div><b>Lyrics</b><span></span></div><button></button>';
+box.parentNode.insertBefore(h,box);
+var b=h.querySelector('button'),name=h.querySelector('span');
+function set(on){p.classList.toggle('lyfull',on);b.innerHTML=on?CLOSE:OPEN;b.setAttribute('aria-label',on?'Lyrics band karo':'Poori screen par dekho')}
+function title_(){name.textContent=title.textContent}
+b.onclick=function(){set(!p.classList.contains('lyfull'))};set(false);title_();
+new MutationObserver(title_).observe(title,{childList:true,characterData:true,subtree:true});
+new MutationObserver(function(){var open=box.style.display==='block';h.style.display=open?'flex':'none';if(!open)set(false)}).observe(box,{attributes:true,attributeFilter:['style']});
+new MutationObserver(function(){if(!p.classList.contains('on')&&p.classList.contains('lyfull'))set(false)}).observe(p,{attributes:true,attributeFilter:['class']});
+})();
+</script>
+<style>
+#player .ctl .pp{display:flex;align-items:center;justify-content:center;font-size:0;line-height:0;width:72px;height:72px;padding:0;transition:transform .12s}
+#player .ctl .pp:before{margin:0;width:28px;height:28px}
+#player .ctl .pp:active{transform:scale(.92)}
+#player .ctl .pp.isplay:before{-webkit-mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8 5v14l11-7Z'/></svg>");mask-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M8 5v14l11-7Z'/></svg>")}
+#player.jsm .ctl{padding:12px 10px}
+#player.jsm .ctl button:not(.pp){display:flex;align-items:center;justify-content:center;font-size:0}
+</style>
+<script>
+(function(){
+var b=document.getElementById('c-pp');
+function sync(){var play=b.textContent.trim()==='Play';b.classList.toggle('isplay',play);b.setAttribute('aria-label',play?'Chalao':'Roko')}
+new MutationObserver(sync).observe(b,{childList:true,characterData:true,subtree:true});sync();
 })();
 </script>
 </body>
