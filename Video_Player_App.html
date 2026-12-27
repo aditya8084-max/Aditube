@@ -2996,7 +2996,7 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
 /* player khula ho to AdiHub apna back button chhupa de (do back button na dikhein) */
 (function(){var p=document.getElementById('player');if(!p||parent===window)return;
 var tv=document.getElementById('tvPane');
-function tell(){parent.postMessage({t:'adi-player',open:p.classList.contains('on')||!!(tv&&tv.classList.contains('on'))},'*')}
+function tell(){parent.postMessage({t:'adi-player',open:p.classList.contains('on')||!!(tv&&tv.classList.contains('on'))||(document.getElementById('podBox')||{style:{}}).style.display==='flex'},'*')}
 var mo=new MutationObserver(tell);[p,tv].forEach(function(e){if(e)mo.observe(e,{attributes:true,attributeFilter:['class']})});tell()})();
 </script>
 <style>
@@ -3528,12 +3528,28 @@ new MutationObserver(sync).observe(b,{childList:true,characterData:true,subtree:
 .pc span{font-size:13px;color:var(--mut,#aaa4d6);min-width:52px}
 #podPlay{width:48px;height:48px;border-radius:50%;background:var(--ac,#ff3d81)!important}
 </style>
+<style>
+.ph h2{font-size:28px!important}
+#podQ{border-radius:30px!important}
+.pg .feat{grid-column:1/-1;display:flex;gap:14px;align-items:center;padding:14px!important;border-radius:6px 22px 6px 22px;background:linear-gradient(120deg,#4a1650,#1a1640)!important}
+.pg .feat img{width:112px;margin:0}
+.pg .feat .pt{font:400 21px 'Rozha One','Baloo 2',serif}
+.pg .res{grid-column:1/-1;text-align:left;padding:12px 14px!important;border:1px dashed var(--ac2,#ffc02e)!important;border-radius:12px}
+.pg img{box-shadow:6px 6px 0 var(--s2,#241f55)}
+#podTape{display:flex;justify-content:center;align-items:center;gap:34px;width:190px;margin:0 auto 8px;padding:8px;border-radius:12px;background:var(--ac2,#ffc02e)}
+#podTape i{width:30px;height:30px;border-radius:50%;border:6px dashed #1a1640;animation:podSpin 3s linear infinite paused}
+#podMini.play #podTape i{animation-play-state:running}
+@keyframes podSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#podTape i{animation:none}}
+.px{display:flex;justify-content:center;gap:10px;margin-top:8px}
+.px button{padding:5px 14px;border-radius:16px;background:var(--s2,#241f55)!important;font-size:13px!important}
+</style>
 <div id="podBox">
   <div class="ph"><button id="podX" aria-label="Wapas">‹</button><h2>Podcast aur Kahani</h2></div>
   <input id="podQ" type="search" enterkeyhint="search" placeholder="Show ya kahani khojein">
   <div id="podCats"><button data-q="hindi kahani">Kahaniyan</button><button data-q="hindi podcast">Trending</button><button data-q="hindi motivation">Motivation</button><button data-q="hindi horror">Horror</button><button data-q="hindi history">Itihaas</button><button data-q="hindi bhakti">Bhakti</button></div>
   <div id="podList"></div>
-  <div id="podMini"><div id="podNow"></div><input id="podSeek" type="range" min="0" max="1000" value="0" aria-label="Aage peeche"><div class="pc"><span id="podT">0:00</span><button id="podB">−15s</button><button id="podPlay">▶</button><button id="podF">+30s</button><span id="podD" style="text-align:right">0:00</span></div></div>
+  <div id="podMini"><div id="podTape" aria-hidden="true"><i></i><i></i></div><div id="podNow"></div><input id="podSeek" type="range" min="0" max="1000" value="0" aria-label="Aage peeche"><div class="pc"><span id="podT">0:00</span><button id="podB">−15s</button><button id="podPlay">▶</button><button id="podF">+30s</button><span id="podD" style="text-align:right">0:00</span></div><div class="px"><button id="podSp">Speed 1x</button><button id="podSl">Neend timer: band</button></div></div>
   <audio id="podA"></audio>
 </div>
 <script>
@@ -3554,7 +3570,8 @@ new MutationObserver(sync).observe(b,{childList:true,characterData:true,subtree:
   var last=0,shows=[];
   function grid(){
     last++;var L=$('podList');L.textContent='';var g=el('div','pg','',L);
-    shows.forEach(function(p){var c=el('button','','',g);pic(p.artworkUrl600||p.artworkUrl100,c);el('span','pt',p.collectionName,c);el('span','ps',p.artistName,c);c.onclick=function(){episodes(p)}});
+    var o=saved();if(o.url){var r=el('button','res','',g);el('span','ps','Jahan chhoda tha, wahin se sunein',r);el('span','pt',o.name,r);r.onclick=function(){start(o.url,o.name,o.pos)}}
+    shows.forEach(function(p,k){var c=el('button',k?'':'feat','',g);pic(p.artworkUrl600||p.artworkUrl100,c);el('span','pt',p.collectionName,c);el('span','ps',p.artistName,c);c.onclick=function(){episodes(p)}});
     if(!shows.length)L.textContent='Kuch nahi mila. Doosra naam likhkar khojein.';
   }
   function search(q){
@@ -3576,12 +3593,25 @@ new MutationObserver(sync).observe(b,{childList:true,characterData:true,subtree:
         el('span','ps',m,b);
         b.onclick=function(){
           [].forEach.call(L.querySelectorAll('.ep'),function(o){o.classList.remove('on')});b.classList.add('on');
-          $('podMini').style.display='block';$('podNow').textContent=x.trackName;a.src=x.episodeUrl;play();
+          var o=saved();start(x.episodeUrl,x.trackName,o.url===x.episodeUrl?o.pos:0);
         };
       });
       if(!n)el('p','','Is show ke episode nahi mile.',L);
     });
   }
+  function saved(){try{return JSON.parse(localStorage.getItem('adiPodLast'))||{}}catch(e){return {}}}
+  var lastSave=0,rate=1,sleep=null,mins=0;
+  function save(){if(!a.getAttribute('src')||a.currentTime<5)return;try{localStorage.setItem('adiPodLast',JSON.stringify({url:a.getAttribute('src'),name:$('podNow').textContent,pos:a.currentTime}))}catch(e){}}
+  function start(url,name,pos){
+    $('podMini').style.display='block';$('podNow').textContent=name;a.src=url;a.playbackRate=a.defaultPlaybackRate=rate;
+    a.onloadedmetadata=function(){if(pos)a.currentTime=pos};play();
+  }
+  a.addEventListener('timeupdate',function(){if(Date.now()-lastSave>5000){lastSave=Date.now();save()}});
+  a.addEventListener('pause',save);
+  a.addEventListener('playing',function(){$('podMini').classList.add('play')});
+  ['pause','waiting','ended'].forEach(function(n){a.addEventListener(n,function(){$('podMini').classList.remove('play')})});
+  $('podSp').onclick=function(){var v=[1,1.25,1.5,2,0.75];rate=v[(v.indexOf(rate)+1)%v.length];a.playbackRate=a.defaultPlaybackRate=rate;this.textContent='Speed '+rate+'x'};
+  $('podSl').onclick=function(){var v=[0,15,30,60];mins=v[(v.indexOf(mins)+1)%v.length];clearTimeout(sleep);if(mins)sleep=setTimeout(function(){a.pause();mins=0;$('podSl').textContent='Neend timer: band'},mins*60000);this.textContent='Neend timer: '+(mins?mins+' min':'band')};
   function play(){var pr=a.play();if(pr&&pr.catch)pr.catch(function(){$('podNow').textContent='Yeh episode nahi chala. Doosra chunein.'})}
   $('podPlay').onclick=function(){if(a.paused)play();else a.pause()};
   $('podB').onclick=function(){a.currentTime=Math.max(0,a.currentTime-15)};
@@ -3592,8 +3622,10 @@ new MutationObserver(sync).observe(b,{childList:true,characterData:true,subtree:
   var old=window.adiOnly;
   window.adiOnly=function(who){if(who!=='pod'&&!a.paused)a.pause();if(old)old(who)};
   a.addEventListener('play',function(){if(old){old('pod');old('tv')}});
-  window.adiPod=function(){$('podBox').style.display='flex';if(!last)search('hindi kahani')};
-  $('podX').onclick=function(){$('podBox').style.display='none'};
+  window.adiPod=function(){$('podBox').style.display='flex';parent.postMessage({t:'adi-player',open:true},'*');if(!last)search('hindi kahani')};
+  $('podX').onclick=function(){$('podBox').style.display='none';var on=function(i){var e=$(i);return !!e&&e.classList.contains('on')};parent.postMessage({t:'adi-player',open:on('player')||on('tvPane')},'*')};
+  var oBack=window.adiBackStep;
+  window.adiBackStep=function(){if($('podBox').style.display==='flex'){$('podX').click();return true}return oBack?oBack.apply(this,arguments):false};
     $('podQ').onkeydown=function(e){if(e.key==='Enter'){this.blur();search(this.value.trim())}};
   [].forEach.call(document.querySelectorAll('#podBox [data-q]'),function(b){b.onclick=function(){search(b.getAttribute('data-q'))}});
 })();
