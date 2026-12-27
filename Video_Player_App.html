@@ -3740,7 +3740,7 @@ new MutationObserver(sync).observe(b,{childList:true,characterData:true,subtree:
   ];
   function draw(t,a,img){
     stage.textContent='';var s=el('div','sc v'+(scene%3),'',stage);
-    if(!t){el('div','big','Gaana chalayein',s);el('div','sub','Wapas dabakar Music mein koi gaana chalayein, phir yahan aayein.',s);return}
+    if(!t){el('div','big','Gaana chalayein',s).style.fontSize='34px';el('div','sub','Wapas dabakar Music mein koi gaana chalayein, phir yahan aayein.',s);return}
     scenes[scene%scenes.length](s,t,a,img);
   }
   var lines=[],cur=-1,got=null;
@@ -3755,8 +3755,8 @@ new MutationObserver(sync).observe(b,{childList:true,characterData:true,subtree:
     }).catch(function(){if(got===key)got=null});
   }
   function tick(){
-    var m=navigator.mediaSession&&navigator.mediaSession.metadata,au=window.jsAudio;
-    var t=(window.jsCur&&m&&m.title)||'',art=t&&m.artwork&&m.artwork[0],off=!au||au.paused;
+    var c=window.jsCur,m=c&&{title:c.title||'',artist:c.artist||'JioSaavn',artwork:c.image?[{src:c.image}]:[]},au=window.jsAudio;
+    var t=(m&&m.title)||'',art=t&&m.artwork&&m.artwork[0],off=!au||au.paused;
     var changed=t!==shown;
     if(changed){shown=t;scene=0;ticks=0;cur=-1;lines=[];got=null;$('visName').textContent=t;var n=0;for(var i=0;i<t.length;i++)n=(n*31+t.charCodeAt(i))%40;v.style.setProperty('--h',325+n)}
     if(t&&au&&au.duration&&got!==t+'|'+m.artist)load(t,m.artist,au.duration);
