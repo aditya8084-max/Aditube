@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0F0B18;--s1:#1A1428;--s2:#241B38;--line:#352B4D;--tx:#F7F3FC;--mut:#A79CC4;
@@ -254,7 +254,6 @@ nav button{flex:1 1 0;justify-content:center;min-width:0;padding:11px 8px}
 #plSheet.on{display:flex}
 
 /* ===== Live TV tab ===== */
-#btnDk:before{-webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M20 8h-3V4H3a2 2 0 0 0-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v-5ZM6 18.5A1.5 1.5 0 1 1 6 15.5a1.5 1.5 0 0 1 0 3Zm12 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3ZM17 12V9.5h2.5l2 2.5Z%22/></svg>');mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M20 8h-3V4H3a2 2 0 0 0-2 2v11h2a3 3 0 0 0 6 0h6a3 3 0 0 0 6 0h2v-5ZM6 18.5A1.5 1.5 0 1 1 6 15.5a1.5 1.5 0 0 1 0 3Zm12 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3ZM17 12V9.5h2.5l2 2.5Z%22/></svg>')}
 #tabTv:before{-webkit-mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M21 6h-5.6l2.3-2.3-.7-.7L12 6 7 3l-.7.7L8.6 6H3a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Zm-1 12H4V8h16Z%22/></svg>');mask-image:url('data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22><path d=%22M21 6h-5.6l2.3-2.3-.7-.7L12 6 7 3l-.7.7L8.6 6H3a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1V7a1 1 0 0 0-1-1Zm-1 12H4V8h16Z%22/></svg>')}
 #tvPane{display:none;flex:1;overflow-y:auto;padding:4px 18px 118px;max-width:1100px;width:100%;margin:0 auto}
 #tvPane.on{display:block}
@@ -516,7 +515,6 @@ body.yton main{display:none}
   <button id="tabFav">Favourites</button>
   <button id="tabYt">Videos</button>
   <button id="tabTv">Live TV</button>
-  <button id="btnDk">Delivery Kalesh</button>
 </nav>
 
 <div id="player">
@@ -813,7 +811,6 @@ document.getElementById('view').addEventListener('click',function(e){
   if(el.dataset.a==='fav'){it.fav=!it.fav;save();render()}
   if(el.dataset.a==='del'){items=items.filter(function(i){return i!==it});save();render()}
 });
-document.getElementById('btnDk').onclick=function(){openSite('https://share.google/wkHpS2A58VqzSAZRr')};
 function openSite(u){
   var f=document.getElementById('siteFrame');
   f.src=u;
@@ -828,7 +825,7 @@ document.getElementById('siteClose').onclick=function(){closeSite();if(history.s
 function go(){
   var inp=document.getElementById('url');
   var q=inp.value.trim().toLowerCase().replace(/\s+/g,'');
-  var homes={rail:'https://railjournal.in/Railradar.php',train:'https://railjournal.in/Railradar.php'};
+  var homes={rail:'https://railjournal.in/Railradar.php',train:'https://railjournal.in/Railradar.php',deliverykalesh:'https://share.google/wkHpS2A58VqzSAZRr'};
   if(homes[q]){inp.value='';inp.blur();var ext={};if(ext[q]){window.open(homes[q],'_blank','noopener')}else{openSite(homes[q])}return}
   if(/^https?:\/\/\S+\.m3u8(\?\S*)?$/i.test(inp.value.trim())&&window.tvOpenUrl){var mu=inp.value.trim();inp.value='';inp.blur();window.tvOpenUrl(mu);return}
   var p=parse(inp.value);
@@ -1931,7 +1928,7 @@ function plSearchGo(q){
     if(plRes.q===q){plRes.loading=false;plRes.err=true;plFillRes()}
   });
 }
-function plFind(q){q=String(q||'').trim();if(!q){toast('Gaane ya singer ka naam likho');return}plQtxt=q;jsSearch(q)}
+function plFind(q){q=String(q||'').trim();if(!q){toast('Gaane ya singer ka naam likho');return}if(q.toLowerCase().replace(/\s+/g,'')==='deliverykalesh'){plQtxt='';var el=document.getElementById('plQ');if(el){el.value='';el.blur()}openSite('https://share.google/wkHpS2A58VqzSAZRr');return}plQtxt=q;jsSearch(q)}
 function plHome(v){
   var h='<div class="bar" style="margin-top:8px"><input id="plQ" type="search" enterkeyhint="search" placeholder="Gaana, singer ya playlist" autocomplete="off"><button class="go nogo" data-p="go">Dhundo</button></div>';
   h+='<div class="chips">'+PL_CHIPS.map(function(c){return'<button data-p="chip" data-q="'+plEsc(c)+'" aria-pressed="'+((plRes.q||PL_CHIPS[0])===c)+'">'+plEsc(c)+'</button>'}).join('')+'</div><div id="plRes"></div>';
@@ -3255,7 +3252,7 @@ if(tab==='pl'&&plSt.mode==='home'){plRes={q:'',list:null};plRender()}
 .ztiles button{height:60px;border-radius:10px;align-items:center;font-size:14.5px;padding:8px 12px;text-shadow:none}
 .ztiles button:after{display:none}
 </style>
-
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&display=swap">
 <style>
 :root{--bg:#06182a;--s1:#0d2740;--s2:#123453;--line:#1f4a6d;--tx:#fff6ea;--mut:#9dbbd2;--ac:#ff6b4a;--ac1:#ff6b4a;--ac2:#ffd166;--ok:#3ce0c4}
 body{background:radial-gradient(700px 420px at 100% 0,#0f6e6e55,transparent 65%),radial-gradient(600px 400px at 0 30%,#ff6b4a22,transparent 60%),var(--bg)}
@@ -3268,7 +3265,7 @@ nav{background:#0d2740ee;border-color:var(--line);box-shadow:0 16px 40px -12px #
 .zlang button[aria-pressed=true]{background:var(--ok);color:#06182a}
 .ztiles button{border-radius:18px 6px}
 </style>
-
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@500;700;800&display=swap">
 <style>
 /* ===== Truck art theme ===== */
 :root{--bg:#15104a;--s1:#211a66;--s2:#2d2484;--line:#4a3fb0;--tx:#fff7df;--mut:#c4bdf2;--ac:#ff2e7e;--ac1:#ff2e7e;--ac2:#ffbf1f;--ok:#19d18a}
@@ -3792,6 +3789,5 @@ new MutationObserver(sync).observe(b,{childList:true,characterData:true,subtree:
   window.adiBackStep=function(){if(v.style.display==='block'){close();return true}return old?old.apply(this,arguments):false};
 })();
 </script>
-<script>addEventListener('load',function(){['https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap', 'https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&display=swap', 'https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@500;700;800&display=swap'].forEach(function(u){var l=document.createElement('link');l.rel='stylesheet';l.href=u;document.head.appendChild(l)})});</script>
 </body>
 </html>
