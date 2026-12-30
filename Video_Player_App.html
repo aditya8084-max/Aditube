@@ -515,7 +515,7 @@ body.yton main{display:none}
   <button id="tabFav">Favourites</button>
   <button id="tabYt">Videos</button>
   <button id="tabTv">Live TV</button>
-  <button id="tabG" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.4 38 47 31.9 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-8-6.2C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.800l-7.700-6c-2.200 1.5-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.5 42.6 14.600 48 24 48z"/></svg>Google</button>
+  <button id="tabG" type="button"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="adiN" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff2e7e"/><stop offset="1" stop-color="#ffbf1f"/></linearGradient></defs><circle cx="21" cy="21" r="16" fill="none" stroke="url(#adiN)" stroke-width="6"/><path d="M33 33l10 10" stroke="#ffbf1f" stroke-width="6" stroke-linecap="round"/><path d="M14 29l7-17 7 17M17 23h8" fill="none" stroke="#fff7df" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>Search</button>
 </nav>
 
 <div id="player">
@@ -3824,16 +3824,84 @@ nav #tabG svg{width:18px;height:18px;flex:none}
 #gPane .gl a:active{background:#3c4043}
 #gPane .gl svg{width:24px;height:24px;fill:none;stroke:var(--c);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 </style>
-<div id="gPane" role="dialog" aria-modal="true" aria-label="Google search">
+<div id="gPane" role="dialog" aria-modal="true" aria-label="Adi Search">
 <button class="gx" type="button" aria-label="Band karo">&#10005;</button>
-<div class="gw"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.4 38 47 31.9 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-8-6.2C.9 16.500 0 20.100 0 24s.9 7.500 2.600 10.800z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.800l-7.700-6c-2.200 1.5-4.900 2.300-8.200 2.300-6.300 0-11.600-4.200-13.500-9.900l-8 6.200C6.5 42.6 14.600 48 24 48z"/></svg><h2>Google Search</h2>
-<form action="https://www.google.com/search" method="get" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg><input type="search" name="q" placeholder="Kuch bhi dhoondo" aria-label="Google search" autocomplete="off" required><button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.600-5.6H4z"/></svg></button></form>
-<div class="gl"><a href="https://mail.google.com" target="_blank" rel="noopener" style="--c:#f28b82"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>Gmail</a><a href="https://maps.google.com" target="_blank" rel="noopener" style="--c:#81c995"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.500-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Maps</a><a href="https://news.google.com" target="_blank" rel="noopener" style="--c:#8ab4f8"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 9h8M8 13h8M8 16h5"/></svg>News</a><a href="https://translate.google.com" target="_blank" rel="noopener" style="--c:#c58af9"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h10M8 4v2M11 6c-1 5-4 8-8 9M5 9c1 3 4 5 7 6M13 20l4-9 4 9M14.500 17h5"/></svg>Translate</a><a href="https://images.google.com" target="_blank" rel="noopener" style="--c:#fdd663"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4"/><circle cx="15" cy="9" r="1.500"/></svg>Images</a><a href="https://drive.google.com" target="_blank" rel="noopener" style="--c:#78d9ec"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l7 12-3 5H5l-3-5zM9 4l7 12M15 4L5 21M2 16h20"/></svg>Drive</a></div>
+<div class="gw"><div class="adh"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="adiH" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff2e7e"/><stop offset="1" stop-color="#ffbf1f"/></linearGradient></defs><circle cx="21" cy="21" r="16" fill="none" stroke="url(#adiH)" stroke-width="6"/><path d="M33 33l10 10" stroke="#ffbf1f" stroke-width="6" stroke-linecap="round"/><path d="M14 29l7-17 7 17M17 23h8" fill="none" stroke="#fff7df" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Adi<span>Search</span></h2></div>
+<form action="https://www.google.com/search" method="get" target="_blank" rel="noopener"><svg class="mg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/></svg><input type="search" name="q" placeholder="Kuch bhi dhoondo" aria-label="Adi Search" autocomplete="off" required><button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.600-5.6H4z"/></svg></button></form>
+<div class="chips2"><a href="https://www.google.com/search?q=cricket+live+score" target="_blank" rel="noopener">Cricket score</a><a href="https://www.google.com/search?q=aaj+ka+mausam" target="_blank" rel="noopener">Mausam</a><a href="https://www.google.com/search?q=new+songs+2027" target="_blank" rel="noopener">Naye gaane</a><a href="https://www.google.com/search?q=aaj+ki+khabar" target="_blank" rel="noopener">Khabar</a></div>
+<div class="gl"><button type="button" id="abOpen"><span class="abi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10a5 5 0 0 1 5 5l-.6 5a2.3 2.3 0 0 1-4 1.2L15 16H9l-2.400 2.200a2.3 2.3 0 0 1-4-1.2L2 12a5 5 0 0 1 5-5zm0 2v2H5v2h2v2h2v-2h2v-2H9V9zm9 1a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm2 3a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg></span><span class="abt"><b>AdiBytes Game</b><small>Free online meme games</small></span><span class="abp">&#9654; Game khelo</span></button></div>
 </div></div>
 <script>
 (function(){var p=document.getElementById('gPane');
 document.getElementById('tabG').onclick=function(){p.classList.add('on')};
 p.querySelector('.gx').onclick=function(){p.classList.remove('on')};})();
+</script>
+<style>
+#gPane .gl{display:block;margin-top:28px}
+#abOpen{display:flex;align-items:center;gap:14px;width:100%;padding:16px;text-align:left;color:#fff;border-radius:22px;background:linear-gradient(135deg,#4c2a85,#b02a6b)}
+#abOpen .abi{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:16px;background:#ffffff26}
+#abOpen .abi svg{width:30px;height:30px;fill:#fff}
+#abOpen .abt{flex:1;min-width:0}
+#abOpen b{display:block;font-size:17px}
+#abOpen small{font-size:12.5px;color:#ffffffcc}
+#abOpen .abp{background:#fff;color:#3b1466;font-weight:800;font-size:13px;padding:9px 16px;border-radius:999px}
+#abPane{position:fixed;inset:0;z-index:1000;display:none;background:#000}
+#abPane.on{display:block}
+#abPane iframe{width:100%;height:100%;border:0;display:block}
+#abPane button{position:absolute;right:8px;top:calc(env(safe-area-inset-top,0px) + 8px);width:34px;height:34px;border-radius:50%;background:#000a;color:#fff}
+</style>
+<style>
+#gPane{background:radial-gradient(600px 320px at 50% -60px,#4a1d6a,transparent 70%),#100d2b}
+#gPane .gw{margin-top:0}
+#gPane .adh{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 22px}
+#gPane .adh svg{width:46px;height:46px}
+#gPane .adh h2{margin:0;font:800 34px 'Baloo 2','Manrope',sans-serif;color:#fff7df}
+#gPane .adh span{color:#ffbf1f;margin-left:8px}
+#gPane form{background:#1a1640;border:2px solid #ffbf1f}
+#gPane form:focus-within{border-color:#ff2e7e}
+#gPane form button{background:#ffbf1f}
+#abOpen{position:relative;overflow:hidden;flex-direction:column;text-align:center;gap:12px;padding:26px 18px 20px;border:2px solid #ff2e7e;border-radius:26px;background:repeating-linear-gradient(90deg,#ffffff0a 0 1px,transparent 1px 28px),repeating-linear-gradient(0deg,#ffffff0a 0 1px,transparent 1px 28px),linear-gradient(160deg,#2a1260,#140b33);box-shadow:0 0 28px -6px #ff2e7eaa}
+#abOpen .abi{width:74px;height:74px;border-radius:24px;background:linear-gradient(135deg,#ff2e7e,#ffbf1f);transform:rotate(-8deg);box-shadow:0 10px 24px -8px #ff2e7e}
+#abOpen .abi svg{width:44px;height:44px}
+#abOpen .abt{flex:none}
+#abOpen b{font:800 27px 'Baloo 2','Manrope',sans-serif;color:#fff7df}
+#abOpen small{color:#c9bff0;font-size:13.5px}
+#abOpen .abp{align-self:stretch;background:#ffbf1f;color:#15104a;font-size:16px;padding:13px;box-shadow:0 5px 0 #b97f00}
+#abOpen:active .abp{transform:translateY(3px);box-shadow:0 2px 0 #b97f00}
+</style>
+<style>
+#gPane{background:radial-gradient(1.5px 1.5px at 20px 30px,#fff9,transparent 100%) 0 0/110px 130px,radial-gradient(1px 1px at 70px 90px,#ffbf1faa,transparent 100%) 0 0/90px 100px,radial-gradient(520px 340px at 0 0,#ff2e7e44,transparent 70%),radial-gradient(520px 420px at 100% 45%,#20c9ff33,transparent 70%),#0b0822}
+#gPane .adh{flex-direction:column;gap:4px;margin:0 0 18px}
+#gPane .adh svg{width:76px;height:76px;filter:drop-shadow(0 0 14px #ff2e7ecc);animation:adf 3s ease-in-out infinite}
+#gPane .adh h2{font-size:42px;line-height:1.15;text-shadow:0 4px 0 #ff2e7e66}
+#gPane .gw form{border:3px solid transparent;background:linear-gradient(#17123a,#17123a) padding-box,linear-gradient(90deg,#ff2e7e,#ffbf1f,#20e3b2,#20c9ff,#ff2e7e) border-box;background-size:auto,200% 100%;animation:adr 4s linear infinite}
+#gPane form>svg.mg{fill:none;stroke:#ffbf1f;stroke-width:2.4;stroke-linecap:round}
+#gPane form button{background:linear-gradient(135deg,#ff2e7e,#ffbf1f)}
+#gPane .chips2{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+#gPane .chips2 a{text-decoration:none;color:#e9e4ff;font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:999px;background:#ffffff0f;border:1px solid #ffffff26}
+#gPane .gl{margin-top:24px}
+#abOpen{border:0;background:radial-gradient(220px 140px at 50% 0,#ff2e7e66,transparent),linear-gradient(165deg,#31156b,#110a2e);box-shadow:inset 0 0 0 2px #20e3b2,inset 0 0 0 7px #110a2e,inset 0 0 0 8px #ff2e7e,0 18px 40px -16px #20e3b2aa}
+#abOpen .abi{background:linear-gradient(135deg,#20e3b2,#20c9ff);box-shadow:8px 8px 0 #ff2e7e;animation:adf 2.6s ease-in-out infinite}
+#abOpen .abi svg{fill:#110a2e}
+#abOpen b{font-size:29px;text-shadow:3px 3px 0 #ff2e7e}
+#abOpen .abp{background:linear-gradient(90deg,#ffbf1f,#ff7a3d);box-shadow:0 6px 0 #a3360f}
+@keyframes adr{to{background-position:0 0,200% 0}}
+@keyframes adf{50%{translate:0 -6px}}
+@media (prefers-reduced-motion:reduce){#gPane *{animation:none!important}}
+</style>
+<div id="abPane" role="dialog" aria-label="AdiBytes Game"><button type="button" aria-label="Game band karo">&#10005;</button></div>
+<script>
+(function(){var p=document.getElementById('abPane'),x=p.querySelector('button'),f=null;
+function shut(){if(f){f.remove();f=null}p.classList.remove('on')}
+document.getElementById('abOpen').onclick=function(){
+ shut();f=document.createElement('iframe');f.title='AdiBytes Game';
+ f.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-popups allow-pointer-lock allow-orientation-lock');
+ f.allow='fullscreen; autoplay; gamepad';f.src='https://sankibytes.com/';
+ p.insertBefore(f,x);p.classList.add('on');
+ try{var r=p.requestFullscreen&&p.requestFullscreen();if(r&&r.catch)r.catch(function(){})}catch(e){}
+};
+x.onclick=function(){if(document.fullscreenElement){document.exitFullscreen().catch(function(){})}shut()};
+})();
 </script>
 </body>
 </html>
