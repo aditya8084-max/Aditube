@@ -2982,7 +2982,11 @@ function seekBg(p){return 'linear-gradient(90deg,var(--ac1),var(--ac2)) 0 0/'+p+
     if(document.fullscreenElement){window.rotOff();lock().catch(function(){})}
     else{try{so&&so.unlock()}catch(e){}}
   }
-  document.addEventListener('fullscreenchange',changed);
+  function fit(){p.classList.toggle('turn',p.classList.contains('on')&&innerWidth>innerHeight)}
+document.getElementById('abOpen').addEventListener('click',function(){p.classList.remove('turn');setTimeout(function(){if(!document.fullscreenElement)fit()},600)});
+addEventListener('resize',function(){if(innerHeight>innerWidth)p.classList.remove('turn')});
+addEventListener('orientationchange',function(){p.classList.remove('turn')});
+document.addEventListener('fullscreenchange',changed);
   window.rotOn=function(el){
     if(document.fullscreenElement){document.exitFullscreen().catch(function(){});return}
     if(!el.requestFullscreen||!so||!so.lock){css(el);return}
@@ -3901,6 +3905,27 @@ document.getElementById('abOpen').onclick=function(){
  try{var r=p.requestFullscreen&&p.requestFullscreen();if(r&&r.catch)r.catch(function(){})}catch(e){}
 };
 x.onclick=function(){if(document.fullscreenElement){document.exitFullscreen().catch(function(){})}shut()};
+})();
+</script>
+<style>
+#abPane #abRot{top:calc(env(safe-area-inset-top,0px) + 50px);font-size:19px}
+#abPane.turn iframe{position:absolute;left:50%;top:50%;width:100vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg)}
+</style>
+<script>
+(function(){var p=document.getElementById('abPane'),b=document.createElement('button'),o=screen.orientation;
+b.type='button';b.id='abRot';b.setAttribute('aria-label','Game rotate karo');b.innerHTML='&#8635;';p.appendChild(b);
+function lock(m){if(!o||!o.lock)return Promise.reject();try{return o.lock(m)}catch(e){return Promise.reject(e)}}
+b.onclick=function(){
+ if(p.classList.contains('turn')){p.classList.remove('turn');return}
+ var m=innerWidth>innerHeight?'portrait':'landscape';
+ var f=document.fullscreenElement||!p.requestFullscreen?Promise.resolve():p.requestFullscreen();
+ f.then(function(){return lock(m)}).catch(function(){p.classList.add('turn')});
+};
+document.addEventListener('fullscreenchange',function(){
+ if(document.fullscreenElement===p)lock('portrait').catch(fit);
+ else if(!document.fullscreenElement){try{o.unlock()}catch(e){}}
+});
+p.querySelector('button').addEventListener('click',function(){p.classList.remove('turn');try{o.unlock()}catch(e){}});
 })();
 </script>
 </body>
