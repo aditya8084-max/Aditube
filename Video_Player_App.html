@@ -3923,10 +3923,19 @@ b.onclick=function(){
 };
 document.addEventListener('fullscreenchange',function(){
  if(document.fullscreenElement===p)lock('portrait').catch(fit);
- else if(!document.fullscreenElement){try{o.unlock()}catch(e){}}
+ else{try{o.unlock()}catch(e){}}
 });
 p.querySelector('button').addEventListener('click',function(){p.classList.remove('turn');try{o.unlock()}catch(e){}});
 })();
+</script>
+<style>html:fullscreen{background:#100d2b}</style>
+<script>
+document.addEventListener('click',function(e){
+ var d=document.documentElement;
+ if(document.fullscreenElement||!d.requestFullscreen)return;
+ if(e.target.closest('a,input,form,#abOpen,#abPane'))return;
+ try{var r=d.requestFullscreen({navigationUI:'hide'});if(r&&r.catch)r.catch(function(){})}catch(x){}
+},true);
 </script>
 </body>
 </html>
